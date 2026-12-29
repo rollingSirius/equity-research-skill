@@ -50,6 +50,18 @@
 
 连接器连续失败 2–3 次后降级，并在来源清单记录“未获取到 + 原因”。不要把时间耗在单一接口上。
 
+### 1.1 美股财报复盘的可选数据源
+
+研究美股时，若当前环境已有用户授权且可用的 [SoSoValue Develop](https://sosovalue.com/developer) 接口，可用它交叉核对以下数据。没有授权、字段缺失或请求失败时，按上表选用其他来源，无需用户注册或在对话中提供密钥。港股和 A 股沿用各自的取数路径。
+
+| 核查任务 | 示例与判断依据 |
+|---|---|
+| [财务报表](https://sosovalue.com/developer/docs/reference/v3-financials) | 例如用 `AAPL.US` 查询季度利润表。历史研究可用 `known_as_of` 排除当时尚未首次披露的财季。保留返回的警告，数值可能含后续重述。若要复原当时的数值，查当期原始申报文件。 |
+| [业绩披露](https://sosovalue.com/developer/docs/reference/v3-earnings) | 按 `fiscal_date` 对齐财季，区分披露日 `report_date` 和盘前盘后 `before_after_market`。先核对币种和口径，再比较 `eps_actual` 与 `eps_estimate`。单条预期值无法说明分析师覆盖人数。 |
+| [估值指标](https://sosovalue.com/developer/docs/reference/v3-metrics) | 区分滚动市盈率 `pe_ttm` 和预期市盈率 `forward_pe`。即使使用 `latest=1`，也逐项记录 `metric_date`。日期不同时，分别标注或先对齐日期。 |
+
+本项目维护者与 SoSoValue 有关联。沿用第 0 节的证据要求，关键财务数字回到 SEC 申报文件或公司原始披露核验。仅在实际使用时列入报告来源，注明取数日期和用途。
+
 ## 2. 行情、股本与公司行动
 
 ### 2.1 行情来源选择
