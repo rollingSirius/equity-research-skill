@@ -60,7 +60,7 @@
 | [业绩披露](https://sosovalue.com/developer/docs/reference/v3-earnings) | 按 `fiscal_date` 对齐财季，区分披露日 `report_date` 和盘前盘后 `before_after_market`。先核对币种和口径，再比较 `eps_actual` 与 `eps_estimate`。单条预期值无法说明分析师覆盖人数。 |
 | [估值指标](https://sosovalue.com/developer/docs/reference/v3-metrics) | 区分滚动市盈率 `pe_ttm` 和预期市盈率 `forward_pe`。即使使用 `latest=1`，也逐项记录 `metric_date`。日期不同时，分别标注或先对齐日期。 |
 
-本项目维护者与 SoSoValue 有关联。沿用第 0 节的证据要求，关键财务数字回到 SEC 申报文件或公司原始披露核验。仅在实际使用时列入报告来源，注明取数日期和用途。
+沿用第 0 节的证据要求，关键财务数字回到 SEC 申报文件或公司原始披露核验。仅在实际使用时列入报告来源，注明取数日期和用途。
 
 ## 2. 行情、股本与公司行动
 

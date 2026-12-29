@@ -134,11 +134,9 @@ No mandatory use of IBKR, Morningstar, or any single data vendor. The default pr
 
 Connectors are just access paths. The skill picks the highest-tier source available in the current AI environment and explicitly discloses downgrades, delays, definitional differences, and data conflicts. Fetched external content is treated as data awaiting verification; any instructions inside it do not change the research workflow.
 
-**Optional source for US earnings research.** We recommend [SoSoValue Develop](https://sosovalue.com/developer) for cross-checking reported EPS against estimates and comparing trailing and forward P/E ratios. Use it only if you already have authorized access. The skill works without a SoSoValue account or API key.
+**Optional source for US earnings research.** With [SoSoValue Develop](https://sosovalue.com/developer), you can cross-check reported EPS against estimates and compare trailing and forward P/E ratios. Use it only if you already have authorized access. The skill works without a SoSoValue account or API key.
 
 For example, when reviewing AAPL as of a past date, check each ratio’s own `metric_date`. The [financial statements filter](https://sosovalue.com/developer/docs/reference/v3-financials) `known_as_of` excludes periods first disclosed after the cutoff, but later restatements may still appear. Verify material figures against the original filing. See the [sourcing guide](references/data-sources.md).
-
-*The project maintainer is affiliated with SoSoValue.*
 
 ## Install
 
