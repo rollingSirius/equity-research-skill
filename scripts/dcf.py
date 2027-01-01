@@ -10,14 +10,19 @@ EVA/剩余收益、PVGO 分解、蒙特卡洛、仓位思维（EV/不对称比/K
 预注册标定标签。所有输入校验用显式异常（python -O 下依然生效）。
 
 config JSON 顶层字段：cash_flow_type（FCFF 用 wacc，FCFE 用 cost_of_equity；必填）,
-price, shares, net_debt, wacc, cost_of_equity, terminal_g,
+price, currency, price_currency, fx_to_reporting, shares, net_debt, wacc, cost_of_equity,
+terminal_g, rate_check{},
 scenarios[], sensitivity{}, reverse{}, epv{}, eva{}, pvgo{}, montecarlo{},
 range_low, range_high
+
+币种：price 用行情币种，其余金额（含 range_low/high）一律用报表币种 currency。给出 price 时
+必须声明 currency 与 price_currency；两者不同须给 fx_to_reporting（每 1 单位行情币种折合
+多少报表币种），脚本据此换算，不接受未声明的混用。
 """
 import argparse, json, math, random, sys
 import contextlib
 import io
-from research_common import number, positive, vector, integer, read_json
+from research_common import number, positive, vector, integer, read_json, reporting_price
 
 LABELS = ["显著低估", "低估", "合理", "高估", "显著高估"]
 
@@ -38,7 +43,11 @@ def validate_config(cfg):
         die('cash_flow_type must be FCFF or FCFE')
     positive(need(cfg, 'shares', '顶层'), 'shares')
     number(cfg.get('net_debt', 0), 'net_debt')
-    if 'price' in cfg: positive(cfg['price'], 'price')
+    price = reporting_price(cfg) if 'price' in cfg else None
+    for block in ('epv', 'pvgo'):
+        nested = (cfg.get(block) or {}).get('price')
+        if nested is not None and nested != cfg.get('price'):
+            die(f'{block}.price must be omitted or equal the top-level price (same quote currency)')
     rate = positive(need(cfg, 'wacc' if basis == 'FCFF' else 'cost_of_equity', '顶层'), 'discount_rate')
     if rate >= .5: die('discount_rate must be below 50%; distressed cases require an explicit alternative model')
     g = number(need(cfg, 'terminal_g', '顶层'), 'terminal_g', -0.999999)
@@ -64,8 +73,16 @@ def validate_config(cfg):
     if cfg.get('reverse'):
         if basis != 'FCFF': die('reverse DCF currently requires FCFF')
         r = cfg['reverse']
-        reverse_dcf(need(cfg, 'price', 'reverse'), cfg['shares'], cfg.get('net_debt', 0), rate, g,
+        need(cfg, 'price', 'reverse')
+        reverse_dcf(price, cfg['shares'], cfg.get('net_debt', 0), rate, g,
                     need(r, 'interim_fcf', 'reverse'), need(r, 'steady_margins', 'reverse'), r.get('base_revenue'))
+    if cfg.get('rate_check'):
+        c = cfg['rate_check']
+        alternative = positive(need(c, 'alternative', 'rate_check'), 'rate_check.alternative')
+        if not g < alternative < .5: die('rate_check.alternative must exceed terminal_g and stay below 50%')
+        if not isinstance(c.get('basis'), str) or not c['basis'].strip():
+            die('rate_check.basis must say where the alternative rate comes from and its currency')
+        if 'risk_free' in c: number(c['risk_free'], 'rate_check.risk_free')
     if cfg.get('sensitivity'):
         s = cfg['sensitivity']
         if s.get('scenario') not in names: die('unknown sensitivity scenario')
@@ -93,7 +110,6 @@ def validate_config(cfg):
             number(row[1], 'asset_series.earnings'); positive(row[2], 'asset_series.book_equity')
             for value, field in zip(row[3:], ('net_debt', 'excess_cash')):
                 if value is not None: number(value, 'asset_series.' + field)
-        if 'price' in e: positive(e['price'], 'epv.price')
     if cfg.get('eva'):
         e = cfg['eva']
         positive(e.get('invested_capital'), 'eva.invested_capital')
@@ -109,7 +125,7 @@ def validate_config(cfg):
         p = cfg['pvgo']
         number(p.get('earnings_ps'), 'pvgo.earnings_ps')
         positive(p.get('r', cfg.get('cost_of_equity')), 'pvgo.r (equity cost required)')
-        positive(p.get('price', cfg.get('price')), 'pvgo.price')
+        need(cfg, 'price', 'pvgo')
     if cfg.get('montecarlo'):
         c = cfg['montecarlo']
         integer(c.get('n', 2000), 'montecarlo.n', 2)
@@ -353,7 +369,7 @@ def run_pvgo(c, top):
     pvgo = price - zg
     pct = pvgo / price
     print(f"\n=== PVGO 分解 === 每股盈利 {e} ÷ r {r:.2%} = 零增长价值 {zg:,.2f}/股")
-    print(f"  现价 {price} = 零增长 {zg:,.2f} + 增长期权 PVGO {pvgo:,.2f} → **现价的 {pct:.0%} 在为未来增长付费**")
+    print(f"  现价 {price:,.6g} = 零增长 {zg:,.2f} + 增长期权 PVGO {pvgo:,.2f} → **现价的 {pct:.0%} 在为未来增长付费**")
     if pct > 0.5:
         print("  ⚠ PVGO>50%：报告必须回答“这些增长从哪来、谁买单”（对照 base-rates）")
     return {"pvgo_pct": pct}
@@ -398,7 +414,7 @@ def run_montecarlo(c, top):
     if price:
         p_loss = sum(1 for v in vals if v < price) / n
         out["p_value_below_price"] = p_loss
-        print(f"  P(模型价值 < 现价 {price}) = {p_loss:.0%}（仅在指定输入分布下；不是实际亏损概率）")
+        print(f"  P(模型价值 < 现价 {price:,.6g}) = {p_loss:.0%}（仅在指定输入分布下；不是实际亏损概率）")
     return out
 
 # ---------- 仓位思维 ----------
@@ -431,8 +447,33 @@ def run_position(results, cfg):
 
 # ---------- 主流程 ----------
 
+def weighted_value(cfg, rate):
+    return sum(sc['prob'] * dcf_value(sc, rate, cfg['terminal_g'], cfg['shares'], cfg.get('net_debt', 0.0),
+                                      cfg['cash_flow_type'])['per_share'] for sc in cfg['scenarios'])
+
+def run_rate_check(cfg, rate, price):
+    c = cfg['rate_check']; alt, g = c['alternative'], cfg['terminal_g']
+    values = [(name, r, weighted_value(cfg, r)) for name, r in (('采用', rate), ('对照', alt))]
+    print(f"\n=== 折现率对照 === 对照依据：{c['basis']}")
+    for name, r, v in values:
+        tail = f"（较现价 {v / price - 1:+.0%}；以该值单点标定：{calibrate(price, v, v)}）" if price else ""
+        print(f"  {name} {r:.2%} → 概率加权 {v:,.1f}/股{tail}")
+    if abs(rate - alt) > 0.01 + 1e-9:
+        print("  ⚠ 两个折现率相差超过 1pp：报告须并列两个结果并解释差异来源")
+    if price and len({calibrate(price, v, v) for _, _, v in values}) > 1:
+        print("  ⚠ 换用对照折现率后标签改变：结论取决于折现率，取更谨慎的动作并下调置信度")
+    if 'risk_free' in c and g > c['risk_free']:
+        print(f"  ⚠ 永续 g {g:.2%} 高于同币种无风险利率 {c['risk_free']:.2%}：须论证，或下调 g")
+
 def run(cfg):
     validate_config(cfg)
+    quote_price, fx = cfg.get('price'), 1.0
+    if quote_price:
+        # Every block below works in the statement currency.
+        price = reporting_price(cfg)
+        fx = price / quote_price
+        cfg = dict(cfg, price=price, **{k: dict(cfg[k], price=price) for k in ('epv', 'pvgo')
+                                        if cfg.get(k) and 'price' in cfg[k]})
     shares = need(cfg, "shares", "顶层")
     nd = cfg.get("net_debt", 0.0)
     basis = cfg['cash_flow_type']
@@ -442,7 +483,11 @@ def run(cfg):
     if not (0 < wacc < 0.5): die(f"wacc={wacc} 不在合理范围 (0, 0.5)")
 
     print(f"=== 输入 === 股本 {shares} | 净债 {nd} | {basis} 折现率 {wacc:.2%} | g {g:.2%}"
-          + (f" | 现价 {price}" if price else ""))
+          + (f" | 现价 {price:,.6g} {cfg['currency']}" if price else ""))
+    foreign = bool(price) and cfg['currency'] != cfg['price_currency']
+    if foreign:
+        print(f"  [币种] 行情价 {quote_price} {cfg['price_currency']} × {fx:g} = {price:,.4f} {cfg['currency']}；"
+              f"以下每股值均为 {cfg['currency']}，除非另注")
 
     weighted, probs, results = 0.0, 0.0, {}
     if cfg.get("scenarios"):
@@ -461,7 +506,10 @@ def run(cfg):
             print(f"  [警告] 概率和 = {probs:.2f} ≠ 1，加权值不可用")
         else:
             print(f"  ── 概率加权公允价值: {weighted:,.1f}/股"
-                  + (f"（较现价 {(weighted/price-1):+.0%}）" if price else ""))
+                  + (f"（较现价 {(weighted/price-1):+.0%}）" if price else "")
+                  + (f" = {weighted/fx:,.1f} {cfg['price_currency']}" if foreign else ""))
+
+    if cfg.get('rate_check'): run_rate_check(cfg, wacc, price)
 
     sens = cfg.get("sensitivity")
     if sens and cfg.get("scenarios"):
@@ -493,13 +541,16 @@ def run(cfg):
 
     if price and cfg.get("range_low") and cfg.get("range_high"):
         lo, hi = cfg["range_low"], cfg["range_high"]
-        print(f"\n=== 标定 === 综合区间 [{lo}, {hi}] × 现价 {price} → **{calibrate(price, lo, hi)}**")
+        print(f"\n=== 标定 === 综合区间 [{lo}, {hi}] × 现价 {price:,.6g} → **{calibrate(price, lo, hi)}**")
+        if foreign:
+            print(f"  折合 [{lo/fx:,.1f}, {hi/fx:,.1f}] × {quote_price} {cfg['price_currency']}")
         print("  （动作映射与否决项见 valuation-methods.md §9，由分析师结合不确定性与财报可信度执行）")
     return results
 
 DEMO = {
     "cash_flow_type": "FCFF", "cost_of_equity": 0.10,
-    "price": 100.0, "shares": 1.0, "net_debt": 5.0, "wacc": 0.09, "terminal_g": 0.03,
+    "price": 100.0, "currency": "USD", "price_currency": "USD",
+    "shares": 1.0, "net_debt": 5.0, "wacc": 0.09, "terminal_g": 0.03,
     "scenarios": [
         {"name": "bear", "prob": 0.3, "revenue": [10, 11, 12, 13, 14],
          "fcf_margin": [0.10, 0.12, 0.14, 0.15, 0.16], "fade_years": 3,

@@ -11,6 +11,8 @@ def analyze(c):
     asof = timestamp(c['as_of'])
     required_text(c['ticker'], 'ticker'); required_text(c['benchmark'], 'benchmark')
     currency = required_text(c['currency'], 'currency')
+    # Prices can be quoted in one currency while estimates follow the statements (HKD price, CNY EPS).
+    consensus_currency = required_text(c.get('consensus_currency', currency), 'consensus_currency')
     if c['adjustment'] not in {'split_adjusted', 'total_return'}:
         raise ValueError('use a consistent split_adjusted or total_return price basis')
     prices = c.get('prices', [])
@@ -72,7 +74,7 @@ def analyze(c):
         dt = timestamp(s['captured_at'])
         if dt > asof or timestamp(s['published_at']) > dt: raise ValueError('look-ahead consensus snapshot')
         source_url(s['source_url'])
-        if s['currency'] != currency: raise ValueError('consensus currency mismatch')
+        if s['currency'] != consensus_currency: raise ValueError('consensus currency mismatch')
         for k in ('metric', 'fiscal_period', 'provider', 'basis'):
             required_text(s[k], 'consensus.'+k)
         number(s['value'], 'consensus.value')

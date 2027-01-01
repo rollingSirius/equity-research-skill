@@ -1,4 +1,5 @@
 """Shared strict input primitives. No network or third-party dependencies."""
+import re
 import json
 import math
 from datetime import date, datetime, timezone
@@ -71,3 +72,31 @@ def read_json(path):
             result[key] = value
         return result
     return json.loads(Path(path).read_text(encoding='utf-8'), parse_constant=invalid, object_pairs_hook=unique)
+
+
+def currency_code(value, name):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Z]{3}', value):
+        raise ValueError(f'{name} must be a three-letter upper-case currency code such as CNY or HKD')
+    return value
+
+
+def reporting_fx(config, currency_field='currency'):
+    """Units of the statement currency per one unit of the quote currency (1.0 when they match)."""
+    hint = ('a price needs both `currency` (statements, cash flows, value range) and `price_currency` (quote); '
+            'an undeclared HKD price against CNY accounts is silently wrong')
+    for field in (currency_field, 'price_currency'):
+        if field not in config: raise ValueError(f'missing `{field}`: {hint}')
+    same = currency_code(config[currency_field], currency_field) == currency_code(config['price_currency'], 'price_currency')
+    if same:
+        if config.get('fx_to_reporting', 1) != 1:
+            raise ValueError('fx_to_reporting must be omitted or 1 when price_currency equals currency')
+        return 1.0
+    if 'fx_to_reporting' not in config:
+        raise ValueError('price_currency differs from currency: fx_to_reporting is required '
+                         '(statement-currency units per one quote-currency unit, e.g. CNY per HKD)')
+    return positive(config['fx_to_reporting'], 'fx_to_reporting')
+
+
+def reporting_price(config):
+    """Market price converted into the statement currency."""
+    return positive(config.get('price'), 'price') * reporting_fx(config)

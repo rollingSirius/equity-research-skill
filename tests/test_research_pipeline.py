@@ -230,7 +230,7 @@ class ContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td)/'r.md'; path.write_text(bind_report('{{decision}}', p))
             for high, flagged in ((11, False), (5, True)):
-                issues = []; checker.check_report(str(path), {'price': 10, 'range_low': 4, 'range_high': high}, issues, [], 'en')
+                issues = []; checker.check_report(str(path), {'price': 10, 'currency': 'USD', 'price_currency': 'USD', 'range_low': 4, 'range_high': high}, issues, [], 'en')
                 self.assertEqual(flagged, any('LABEL' in i.code for i in issues), [i.code for i in issues])
 
     def test_bound_packet_and_recomputed_values(self):

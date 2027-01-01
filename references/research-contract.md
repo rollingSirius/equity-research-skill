@@ -20,13 +20,13 @@ python scripts/research_delivery.py status --root work/ACME
 
 | 对象 | 必需字段 / 纪律 |
 |---|---|
-| manifest | report_id, ticker, listing, industry, language(zh/en), currency, unit, fiscal_year_end, accounting_basis, shares_basis, mode(full/earnings), coverage(initiation/update), price, shares, price_timestamp, data_cutoff, published_at；可选 market_cap，需等于 price×shares。所有时间戳含时区。 |
+| manifest | report_id, ticker, listing, industry, language(zh/en), currency, unit, fiscal_year_end, accounting_basis, shares_basis, mode(full/earnings), coverage(initiation/update), price, price_currency, shares, price_timestamp, data_cutoff, published_at；可选 market_cap，用 price_currency 计，需等于 price×shares。currency 是报表币种；price_currency 与它不同时，另需 fx_to_reporting（每 1 单位股价币种折合多少报表币种）, fx_timestamp（7 天内）, fx_source_id。所有时间戳含时区。 |
 | sources[] | id, url, locator（文件/页/表）, published_at, retrieved_at；来源发布日期不能晚于数据截止时间。 |
 | facts[] | id, metric, value（有限 JSON 数字）, period, unit, basis, source_id；对应财务 CSV 的金额事实必须增加 financial_column，以同财期核对数值、单位、口径和来源。不能用缺失值、估计值冒充事实。 |
 | claims[] | id, text, fact_ids[], rationale, invalidation；每个核心论点关联事实，论证与原始数据分开。 |
 | decision | credibility(A/B/C/D), action(buy/hold/wait/reduce/avoid), intrinsic_value, market_direction(up/neutral/down/unavailable), claim_ids[], upside_invalidation, downside_invalidation。C 禁止 buy；D 必须 avoid。 |
 | valuations[] | method, inputs, per_share, fact_ids[], independence_rationale；至少两个不同且适用的方法，脚本复算结果，输入 currency/unit/shares 与 manifest 一致。 |
-| value_range（可选） | low, high, rationale；缺省使用各方法每股值的最小/最大值。intrinsic_value 使用 significantly undervalued / undervalued / fairly valued / overvalued / significantly overvalued，由该区间与现价按标定规则核对。 |
+| value_range（可选） | low, high, rationale；缺省使用各方法每股值的最小/最大值。value_range 用报表币种。intrinsic_value 使用 significantly undervalued / undervalued / fairly valued / overvalued / significantly overvalued，由该区间与换算后的现价按标定规则核对；正文每一处内在价值判断都须与它一致。 |
 | market_implied | variable, value, rationale, source_id；解释从现价反推了什么。非 DCF 行业可反推 P/TBV、成功率、cap rate 等，不强制反向 DCF。该推导仍须人工核对。 |
 | checks[] | id, status, reason；id 至少含 accruals, cash_conversion, m_score, receivables, governance, coverage。status 只能 verified/not_checked/not_applicable；verified 需 source_ids，not_checked 需 impact。 |
 | market_path | 按 `market-path.md` 的输入对象；缺数据必须显式 unavailable，不能伪造概率。 |
@@ -49,6 +49,8 @@ A/H 对比设置 `manifest.cross_listing_comparison: true`，增加 `listings[]`
 
 每行保留 `period,currency,unit,accounting_basis,period_end,available_at,source_url`；`available_at` 是该行数据在当时公开可得的时点。`period_end` 是实际财务期末，不用日历年假定替代非自然财年。选择一个明确的重述版本后再检查，不混用 restated 与原始数字；可选 `vintage` 记录统一数据快照。
 
+公司自定义的自由现金流另有扣减时（如内容付款、租赁付款），增加 `fcf_other_deductions`（金额合计）与 `fcf_definition`（定义原文或概述）。检查器按 `cfo − capex − 其他扣减` 勾稽，不符仍报 P1。租赁付款已从 FCF 扣除时，净债不再计入租赁负债。
+
 数值列沿用检查器：revenue, gross_profit, net_income, cfo, capex, fcf, shares, eps, total_assets, receivables, ppe, current_assets, depreciation, sga, total_liabilities 等。统一数值单位，期末资产不能和期间平均股数混淆；禁止带金额单位的模糊字符串。
 
 同比按同频率、同财期上一年匹配；季度环比按前一季度匹配。重复、乱序、缺期单独提示，不用行号替代时间。完整首次覆盖要求 5 个财年及 8 个季度；财报首次覆盖要求 3 个财年及 8 个季度。新上市公司不足时写 `coverage_exception: {reason, impact}`，动作不能 buy；其他未核查项仍须披露，不能宣称已完成全部质量检查。
@@ -62,6 +64,10 @@ python scripts/financial_periods.py --input cashflow-ytd.csv --flows cfo,capex -
 转换保留逐项输入和来源期间，拒绝缺失前期累计值。不要差分 EPS、比率、资产负债表、平均股数。M-Score 只使用连续完整年度，季度/半年/YTD/TTM 不自动代入年度阈值；季度红旗由报告单列同比核查。
 
 ## 4. 估值输入
+
+给出 `price` 就必须同时声明 `currency`（报表、现金流和估值区间的币种）和 `price_currency`（股价币种）；两者不同须给 `fx_to_reporting`。脚本统一换算并同时输出两种币种的每股值，缺声明直接报错。`epv`/`pvgo` 内的 price 只能省略或与顶层相同，`pvgo.earnings_ps` 用报表币种。ADR 的 price 先按比例折成每股底层股。
+
+可选 `rate_check: {alternative, basis, risk_free}` 用对照折现率重算概率加权值，用法见 `cost-of-capital.md` 第 2 节。
 
 DCF 必须显式写 `cash_flow_type: FCFF|FCFE`。FCFF 用 `wacc`、减净债；FCFE 用 `cost_of_equity`，不得再扣净债。price/shares 正数、概率在 [0,1] 且合计 1、数组非空且长度一致、终值现金流为正、折现率大于终值增长率；不合法输入直接报错。
 

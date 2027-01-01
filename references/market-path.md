@@ -6,7 +6,7 @@
 
 `market_path.py --input market.json` 输出 JSON，也可把相同对象放入 packet.market_path。
 
-顶层：as_of（含时区）、ticker、benchmark、currency、adjustment（split_adjusted/total_return）。prices[] 每行 timestamp, close, benchmark_close, volume；顶层 price_source。至少 21 个同交易日对齐的收盘观测，可计算20交易日收益、超额收益；61个观测可计算60交易日。股息总回报和只拆股复权不能混用；跨市场先对齐交易日与币种。
+顶层：as_of（含时区）、ticker、benchmark、currency、adjustment（split_adjusted/total_return）。prices[] 每行 timestamp, close, benchmark_close, volume；顶层 price_source。至少 21 个同交易日对齐的收盘观测，可计算20交易日收益、超额收益；61个观测可计算60交易日。股息总回报和只拆股复权不能混用；跨市场先对齐交易日与币种。currency 是股价币种；一致预期按报表币种给出时（如港股价格 HKD、EPS 为 CNY），另填 consensus_currency。
 
 events[]：id,name,date,announced_at,status(confirmed/tentative),source_url,market_expectation,upside_trigger,downside_trigger。历史事件可计算事件前最后一个交易日到事件后第一个交易日的反应（保守跨日窗口，不假定盘前/盘后时点），未来90天事件形成催化剂日历。
 
