@@ -50,6 +50,28 @@ class LanguageTests(unittest.TestCase):
         self.assertEqual([], issues)
 
 
+class CapexSplitTests(unittest.TestCase):
+    def flagged(self, body):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "report.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(body)
+            issues = []
+            CHECKER.check_report(path, None, issues, ["saas"], "auto")
+            return any(issue.code == "REPORT_AI_CAPEX_NOT_SPLIT" for issue in issues)
+
+    def test_split_wording_is_accepted_in_both_languages(self):
+        for wording in ("Maintenance / growth capex split: Not obtained",
+                        "Maintenance capex was $5B.",
+                        "Growth capital expenditures rose.",
+                        "维护性 capex / 成长性 capex 拆分：未获取到"):
+            self.assertFalse(self.flagged(f"AI data center capex rose. {wording}"), wording)
+
+    def test_ai_capex_without_split_is_still_flagged(self):
+        for body in ("AI data center capex supports growth. Maintenance costs rose.", "AI 数据中心资本开支上升。"):
+            self.assertTrue(self.flagged(body), body)
+
+
 class IntegratedCheckerTests(unittest.TestCase):
     def test_demo_report_passes_report_checks(self):
         with tempfile.TemporaryDirectory() as tmp:

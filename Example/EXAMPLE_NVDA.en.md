@@ -553,7 +553,7 @@ Upside invalidation: Q2 revenue above $95B with gross margin at or above 75%. Do
 - **Bull:** growth 40%, 32%, 25%, 20%, then as Base; margin rises evenly from 42% to 46%.
 - **Bear:** growth 15%, -15%, 0%, 8%, 8%, 7%, 6%, 5%, 4%; margin 42%, 40%, then 34%.
 - **EPV and EVA:** NOPAT $134.7B; net assets $195.5B; invested capital $115B; growth 5%; ROIIC 62%; 15-year fade.
-- **Checker, `--report` with the assumptions file:** P0=0, P1=0, P2=1. The one P2, on the AI capex split, is a checker limitation: the split is addressed in Section 2, but the rule recognizes only Chinese wording.
+- **Checker, `--report` with the assumptions file:** no issues.
 - **Checker, `--financials`:** one P1 (M-Score) and two P2 (accruals). They are disclosed in Section 5 and limit the action.
 
 > Disclaimer: not investment advice. The author is not a licensed investment adviser. Valuation models depend on assumptions, and actual outcomes may differ materially. Please make independent decisions based on your own financial position, tax situation, time horizon, and risk tolerance.

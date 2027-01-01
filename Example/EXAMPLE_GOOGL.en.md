@@ -378,7 +378,7 @@ Data downgrade note: FMP financial-statement and news endpoints were unavailable
 
 - Re-run for this revision with `scripts/dcf.py`: reverse DCF, PVGO, EPV, franchise growth value, and EVA, all matching the published figures. The EPV / net assets trend was computed with the corrected equity-value formula (pull request 2 in this repository), using NOPAT of $72.6B, $93.9B, $107.4B, and $121B over reported equity of $283.4B, $325.1B, $415.3B, and $640.5B, at 9%.
 - Not re-run: the three scenarios and the Monte Carlo. The original assumptions file is an internal working file that was not kept with the sample, and the report gives only the end points of the growth paths, so those per-share values are carried over from the original run.
-- `check_research_output.py --report` result for this revision: **P0=0, P1=0, P2=1**. The one P2, on the AI capex split, is a checker limitation: the split is addressed in Section 2, but the rule recognizes only Chinese wording.
+- `check_research_output.py --report` result for this revision: **no issues**.
 - Original run with the financials file, 2026-07-24: **P0=0, P1=0, P2=2, P3=1**. The two P2 items, accrual ratio 6.3% and cash conversion 76%, are both explained by TTM unrealized investment gains and are disclosed in Section 5.2 rather than smoothed away. M-Score -2.01 does not breach the threshold.
 
 ### C. Disclaimer

@@ -33,6 +33,11 @@ LABEL_ALIASES = {
 MISSING_DATA_MARKERS = ["未获取到", "not obtained", "not available", "unavailable", "not disclosed", "not found"]
 JUDGMENT_MARKERS = ["我的判断", "my view", "my judgment", "my assessment", "assessment:"]
 SOURCE_MARKERS = ["数据来源", "来源", "sources and timestamps", "data sources", "sources", "source:"]
+CAPEX_SPLIT_MARKERS = [
+    "维护性 capex", "维护性资本开支", "成长性 capex", "成长性资本开支", "维护性/成长",
+    "maintenance capex", "maintenance capital expenditure", "growth capex", "growth capital expenditure",
+    "maintenance/growth", "maintenance / growth", "maintenance and growth cap", "maintenance versus growth", "maintenance vs. growth",
+]
 INDUSTRY_RULES_PATH = os.path.join(os.path.dirname(__file__), "..", "references", "industry-rules.json")
 ZH_TEMPLATE_MARKERS = ["本章要点", "我的判断", "未获取到", "数据来源与时间戳", "必写结论句", "估值假设表"]
 EN_TEMPLATE_MARKERS = ["key takeaways:", "my view:", "not obtained", "sources and timestamps", "disclaimer: not investment advice"]
@@ -335,13 +340,7 @@ def check_report(
             file=path,
         )
 
-    if text_mentions_ai_capex(text) and not (
-        "维护性 capex" in lower
-        or "维护性资本开支" in text
-        or "成长性 capex" in lower
-        or "成长性资本开支" in text
-        or "维护性/成长" in text
-    ):
+    if text_mentions_ai_capex(text) and not has_any(text, CAPEX_SPLIT_MARKERS):
         add(
             issues,
             "P2",
