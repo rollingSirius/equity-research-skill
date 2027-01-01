@@ -229,9 +229,16 @@ def validate_packet(packet, root, report=None):
         number(v['per_share'], 'valuation.per_share')
         if abs(actual-v['per_share']) > max(.01, abs(actual)*.001): raise ValueError('valuation result does not recompute')
         required_text(v['independence_rationale'], 'independence_rationale')
-    bridged = [v['inputs'].get('equity_bridge') for v in methods if v['method'] in {'dcf', 'sotp', 'nav'}]
-    if 'dcf' in used and len(bridged) > 1 and (None in bridged or any(b != bridged[0] for b in bridged)):
-        raise ValueError('DCF and sum-of-parts/NAV need the same equity_bridge, so stakes and debt are counted once in each')
+    # FCFE has no bridge: it already is an equity flow, so it is not compared.
+    operating = [v for v in methods if v['method'] in {'sotp', 'nav'}
+                 or (v['method'] == 'dcf' and v['inputs']['cash_flow_type'] == 'FCFF')]
+    if any('equity_bridge' in v['inputs'] for v in methods):
+        operating += [v for v in methods if v['method'] == 'multiple' and v['inputs']['basis'] == 'enterprise']
+    bridges = [v['inputs'].get('equity_bridge') for v in operating]
+    required = any(bridges) or any(v['method'] == 'dcf' for v in operating) and any(v['method'] in {'sotp', 'nav'} for v in operating)
+    if len(bridges) > 1 and required and (None in bridges or any(b != bridges[0] for b in bridges)):
+        raise ValueError('FCFF DCF, sum-of-parts/NAV and enterprise multiples need the same equity_bridge, '
+                         'so stakes and debt are counted once in each')
     if len(used) < 2: raise ValueError('two applicable methods required')
     from dcf import calibrate
     chosen = packet.get('value_range', {})

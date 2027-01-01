@@ -94,6 +94,27 @@ class BridgeTests(unittest.TestCase):
             if i == 1: p['valuations'][1]['inputs']['components'][0]['net_debt'] = 0
             with self.subTest(edit=i), self.assertRaisesRegex(ValueError, 'same equity_bridge|does not recompute'): validate_packet(p, '.')
 
+    def test_enterprise_multiple_shares_the_bridge(self):
+        config = {'method': 'multiple', 'basis': 'enterprise', 'shares': 10, 'metric_name': 'EBITDA', 'metric': 100, 'multiple': 10}
+        self.assertAlmostEqual(111, calculate(dict(config, equity_bridge=BRIDGE))['per_share'])
+        for extra in ({'net_debt': 50}, {'basis': 'equity'}, {'method': 'ddm', 'dividends': [1], 'cost_of_equity': .1, 'terminal_g': 0}):
+            with self.subTest(extra=extra), self.assertRaises(ValueError): calculate({**config, 'equity_bridge': BRIDGE, **extra})
+        p = self.bridged_packet()
+        p['valuations'][1] = dict(p['valuations'][1], method='multiple', inputs=dict(
+            config, currency='USD', unit='million', metric=10, net_debt=0))
+        with self.assertRaisesRegex(ValueError, 'same equity_bridge'): validate_packet(p, '.')
+        inputs = p['valuations'][1]['inputs']; inputs.pop('net_debt')
+        inputs['equity_bridge'] = copy.deepcopy(p['valuations'][0]['inputs']['equity_bridge'])
+        validate_packet(p, '.')
+
+    def test_fcfe_dcf_can_pair_with_parts(self):
+        for bridged in (True, False):
+            p = self.bridged_packet(); inputs = p['valuations'][0]['inputs']
+            inputs.pop('equity_bridge'); inputs.update(cash_flow_type='FCFE', cost_of_equity=.1)
+            if not bridged:
+                parts = p['valuations'][1]['inputs']; parts.pop('equity_bridge'); parts['components'][0]['net_debt'] = 0
+            with self.subTest(bridged=bridged): validate_packet(p, '.')
+
 
 class SecondaryIndustryTests(unittest.TestCase):
     def test_secondary_industries_are_validated_and_checked(self):

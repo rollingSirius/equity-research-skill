@@ -54,6 +54,8 @@ def calculate(c):
     shares = positive(c.get('shares'), 'shares')
     if method not in METHODS:
         raise ValueError(f'Unsupported method {method}')
+    if 'equity_bridge' in c and not (method in {'sotp', 'nav'} or method == 'multiple' and c.get('basis') == 'enterprise'):
+        raise ValueError(f'{method}: equity_bridge applies only to enterprise values; equity earnings and dividends already include stakes')
     details = []
     if method == 'residual_income':
         book = positive(c.get('book_equity'), 'book_equity')
@@ -172,7 +174,11 @@ def calculate(c):
         required_text(c.get('metric_name'), 'metric_name')
         equity = metric * multiple
         if c.get('basis') == 'enterprise':
-            equity -= number(c.get('net_debt'), 'net_debt')
+            if 'equity_bridge' in c:
+                if 'net_debt' in c: raise ValueError('equity_bridge replaces net_debt')
+                equity -= bridge_details(c['equity_bridge'])['deduction']
+            else:
+                equity -= number(c.get('net_debt'), 'net_debt')
         elif c.get('basis') != 'equity':
             raise ValueError('multiple basis must be enterprise or equity')
     number(equity, 'computed equity')

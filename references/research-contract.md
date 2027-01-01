@@ -67,14 +67,14 @@ python scripts/financial_periods.py --input cashflow-ytd.csv --flows cfo,capex -
 
 给出 `price` 就必须同时声明 `currency`（报表、现金流和估值区间的币种）和 `price_currency`（股价币种）；两者不同须给 `fx_to_reporting`。脚本统一换算并同时输出两种币种的每股值，缺声明直接报错。`epv`/`pvgo` 内的 price 只能省略或与顶层相同，`pvgo.earnings_ps` 用报表币种。ADR 的 price 先按比例折成每股底层股。
 
-**权益桥 `equity_bridge`**（FCFF 的 DCF、SOTP、NAV 通用，替代手工 net_debt）：
+**权益桥 `equity_bridge`**（FCFF 的 DCF、SOTP、NAV 和 enterprise 口径倍数通用，替代手工 net_debt）：
 
 ```json
 {"net_debt": 13.7, "minority_interest": 86.4,
  "stakes": [{"id": "listed", "value": 505.4, "haircut": 0.3, "haircut_reason": "...", "income_excluded": true}]}
 ```
 
-net_debt 不含任何持股；value 为未折价金额，币种不同时加 fx_to_reporting。`income_excluded` 必须在确认持股收益已从现金流和利润中剔除后写 true。给出后不得再填 net_debt/excess_cash，EPV 与 EVA 自动沿用；EPV 须为 NOPAT 口径。packet 同时含 DCF 与 SOTP/NAV 时两者必须带完全相同的 equity_bridge（无持股则 stakes 为空数组），否则不通过。脚本不能核实 income_excluded 是否属实，审阅时须对照利润表。
+net_debt 不含任何持股；value 为未折价金额，币种不同时加 fx_to_reporting。`income_excluded` 必须在确认持股收益已从现金流和利润中剔除后写 true。给出后不得再填 net_debt/excess_cash，EPV 与 EVA 自动沿用；EPV 须为 NOPAT 口径。`asset_series` 各行净债填同口径净扣减（净债 + 少数股东 − 折后持股），否则多年趋势与当期比率口径不一。packet 同时含 FCFF 的 DCF 与 SOTP/NAV 时两者必须带完全相同的 equity_bridge（无持股则 stakes 为空数组），否则不通过；任一方法使用权益桥时，enterprise 口径倍数也须带同一份。FCFE、DDM、剩余收益和 equity 口径倍数（如 P/E）不接受权益桥。脚本不能核实 income_excluded 是否属实，审阅时须对照利润表。
 
 可选 `rate_check: {alternative, basis, risk_free}` 用对照折现率重算概率加权值，用法见 `cost-of-capital.md` 第 2 节。
 
@@ -95,7 +95,7 @@ python scripts/industry_valuation.py --config industry-model.json
 | ddm | dividends[]（总额，非每股）, cost_of_equity, terminal_g。 |
 | sotp / nav | components[]：id,value,basis(enterprise/equity),ownership,fx_to_reporting；enterprise 项必须有 net_debt。另列 unallocated_cash/unallocated_debt/corporate_cost_pv，不能重复计入分部债务。组件可用 metric_name/metric/multiple（单值或 [低,高]）代替 value，输出含 per_share_low/high，可选 group_metric 核对分部合计。给出 equity_bridge 时组件均为并表业务的 enterprise 值，不写 net_debt。NAV 输入应为有证据支持的资产价值；不自动估计 cap rate。 |
 | rnpv | assets[]：id,discount_rate,success_probability,success_cashflows[],development_costs[],cost_probabilities[]；逐年成本按到达阶段的概率计算，不全部乘最终成功率。无永续终值，显式建模专利到期/资产寿命；另列 cash/debt/corporate_cost_pv。 |
-| multiple | metric_name,metric,multiple,basis(enterprise/equity)；enterprise 需 net_debt。适用于 P/TBV、P/EV、P/AFFO、EV/EBITDA 等，倍数合理性与来源由研究者论证。 |
+| multiple | metric_name,metric,multiple,basis(enterprise/equity)；enterprise 需 net_debt 或 equity_bridge。适用于 P/TBV、P/EV、P/AFFO、EV/EBITDA 等，倍数合理性与来源由研究者论证。 |
 
 公开公式依据：[Damodaran 现金流与折现率口径](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/val.html)、[CFA 剩余收益估值](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/residual-income-valuation)。SOTP/NAV 是权益桥接计算器，不代替资产定价；rNPV 不替代临床成功概率研究。
 
