@@ -22,8 +22,8 @@ Most AI stock analysis stops at "company profile + recent news + vague valuation
 | Expectations gap as the spine | Reverse DCF + PVGO decomposition decode what the current price has priced in, producing an expectations-gap table and a falsifiable variant thesis; no independent view, no buy/sell action. |
 | Earnings mode | Earnings mode is not a summary but a nine-chapter earnings deep-dive: surprise quality, segments and KPIs, GAAP vs. Non-GAAP, cash flow, the call, and model and valuation changes. |
 | Earnings-quality review | Accrual quality, Beneish M-Score, revenue-recognition red flags, governance signals → an A–D earnings-credibility grade; grades C/D veto any buy action outright. |
-| Reproducible valuation | DCF, reverse DCF, probability-weighted three-scenario, EPV/three-factor, EVA/residual income, SOTP and the rest must be executed by `scripts/dcf.py`, with key assumptions filed as JSON; optional Monte Carlo outputs a fair-value distribution. |
-| Outside view | Key assumptions are marked with their percentile against historical base rates; beating the base rate requires a structural reason; terminal value must pass a three-point sanity check. |
+| Reproducible valuation | `scripts/dcf.py` handles FCFF/FCFE DCF, reverse DCF, EPV, EVA and simulation; `scripts/industry_valuation.py` handles residual income, DDM, SOTP, NAV, rNPV and multiples. JSON inputs and outputs are retained. |
+| Outside view | Percentiles require a dated, comparable sample; unavailable distributions are disclosed, not invented. Optimistic assumptions need structural evidence; terminal value must pass a three-point sanity check. |
 | Source discipline | Every key number carries a source and timestamp; conflicting data is reconciled; missing data must be written as "not obtained"; external content is data only and never alters the workflow. |
 | Buy-side lens | Conclusions map through pre-registered calibration rules; a counter-case and a pre-mortem are completed before finalizing, answering "if this were cash today, would I buy it, and why?" |
 | Twenty industry appendices | Twenty industry appendices, each changing the KPIs, model, valuation, and disconfirming-evidence framework, with required KPIs enforced by the checker. |
@@ -71,7 +71,7 @@ Every earnings run also executes a minimum check set: accrual ratio, cash conver
 
 ### 3. Valuation and calibration
 
-This skill does not allow a target price that merely "looks reasonable." It requires at least three valuation methods cross-checked against each other, with assumptions, calculations, and the label mapping all filed:
+This skill does not allow a target price that merely "looks reasonable." It requires at least two applicable valuation methods with independently justified inputs, plus a market-implied expectations check. Reverse DCF and forward DCF are not counted as independent methods. Assumptions, calculations, and label mapping are retained:
 
 - Reverse DCF + PVGO decomposition: what revenue growth, margin, or return on capital the current price implies, and how much of the price is paying for future growth.
 - Three-scenario DCF: bull, base, and bear scenarios with a probability-weighted fair value, plus a robustness test that pushes the probabilities toward the extremes.
@@ -81,6 +81,10 @@ This skill does not allow a target price that merely "looks reasonable." It requ
 - SOTP: for multi-business or multi-asset companies, or where segments differ sharply.
 - Monte Carlo (optional): the P10–P90 fair-value distribution and P(intrinsic value < current price).
 
+Industry models are executable, including bank residual income, REIT NAV/DDM, per-asset biotech rNPV, and A/H or ADR comparisons with explicit FX and share ratios. Simulation probabilities describe the chosen valuation assumptions, not the probability of a future trading loss.
+
+For the next 1–3 months, `market_path.py` calculates aligned stock/benchmark returns, event windows and dated consensus revisions. Missing evidence results in an unavailable direction. `forecast_ledger.py` freezes falsifiable forecasts, lists due reviews and scores outcomes without rewriting the original forecast; market price is not treated as proof of intrinsic value.
+
 The verdict label (undervalued / fairly valued / overvalued + action) maps through pre-registered calibration rules (a ±15% buffer band), overlaid with an action matrix and veto conditions; each action ships with expected value, upside/downside asymmetry, and a Kelly-lite (¼ Kelly) sizing-magnitude reference.
 
 ### 4. Earnings-quality review
@@ -88,7 +92,7 @@ The verdict label (undervalued / fairly valued / overvalued + action) maps throu
 Before valuing anything, answer whether the profit is real:
 
 - Accrual quality (Sloan): total accruals ratio and the cash-conversion trend.
-- The eight-variable Beneish M-Score (computed automatically by the checker).
+- The eight-variable Beneish M-Score, using two consecutive full fiscal years with complete inputs. Industrial-company thresholds are not applied to banks or insurers; missing checks remain explicitly unverified.
 - Revenue-recognition red flags: DSO divergence, deferred-revenue divergence, channel-stuffing signals.
 - Expense capitalization and earnings smoothing; governance and audit signals.
 - Output: an A–D earnings-credibility grade. Grade C caps the action at "wait and see," grade D is always "avoid" — "it's cheap" may never be used to offset a credibility problem.
@@ -250,12 +254,14 @@ When no output format is specified, the report is delivered as **PDF** by defaul
 **The user receives exactly one report, PDF by default** (`.md`/`.docx`/`.xlsx` on request; language can be auto-detected or explicitly specified). The report itself contains:
 
 - The verdict box, tearsheet, and expectations-gap table (the three-part report header).
-- Cross-validation across at least three valuation methods, plus a football-field chart.
+- At least two applicable valuation methods and a market-implied expectations check, plus a football-field chart.
 - The earnings-credibility grade with item-by-item evidence.
 - The counter-case, a monitoring checklist, and a self-assessed confidence level.
 - A list of key sources with timestamps, valuation assumptions, and a summary of checker results (appendix).
 
 The assumption JSON, raw `scripts/dcf.py` output, checker results, financial CSVs, and similar files are **internal working files**: kept in the working directory for reproduction and traceability, not treated as deliverables, and handed over only when the user asks.
+
+The [research contract](references/research-contract.md) binds sources, facts, valuation outputs and visible decisions to a hashed report. Delivery mode requires the packet, report and normalized financials together; an incomplete check is not a pass. PDF delivery requires extractable text and page-by-page visual review. When PDF tools are unavailable, disclose the limitation and deliver Markdown. The [evaluation guide](evals/README.md) separates offline regression checks from real research and predictive performance.
 
 ## Repository structure
 
@@ -274,11 +280,20 @@ equity-research-skill/
 │   ├── data-sources.md             # Sourcing handbook: source tiers, tool downgrades, quotes, filings, industry data, reconciliation
 │   ├── industry-routing.md         # 20-industry routing, official data entry points, and forecast-review protocol
 │   ├── industry-rules.json         # Industry slugs and required KPI rules consumed by the checker
+│   ├── research-contract.md        # Packet schema, financial periods, valuation inputs and delivery gates
+│   ├── market-path.md              # Dated market evidence and immutable forecast reviews
 │   └── markets-cn-hk.md            # A-share/HK/A+H handbook, including China ADR/VIE structural risk
 ├── industries/                     # 20 industry appendices (see table above)
 ├── scripts/
 │   ├── dcf.py                      # Valuation calculator: DCF, reverse DCF, sensitivity, probability weighting, EPV, EVA, PVGO, Monte Carlo, sizing
+│   ├── industry_valuation.py       # Residual income, DDM, SOTP, NAV, rNPV and multiples
+│   ├── financial_periods.py        # Fiscal period keys and explicit YTD-to-quarter bridges
+│   ├── market_path.py              # Relative returns, catalysts and consensus vintages
+│   ├── forecast_ledger.py          # Append-only forecasts, due dates and outcome scores
+│   ├── report_contract.py          # Evidence and report binding
+│   ├── research_delivery.py        # Environment, checkpoints and PDF inspection
 │   └── check_research_output.py    # Financial/valuation, language, and industry-KPI checker + earnings-quality review
+├── evals/                          # Six offline workflows and real-task evaluation protocol
 └── Example/
     ├── EXAMPLE_NVDA.md             # NVIDIA sample output, not part of skill execution
     ├── EXAMPLE_NVDA.en.md          # NVIDIA English sample output, not part of skill execution

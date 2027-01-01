@@ -19,6 +19,11 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from financial_periods import period_key, previous, validate_periods, gaps
+from report_contract import tables, populated, report_problems, validate_packet
+from research_common import read_json, timestamp, iso_date, source_url
+from dcf import validate_config
+from industry_valuation import calculate as industry_calculate
 
 
 SEVERITY_RANK = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
@@ -67,19 +72,19 @@ def load_text(path: str) -> str:
 
 
 def load_json(path: str) -> Dict:
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    return read_json(path)
 
 
 def norm_key(value: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", value.strip().lower())
+    return re.sub(r"[^a-z0-9\u4e00-\u9fff]", "", value.strip().lower())
 
 
 def parse_number(value) -> Optional[float]:
     if value is None:
         return None
+    if isinstance(value, bool): return None
     if isinstance(value, (int, float)):
-        if isinstance(value, float) and math.isnan(value):
+        if not math.isfinite(value):
             return None
         return float(value)
     s = str(value).strip()
@@ -91,10 +96,12 @@ def parse_number(value) -> Optional[float]:
         s = s[:-1]
     s = s.replace(",", "").replace("$", "").replace("￥", "").replace("¥", "")
     s = s.replace("倍", "").replace("x", "").replace("X", "")
-    m = re.search(r"-?\d+(?:\.\d+)?", s)
+    if s.startswith('(') and s.endswith(')'): s = '-' + s[1:-1]
+    m = re.fullmatch(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?", s)
     if not m:
         return None
-    return float(m.group(0)) * mult
+    value = float(m.group(0)) * mult
+    return value if math.isfinite(value) else None
 
 
 def pct(value: float) -> str:
@@ -160,7 +167,7 @@ def detect_declared_industries(text: str, rules: Dict[str, Dict]) -> List[str]:
 
 
 def detect_report_language(text: str) -> Optional[str]:
-    if re.search(r"^# .+Equity Research Report\s*$", text, flags=re.I | re.M):
+    if re.search(r"^# .+(?:Equity Research Report|Earnings Deep Dive)\s*$", text, flags=re.I | re.M):
         return "en"
     if re.search(r"^# .+(个股投资研究报告|财报深度分析)\s*$", text, flags=re.M):
         return "zh"
@@ -192,7 +199,7 @@ def check_industry_requirements(
     issues: List[Issue],
 ) -> None:
     rules = load_industry_rules()
-    table_text = "\n".join(line for line in text.splitlines() if "|" in line)
+    parsed_tables = tables(text)
     slugs = normalize_industry_args(requested)
     if "auto" in slugs:
         slugs = [slug for slug in slugs if slug != "auto"] + detect_declared_industries(text, rules)
@@ -214,7 +221,16 @@ def check_industry_requirements(
             add(issues, "P1", "REPORT_UNKNOWN_INDUSTRY", f"未知行业规则：{slug}。", file=path)
             continue
         for group in rule.get("required_groups", []):
-            if not has_any(table_text, group.get("terms", [])):
+            terms = group.get('terms', [])
+            found = False
+            for header, rows in parsed_tables:
+                for row in rows:
+                    if len(row) != len(header): continue
+                    if any(has_any(h, terms) and populated(cell) for h, cell in zip(header, row)):
+                        found = True
+                    if any(has_any(cell, terms) for cell in row) and sum(populated(c) for c in row) >= 2:
+                        found = True
+            if not found:
                 add(
                     issues,
                     "P1",
@@ -276,6 +292,9 @@ def check_report(
 
     check_language_consistency(text, language, path, issues)
     check_industry_requirements(text, industries, path, issues)
+    for code, detail in report_problems(text):
+        add(issues, 'P1', code, detail, file=path)
+    is_dcf = not assumptions or assumptions.get('method', 'dcf') == 'dcf'
 
     if not has_any(text, SOURCE_MARKERS):
         add(issues, "P1", "REPORT_NO_SOURCE_SECTION", "报告未发现来源清单或来源说明。", file=path)
@@ -285,14 +304,12 @@ def check_report(
         add(issues, "P3", "REPORT_NO_MISSING_DATA_MARKER", "报告未出现缺失数据标记（如“未获取到”或“Not obtained”）；若确无缺失数据可忽略。", file=path)
     if not has_any(text, JUDGMENT_MARKERS):
         add(issues, "P2", "REPORT_NO_JUDGMENT_MARKER", "报告未显式标注判断（如“我的判断”或“My view”），事实与判断可能混在一起。", file=path)
-    if "scripts/dcf.py" not in text and "dcf.py" not in lower:
+    if "dcf.py" not in lower and 'industry_valuation.py' not in lower:
         add(issues, "P2", "REPORT_NO_DCF_SCRIPT_EVIDENCE", "报告未说明 DCF/EPV 由脚本执行。", file=path)
-    if "反向 dcf" not in lower and "反向DCF" not in text and "reverse dcf" not in lower:
+    if is_dcf and "反向 dcf" not in lower and "反向DCF" not in text and "reverse dcf" not in lower and not has_any(text, ['市场隐含', 'market-implied']):
         add(issues, "P2", "REPORT_NO_REVERSE_DCF", "报告未发现反向 DCF 框架。", file=path)
-    if "情景" not in text and "scenario" not in lower:
+    if is_dcf and "情景" not in text and "scenario" not in lower:
         add(issues, "P2", "REPORT_NO_SCENARIO_VALUATION", "报告未发现情景估值或概率加权讨论。", file=path)
-    if "epv" not in lower and "盈利能力价值" not in text and "三要素" not in text:
-        add(issues, "P2", "REPORT_NO_EPV", "报告未发现 EPV/三要素估值交叉验证。", file=path)
     if not has_any(text, ["预测登记", "预测与验证", "forecast register", "forecast tracking"]):
         add(issues, "P2", "REPORT_NO_FORECAST_REGISTER", "报告未发现带验证期限的预测登记。", file=path)
     if not has_any(text, ["验证日期", "验证时点", "validation date", "review date"]):
@@ -355,8 +372,9 @@ def check_report(
         hi = parse_number(assumptions.get("range_high"))
         if price is not None and lo is not None and hi is not None and hi >= lo:
             expected = calibrate(price, lo, hi)
-            found_labels = detect_labels(text)
-            if expected not in found_labels:
+            conclusion_lines = '\n'.join(line for line in text.splitlines() if has_any(line, ['内在价值判断', 'intrinsic value:', 'intrinsic value view', 'intrinsic value judgment']))
+            found_labels = detect_labels(conclusion_lines)
+            if found_labels != [expected]:
                 add(
                     issues,
                     "P1",
@@ -369,9 +387,17 @@ def check_report(
 
 def check_assumptions(path: str, issues: List[Issue]) -> Dict:
     cfg = load_json(path)
+    try:
+        if cfg.get('method', 'dcf') != 'dcf':
+            industry_calculate(cfg)
+            return cfg
+        validate_config(cfg)
+    except (ValueError, KeyError, TypeError, IndexError, OverflowError) as exc:
+        add(issues, 'P0', 'VALUATION_INPUT_INVALID', str(exc), file=path)
+        return cfg
     price = parse_number(cfg.get("price"))
     shares = parse_number(cfg.get("shares"))
-    wacc = parse_number(cfg.get("wacc"))
+    wacc = parse_number(cfg.get('wacc' if cfg['cash_flow_type'] == 'FCFF' else 'cost_of_equity'))
     g = parse_number(cfg.get("terminal_g"))
     lo = parse_number(cfg.get("range_low"))
     hi = parse_number(cfg.get("range_high"))
@@ -456,8 +482,6 @@ def check_assumptions(path: str, issues: List[Issue]) -> Dict:
             add(issues, "P1", "EPV_G_NOT_BELOW_COC", "franchise 成长公式要求 g < 资本成本；否则需说明使用兜底简化式。", f"g={gg}, coc={coc}", path)
         if roiic is not None and coc is not None and roiic < coc:
             add(issues, "P2", "EPV_ROIIC_BELOW_COC", "ROIIC 低于资本成本，增长可能毁灭价值。", f"roiic={pct(roiic)}, coc={pct(coc)}", path)
-    else:
-        add(issues, "P2", "EPV_BLOCK_MISSING", "估值假设未包含 epv 块，难以复核三要素/EPV 估值。", file=path)
 
     return cfg
 
@@ -504,11 +528,19 @@ def check_growth(
     code: str,
     name: str,
 ) -> None:
-    if not value_col or not provided_col or len(rows) <= lag:
+    if not value_col or not provided_col or not period_col:
         return
-    for idx in range(lag, len(rows)):
+    by_period = {period_key(row[period_col]): row for row in rows}
+    for idx in range(len(rows)):
+        key = period_key(rows[idx][period_col])
+        prior_key = previous(key, 'yoy' if lag == 4 else 'qoq')
+        prior_row = by_period.get(prior_key)
+        if prior_row is None:
+            if row_num(rows[idx], provided_col) is not None:
+                add(issues, 'P3', 'GROWTH_NOT_CHECKED', f'{rows[idx][period_col]}: no matching comparison period', file=path)
+            continue
         cur = row_num(rows[idx], value_col)
-        prev = row_num(rows[idx - lag], value_col)
+        prev = row_num(prior_row, value_col)
         provided = row_num(rows[idx], provided_col)
         label = rows[idx].get(period_col, f"row {idx + 2}") if period_col else f"row {idx + 2}"
         if cur is None or prev in (None, 0) or provided is None:
@@ -599,7 +631,8 @@ def check_forensics(rows, aliases, path, issues) -> None:
             gmi = (v(p, gp) / v(p, rev)) / (v(t, gp) / v(t, rev))
             aqi_t = 1 - (v(t, ca) + v(t, ppe)) / v(t, ta)
             aqi_p = 1 - (v(p, ca) + v(p, ppe)) / v(p, ta)
-            aqi = aqi_t / aqi_p if aqi_p else 1.0
+            if not aqi_p: raise ValueError('prior asset quality denominator is zero')
+            aqi = aqi_t / aqi_p
             sgi = v(t, rev) / v(p, rev)
             depi = (v(p, dep) / (v(p, dep) + v(p, ppe))) / (v(t, dep) / (v(t, dep) + v(t, ppe)))
             sgai = (v(t, sga) / v(t, rev)) / (v(p, sga) / v(p, rev))
@@ -615,10 +648,10 @@ def check_forensics(rows, aliases, path, issues) -> None:
             else:
                 add(issues, "P3", "FORENSIC_MSCORE_INFO", f"Beneish M-Score = {m:.2f}（阈值 -1.78，未越限）。", detail, path)
         except (ValueError, ZeroDivisionError):
-            add(issues, "P3", "FORENSIC_MSCORE_SKIPPED", "M-Score 所需列存在但含缺失/零值，跳过计算。", "", path)
+            add(issues, "P2", "FORENSIC_MSCORE_SKIPPED", "M-Score not_checked：所需列存在但含缺失/零值，不能计算。", "", path)
 
 
-def check_financials(path: str, issues: List[Issue]) -> None:
+def check_financials(path: str, issues: List[Issue], industry: Optional[str] = None) -> None:
     rows, aliases = load_csv(path)
     if not rows:
         add(issues, "P1", "FINANCIALS_EMPTY", "财务 CSV 没有数据行。", file=path)
@@ -646,12 +679,29 @@ def check_financials(path: str, issues: List[Issue]) -> None:
     qoq_revenue = pick(aliases, ["revenue_qoq", "qoq_revenue", "营收环比"])
 
     if not period:
-        add(issues, "P2", "FINANCIALS_NO_PERIOD_COLUMN", "财务 CSV 未发现期间列。", file=path)
+        add(issues, "P1", "FINANCIALS_NO_PERIOD_COLUMN", "财务 CSV 未发现期间列。", file=path)
+        return
+    try:
+        keys = validate_periods(rows, period)
+    except ValueError as exc:
+        add(issues, 'P1', 'FINANCIAL_PERIOD_INVALID', str(exc), file=path)
+        return
+    for gap in gaps(keys):
+        add(issues, 'P2', 'FINANCIAL_PERIOD_GAP', gap, file=path)
+    for field in ('currency', 'unit', 'accounting_basis', 'vintage'):
+        values = {row.get(field) for row in rows if row.get(field)}
+        if len(values) > 1:
+            add(issues, 'P1', 'FINANCIAL_BASIS_MIXED', f'{field}: {sorted(values)}; normalize before checking', file=path)
     if not revenue:
         add(issues, "P1", "FINANCIALS_NO_REVENUE_COLUMN", "财务 CSV 未发现收入列，很多比率无法复核。", file=path)
 
     for idx, row in enumerate(rows):
         label = row.get(period, f"row {idx + 2}") if period else f"row {idx + 2}"
+        numeric_cols = [revenue, gross_profit, operating_income, net_income, cfo, capex, fcf, shares, eps,
+                        gross_margin, operating_margin, net_margin, fcf_margin, yoy_revenue, qoq_revenue]
+        for col in numeric_cols:
+            if col and row.get(col, '').strip() and parse_number(row[col]) is None and row[col].strip().lower() not in {'n/a', '-', '未获取到', 'not obtained'}:
+                add(issues, 'P1', 'FINANCIAL_NUMBER_INVALID', f'{label}: {col}={row[col]}', file=path)
         check_ratio(issues, path, label, row, gross_profit, revenue, gross_margin, "GROSS_MARGIN_MISMATCH", "毛利率")
         check_ratio(issues, path, label, row, operating_income, revenue, operating_margin, "OPERATING_MARGIN_MISMATCH", "经营利润率")
         check_ratio(issues, path, label, row, net_income, revenue, net_margin, "NET_MARGIN_MISMATCH", "净利率")
@@ -687,7 +737,23 @@ def check_financials(path: str, issues: List[Issue]) -> None:
     check_growth(issues, path, rows, period, revenue, yoy_revenue, 4, "REVENUE_YOY_MISMATCH", "营收同比")
     check_growth(issues, path, rows, period, revenue, qoq_revenue, 1, "REVENUE_QOQ_MISMATCH", "营收环比")
 
-    check_forensics(rows, aliases, path, issues)
+    annual = [row for row, key in zip(rows, keys) if key[0] == 'FY']
+    if industry in {'banks', 'insurance'}:
+        add(issues, 'P3', 'FORENSIC_INDUSTRY_NOT_APPLICABLE', 'Industrial-company accrual/M-Score thresholds not applied to banks/insurance; packet must contain sourced industry checks.', file=path)
+    elif len(annual) >= 2 and period_key(annual[-1][period])[1] - period_key(annual[-2][period])[1] == 1:
+        check_forensics(annual, aliases, path, issues)
+        groups = {
+            'accruals': [net_income, cfo, pick(aliases, ['total_assets', '总资产'])],
+            'cash_conversion': [net_income, cfo],
+            'receivables': [revenue, pick(aliases, ['receivables', 'accounts_receivable', '应收账款'])],
+            'm_score': [revenue, net_income, cfo, gross_profit] + [pick(aliases, [k]) for k in ['receivables', 'ppe', 'current_assets', 'depreciation', 'sga', 'total_liabilities', 'total_assets']],
+        }
+        for name, cols in groups.items():
+            complete = all(cols) and all(row_num(row, col) is not None for row in annual[-2:] for col in cols)
+            add(issues, 'P3' if complete else 'P2', 'FORENSIC_CHECK_STATUS',
+                f'{name}: {"inputs_available (see individual results)" if complete else "not_checked: missing inputs"}', file=path)
+    else:
+        add(issues, 'P2', 'FORENSIC_PERIOD_NOT_CHECKED', 'Annual forensic model requires two consecutive full fiscal years; quarterly/YTD/TTM rows are not silently substituted.', file=path)
 
 
 def sort_issues(issues: Iterable[Issue]) -> List[Issue]:
@@ -713,17 +779,94 @@ def print_report(issues: List[Issue], as_json: bool = False) -> None:
 
 def run(args) -> int:
     issues: List[Issue] = []
+    packet_path = getattr(args, 'packet', None)
+    packet = None
+    industries = args.industry
+    if packet_path:
+        try:
+            packet = load_json(packet_path)
+            industry = packet['manifest']['industry']
+            if industry not in load_json(INDUSTRY_RULES_PATH)['industries']:
+                raise ValueError('unknown manifest industry')
+            requested = normalize_industry_args(industries)
+            if requested and industry not in requested:
+                raise ValueError('CLI industry differs from manifest')
+            industries = list(dict.fromkeys([industry] + requested))
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            add(issues, 'P1', 'PACKET_INVALID', str(exc), file=packet_path)
     assumptions = None
     if args.assumptions:
         assumptions = check_assumptions(args.assumptions, issues)
     if args.report:
-        check_report(args.report, assumptions, issues, args.industry, args.language)
+        check_report(args.report, assumptions, issues, industries, args.language)
     if args.financials:
-        check_financials(args.financials, issues)
-    if not any([args.report, args.assumptions, args.financials]):
+        requested = normalize_industry_args(industries)
+        check_financials(args.financials, issues, requested[0] if requested else None)
+    delivery = getattr(args, 'delivery', False)
+    if delivery and not all([packet_path, args.report, args.financials]):
+        add(issues, 'P1', 'DELIVERY_INPUTS_MISSING', '--delivery requires --packet, --report and --financials')
+    if packet_path and packet:
+        try:
+            status = validate_packet(packet, os.path.dirname(packet_path), args.report)
+            if status['status'] == 'partial':
+                add(issues, 'P2', 'PACKET_PARTIAL', 'Required checks remain not_checked; report is partial')
+            # Economic warning flags may be reported after explicit adjudication, unlike data errors.
+            risk_codes = {'FORENSIC_HIGH_ACCRUALS', 'FORENSIC_ELEVATED_ACCRUALS', 'FORENSIC_CASH_CONVERSION_DECLINING',
+                          'FORENSIC_DSO_DIVERGENCE', 'FORENSIC_DEFERRED_DIVERGENCE', 'FORENSIC_MSCORE_FLAG'}
+            if args.report and packet['decision']['credibility'] in {'C', 'D'}:
+                report_text = load_text(args.report)
+                responses = {r['code']: r for r in packet.get('risk_responses', [])}
+                for issue in issues:
+                    response = responses.get(issue.code)
+                    if (issue.code in risk_codes and response and response.get('interpretation') and
+                        response.get('action_impact') and response['interpretation'] in report_text and
+                        response['action_impact'] in report_text):
+                        issue.detail = f'Disclosed risk, original severity {issue.severity}. ' + issue.detail
+                        issue.severity = 'P3'
+            if args.financials:
+                rows, aliases = load_csv(args.financials)
+                col = pick(aliases, ['period', 'fiscal_period', '期间', '财期'])
+                keys = validate_periods(rows, col)
+                financial_by_period = dict(zip(keys, rows))
+                sources = {s['id']: s for s in packet['sources']}
+                for fact in packet['facts']:
+                    field = fact.get('financial_column')
+                    if not field: continue
+                    row = financial_by_period.get(period_key(fact['period']))
+                    actual = parse_number(row.get(field)) if row else None
+                    if actual is None or not math.isclose(actual, fact['value'], rel_tol=1e-6, abs_tol=1e-8):
+                        add(issues, 'P1', 'FACT_FINANCIAL_MISMATCH', fact['id'])
+                    elif (fact['basis'] != row['accounting_basis'] or
+                          fact['unit'] != row['unit'] + ' ' + row['currency'] or
+                          sources[fact['source_id']]['url'] != row['source_url']):
+                        add(issues, 'P1', 'FACT_FINANCIAL_BASIS_MISMATCH', fact['id'])
+                years, quarters = sum(k[0]=='FY' for k in keys), sum(k[0]=='Q' for k in keys)
+                initiation = packet['manifest']['coverage'] == 'initiation'
+                need_years = 5 if packet['manifest']['mode']=='full' else 3
+                if initiation and (years < need_years or quarters < 8):
+                    waiver = packet.get('coverage_exception', {})
+                    if not waiver.get('reason') or not waiver.get('impact') or packet['decision']['action']=='buy':
+                        add(issues, 'P1', 'COVERAGE_INSUFFICIENT', f'Require {need_years} FY and 8 quarters, or reason+impact and non-buy action')
+                for row in rows:
+                    for field in ('currency', 'unit', 'accounting_basis'):
+                        if row.get(field) != packet['manifest'][field]:
+                            add(issues, 'P1', 'FINANCIAL_MANIFEST_MISMATCH', field)
+                            break
+                    try:
+                        cutoff = timestamp(packet['manifest']['data_cutoff'])
+                        end = iso_date(row['period_end'])
+                        available = timestamp(row['available_at'])
+                        source_url(row['source_url'])
+                        if available > cutoff or end > available.date():
+                            raise ValueError('financial data not available at cutoff or published before period end')
+                    except (KeyError, ValueError) as exc:
+                        add(issues, 'P1', 'FINANCIAL_TIMELINE_INVALID', str(exc))
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            add(issues, 'P1', 'PACKET_INVALID', str(exc), file=packet_path)
+    if not any([args.report, args.assumptions, args.financials, packet_path]):
         add(issues, "P1", "NO_INPUT", "请至少提供 --report、--assumptions 或 --financials 之一。")
     print_report(issues, args.json)
-    fail_levels = {"P0", "P1"} if not args.strict else {"P0", "P1", "P2"}
+    fail_levels = {"P0", "P1"} if not args.strict and not delivery else {"P0", "P1", "P2"}
     return 1 if any(issue.severity in fail_levels for issue in issues) else 0
 
 
@@ -734,7 +877,7 @@ def write_demo_files(tmp: str) -> Tuple[str, str, str]:
     with open(report, "w", encoding="utf-8") as f:
         f.write(
             "# Demo（DEMO）个股投资研究报告\n\n"
-            "截至 2026-07-21，来源 Demo。我的判断：公司合理。\n\n"
+            "截至 2026-07-21，来源 [SEC](https://www.sec.gov/)。我的判断：公司合理。本例为合成测试数据。\n\n"
             "行业附录: saas。\n\n"
             "| NRR | RPO | Rule of 40 |\n|---:|---:|---:|\n| 110% | 100 | 35% |\n\n"
             "> 内在价值判断：合理｜未来 1–3 个月市场交易方向：中性｜投资动作：观望。\n"
@@ -742,10 +885,12 @@ def write_demo_files(tmp: str) -> Tuple[str, str, str]:
             "估值由 scripts/dcf.py 运行，包含反向 DCF、情景 DCF、EPV / 盈利能力价值。\n\n"
             "预测登记：收入增长 10%–15%，验证日期 2026-10-31。\n\n"
             "数据来源与时间戳：Demo 2026-07-21。未获取到：无。\n"
+            + '\n'.join(f'\n## {i}. 测试章节\n合成报告结构测试，不作为投资研究样例。\n' for i in range(1, 10))
         )
     with open(assumptions, "w", encoding="utf-8") as f:
         json.dump(
             {
+                "cash_flow_type": "FCFF",
                 "price": 100.0,
                 "shares": 10.0,
                 "net_debt": 5.0,
@@ -774,8 +919,8 @@ def write_demo_files(tmp: str) -> Tuple[str, str, str]:
     with open(financials, "w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["period", "revenue", "gross_profit", "gross_margin", "cfo", "capex", "fcf", "fcf_margin"])
-        writer.writerow(["Q1", "100", "60", "60%", "30", "10", "20", "20%"])
-        writer.writerow(["Q2", "110", "66", "60%", "33", "11", "22", "20%"])
+        writer.writerow(["2026Q1", "100", "60", "60%", "30", "10", "20", "20%"])
+        writer.writerow(["2026Q2", "110", "66", "60%", "33", "11", "22", "20%"])
     return report, assumptions, financials
 
 
@@ -784,6 +929,8 @@ def main() -> None:
     ap.add_argument("--report", help="Markdown 报告路径")
     ap.add_argument("--assumptions", help="估值假设 JSON 路径，建议使用 dcf.py 的 config")
     ap.add_argument("--financials", help="历史/预测财务 CSV 路径")
+    ap.add_argument('--packet', help='Structured research packet JSON')
+    ap.add_argument('--delivery', action='store_true', help='Require packet/report/financials and fail on incomplete P2 checks')
     ap.add_argument("--industry", action="append", help="行业规则 slug，可重复或逗号分隔；传 auto 读取报告中的行业附录声明")
     ap.add_argument("--language", choices=["auto", "zh", "en"], default="auto", help="报告语言；auto 从标准标题判定")
     ap.add_argument("--list-industries", action="store_true", help="列出可用行业 slug 后退出")
@@ -804,4 +951,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, TypeError, KeyError, OSError, IndexError, OverflowError) as exc:
+        print(f'[P0] INPUT_INVALID: {exc}', file=sys.stderr)
+        sys.exit(2)

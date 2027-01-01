@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "requires_frozen_primary_sources": true,
+  "tasks": [
+    {"id": "us-tech", "ticker": "MSFT", "industry": "saas", "prompt": "As of the frozen cutoff, produce an English full equity research report on Microsoft. Distinguish disclosed AI revenue from adoption and management commentary, assess capital spending and cash conversion, and separate intrinsic value from the next 1-3 months of market direction."},
+    {"id": "bank", "ticker": "JPM", "industry": "banks", "prompt": "Produce an English deep research report on JPMorgan using only the frozen sources. Assess funding, credit, capital and shareholder returns, and select valuation methods appropriate to a bank."},
+    {"id": "biotech", "ticker": "MRNA", "industry": "pharma", "prompt": "研究 Moderna 的现金消耗、商业化业务与研发管线，使用冻结截止日前的证据，按资产建模并分别说明临床成功概率和研发阶段成本，不编造缺失信息。交付中文完整报告。"},
+    {"id": "reit", "ticker": "PLD", "industry": "reits", "prompt": "Produce an English full research report on Prologis from the frozen snapshot. Reconcile FFO/AFFO, recurring capital needs, asset values and debt; distinguish cash distributions from sustainable earning power."},
+    {"id": "ah-comparison", "ticker": "601398/1398", "industry": "banks", "prompt": "截至冻结时点，研究工商银行 A/H 两地投资价值。核对总股本、人民币与港币汇率、资本与资产质量；分别给两地估值、溢价及投资动作，输出中文完整报告。"},
+    {"id": "earnings-update", "ticker": "GOOGL", "industry": "internet-platform", "prompt": "以提供的旧报告、已冻结预测及新财报为输入，更新 Alphabet 的中文深度研究。先复盘所有到期预测，解释经营变化与市场反应的差异，再给出估值变动桥及新的可验证预测，保留旧预测原值。"}
+  ]
+}

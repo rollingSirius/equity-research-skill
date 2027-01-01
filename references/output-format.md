@@ -69,9 +69,11 @@ EVA/剩余收益          ▓▓▓▓▓▓▓ 160———205
 | 九章报告 **PDF** | **交付物（默认）** | 用户未指明格式时一律交付 PDF；由 .md 源稿转换（pdf 技能或 md→PDF 工具链），确认报告语言对应字体与表格渲染 |
 | 报告 .md / .docx / .xlsx workbook | 交付物（仅用户指明时） | xlsx workbook 含假设/DCF/情景/输出四页（xlsx 技能） |
 | Tearsheet | 交付物（内嵌） | 报告头部内嵌，非独立文件 |
-| 估值假设 JSON | 内部留档 | dcf.py config，留在工作目录供复算；关键假设以摘要写入报告附录 |
+| 估值假设 JSON / packet | 内部留档 | DCF 或行业模型输入、来源事实、结论绑定和 report_sha256；字段见 research-contract.md |
 | 检查器输出 | 内部留档 | 结果摘要写入报告附录 |
 | 财务 CSV / 脚本原始输出 | 内部留档 | 用户索要时才提供 |
+
+交付前执行 `check_research_output.py --delivery --packet ... --report ... --financials ...`。PDF 生成后用 `research_delivery.py check-pdf` 检查文本与结论、渲染全部页面，再逐页检查字体/表格/重叠；视觉检查记录必须绑定 PDF 哈希。缺少 PDF 工具时说明限制并交付 Markdown，不宣称 PDF 已通过。宿主没有附件工具时给报告绝对路径链接。
 
 ## 6. 长度与密度纪律
 
@@ -94,5 +96,6 @@ EVA/剩余收益          ▓▓▓▓▓▓▓ 160———205
 - 每条核心预测使用区间和明确验证日期，不使用“长期向好”之类无法到期判定的句子。
 - 经营 KPI、催化剂路径、估值倍数与股价/总回报分开记录；股价方向错误不自动等于经营判断错误，反之亦然。
 - 更新报告时保留旧预测和原时间戳，只追加实际结果、命中状态、误差归因和模型回写。
+- 使用 `forecast_ledger.py freeze/review/due/verify` 留档，定义见 `market-path.md`。事后导入和事前登记分开；估值区间不做“真值命中率”，交易方向按同期基准、成本和完整价格路径评分。
 - 命中状态只使用：命中、部分命中、未命中、无法验证；“无法验证”必须解释缺失数据或事件延期。
 - 英文报告使用 `Forecast register`、`Validation date`、`Hit / Partial hit / Miss / Not verifiable` 等价字段。
