@@ -3,10 +3,12 @@ import importlib.util
 import io
 import os
 import re
+import sys
 import unittest
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
 SPEC = importlib.util.spec_from_file_location("dcf", os.path.join(ROOT, "scripts", "dcf.py"))
 DCF = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(DCF)

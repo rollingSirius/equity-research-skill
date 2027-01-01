@@ -11,14 +11,14 @@ Industry appendix: semiconductors
 
 > **Intrinsic value view: Fairly valued, near the bottom of the range** | **1-3 month market trading direction: Range-bound with a slight upward bias** | **Action: Wait and see; existing holders can hold**
 > (Label from the calibration rule: fair value range [$230, $280] vs. current price $201.55 | Earnings credibility **C**, from a Beneish M-Score breach | Confidence: Medium-low)
-> **One-sentence thesis:** The price already assumes about 30% revenue growth a year for five years, which is also my base case. My only difference from the market is how long growth lasts after that, and that cannot be tested soon enough to justify a purchase.
+> **One-sentence thesis:** If revenue follows my base case for five years, about 30% a year, the price leaves almost no growth after that. My only difference from the market is how long growth lasts beyond year five, and that cannot be tested soon enough to justify a purchase.
 > **Why the three differ:** Value sits modestly above the price, but the market is most likely to trade delivery of the $91B Q2 guide and the Rubin start first. Strong evidence on demand supports a slight upward bias; it does not settle the long-run question.
 > **Upside invalidation:** Q2 revenue above $95B with gross margin at or above 75%. **Downside invalidation:** Data Center growth below 30% for two quarters, or gross margin below 70% for two quarters.
 > **Biggest risk to this conclusion:** AI infrastructure demand stays supply-constrained through 2028, and waiting costs more than it protects.
 
 ## 1. Executive Summary
 
-**Key takeaways:** Exceptional business, demanding price. Probability-weighted value is $232 per share, 15% above the price, but the upside/downside ratio is only 1.0.
+**Key takeaways:** Exceptional business, demanding price. Probability-weighted value is $232 per share, 15% above the price, but the upside/downside ratio is only 0.7.
 
 NVIDIA has evolved from a GPU chip designer into a data-center-scale AI infrastructure platform. It sells compute capacity through GPUs/CPUs, NVLink, InfiniBand/Ethernet networking, full systems, and the CUDA software stack. The scarce asset is no longer a single chip, but the ability to deliver usable AI compute in large-scale clusters.
 
@@ -44,9 +44,9 @@ NVIDIA has evolved from a GPU chip designer into a data-center-scale AI infrastr
 
 | Key driver | Market-implied (reverse DCF / consensus) | My expectation | Base-rate percentile | Basis for the difference | Validation signal and timing |
 |---|---|---|---|---|---|
-| Revenue CAGR, 5 years from TTM $253.5B | 27-35%, depending on steady-state margin; 30% at a 42% margin | 30% base (to $929B in FY2031); 10% bear; 34% bull | Above the 90th percentile for both. Sustained growth at this scale is almost without precedent | None for the first five years. The structural reason for accepting it is contracted supply and the company's stated $1T Blackwell and Rubin revenue visibility through calendar 2027 | Data Center growth each quarter |
-| Growth after year 5 | 3% at once | 12% fading to 6% over five more years | Above the 80th percentile | This is the whole gap, and it cannot be observed before 2031 | Inference demand and customer-designed chip share |
-| Steady-state FCF margin | 42% gives the 30% CAGR above | 44% base, 34% bear, 46% bull | Near the company's own peak (TTM 47%) | Small; competition argues for a lower number | Gross margin each quarter |
+| Revenue CAGR, 6 years from TTM $253.5B | 22-28%, depending on steady-state margin; 24% at a 42% margin | 27% base (to $1,041B in FY2032); 10% bear; 30% bull | Above the 90th percentile for both. Sustained growth at this scale is almost without precedent | None for the first five years, because the reverse DCF uses my base case cash flows for that period. The structural reason for accepting it is contracted supply and the company's stated $1T Blackwell and Rubin revenue visibility through calendar 2027 | Data Center growth each quarter |
+| Growth after year 5 | About flat in year 6 at a 42% margin, then 3% | 12% fading to 6% over five more years | Above the 80th percentile | This is the whole gap, and it cannot be observed before 2031 | Inference demand and customer-designed chip share |
+| Steady-state FCF margin | 42% gives the 24% CAGR above | 44% base, 34% bear, 46% bull | Near the company's own peak (TTM 47%) | Small; competition argues for a lower number | Gross margin each quarter |
 | ROIIC | Not directly priced | About 62%, FY2026 to TTM | Far above WACC of 9.5%; only 40-50% of top-quartile companies stay there after 10 years | One period only, so a weak estimate | Annual update |
 | PVGO | 71% of the price | - | Above the 50% level that requires scrutiny | Growth must come from hyperscale, neocloud, and sovereign AI budgets | Customer capex guidance |
 | **Net direction** | **Slightly positive, but not testable in the near term** | | | | |
@@ -291,7 +291,7 @@ Sources: [NVIDIA](https://stockanalysis.com/stocks/nvda/statistics/), [Broadcom]
 
 ## 6. Valuation
 
-**Key takeaways:** The price implies the same five-year growth as my base case. Methods that allow for growth give $216-$293; methods that allow for little or none give $42-$115. The gap shows how much of the value depends on growth lasting. The range is **$230-$280**.
+**Key takeaways:** If the first five years match my base case, the price implies almost no growth after them. Methods that allow for growth give $216-$293; methods that allow for little or none give $42-$115. The gap shows how much of the value depends on growth lasting. The range is **$230-$280**.
 
 All DCF, EPV, and EVA figures were calculated with `scripts/dcf.py`. WACC is 9.5% throughout, kept from the original report; its component build-up was not recorded. Normalized NOPAT is $134.7B: TTM operating income of $162.3B taxed at 17%, the middle of the company's 16-18% guidance for FY2027.
 
@@ -300,7 +300,7 @@ All DCF, EPV, and EVA figures were calculated with `scripts/dcf.py`. WACC is 9.5
 Inputs: WACC 9.5%, terminal growth 3%, and FCF of $165B, $224B, $286B, $345B, and $398B over five years, which is the base case path.
 
 - The price implies **steady-state FCF of about $388B a year**, against TTM FCF of $119B.
-- At a 42% FCF margin this needs revenue of $924B, a **30% CAGR from TTM revenue**. At 34% it needs $1,141B (35%), and at 46% it needs $843B (27%).
+- At a 42% FCF margin this needs revenue of $924B, a **24% CAGR from TTM revenue** over the six years to the first steady-state year. At 34% it needs $1,141B (28%), and at 46% it needs $843B (22%). My base case already reaches $929B in year five.
 - **Base rate:** this is above the 90th percentile. Fewer than about 3% of companies growing above 20% keep that pace for ten years, and large companies do so even less often.
 - **PVGO:** the no-growth value is $5.56 / 9.5% = $59 per share. **71% of the price, $143, pays for growth that has not happened yet.**
 - Summary: **the market is not pricing a chip company at the top of its cycle. It is pricing five more years of AI infrastructure build-out, then a plateau.**
@@ -493,7 +493,7 @@ The action follows from three rules: the label is "fairly valued," Morningstar r
 
 ### 9.3 Position Sizing
 
-Probability-weighted expected return is **+15%**. Bull upside is +56% and Bear downside is -54%, an **upside/downside ratio of 1.0**, below the 1.5 needed to open a position. In the scenario set, the probability that value is below the price is 25%. Monte Carlo was not run, so no fuller loss distribution is given. The Kelly-lite formula alone would allow its 15% cap, but the ratio and grade C override it: **no new position**. This is a guide to scale, not an allocation recommendation.
+Probability-weighted expected return is **+15%**. The average upside of the Base and Bull scenarios is +38% and the Bear downside is -54%, an **upside/downside ratio of 0.7**, below the 1.5 needed to open a position. In the scenario set, the probability that value is below the price is 25%. Monte Carlo was not run, so no fuller loss distribution is given. The Kelly-lite formula alone would allow its 15% cap, but the ratio and grade C override it: **no new position**. This is a guide to scale, not an allocation recommendation.
 
 ### 9.4 ### Monitoring Indicators
 
@@ -565,6 +565,7 @@ Upside invalidation: Q2 revenue above $95B with gross margin at or above 75%. Do
 - **Base:** growth 35%, 27%, 20%, 15%, 12%, 10%, 8%, 7%, 6%; FCF margin rises evenly from 42% to 44%.
 - **Bull:** growth 40%, 32%, 25%, 20%, then as Base; margin rises evenly from 42% to 46%.
 - **Bear:** growth 15%, -15%, 0%, 8%, 8%, 7%, 6%, 5%, 4%; margin 42%, 40%, then 34%.
+- **Correction:** an earlier version of this sample stated the reverse-DCF growth rates as five-year figures of 27-35%. The required revenue falls in year six, so the rates are 22-28% over six years. The upside/downside ratio now uses probability-weighted averages, 0.7 instead of 1.0. The values and the conclusion are unchanged.
 - **EPV and EVA:** NOPAT $134.7B; net assets $195.5B; invested capital $115B; growth 5%; ROIIC 62%; 15-year fade.
 - **Checker, `--report` with the assumptions file:** no issues.
 - **Checker, `--financials`:** one P1 (M-Score) and two P2 (accruals). They are disclosed in Section 5 and limit the action.

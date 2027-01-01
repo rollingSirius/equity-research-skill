@@ -9,11 +9,15 @@
 EVA/剩余收益、PVGO 分解、蒙特卡洛、仓位思维（EV/不对称比/Kelly-lite）、
 预注册标定标签。所有输入校验用显式异常（python -O 下依然生效）。
 
-config JSON 顶层字段：price, shares, net_debt, wacc, terminal_g,
+config JSON 顶层字段：cash_flow_type（FCFF 用 wacc，FCFE 用 cost_of_equity；必填）,
+price, shares, net_debt, wacc, cost_of_equity, terminal_g,
 scenarios[], sensitivity{}, reverse{}, epv{}, eva{}, pvgo{}, montecarlo{},
 range_low, range_high
 """
 import argparse, json, math, random, sys
+import contextlib
+import io
+from research_common import number, positive, vector, integer, read_json
 
 LABELS = ["显著低估", "低估", "合理", "高估", "显著高估"]
 
@@ -25,22 +29,127 @@ def need(d, key, ctx):
         die(f"{ctx} 缺少必需字段 `{key}`")
     return d[key]
 
+
+def validate_config(cfg):
+    if not isinstance(cfg, dict):
+        die('config must be an object')
+    basis = need(cfg, 'cash_flow_type', '顶层')
+    if basis not in {'FCFF', 'FCFE'}:
+        die('cash_flow_type must be FCFF or FCFE')
+    positive(need(cfg, 'shares', '顶层'), 'shares')
+    number(cfg.get('net_debt', 0), 'net_debt')
+    if 'price' in cfg: positive(cfg['price'], 'price')
+    rate = positive(need(cfg, 'wacc' if basis == 'FCFF' else 'cost_of_equity', '顶层'), 'discount_rate')
+    if rate >= .5: die('discount_rate must be below 50%; distressed cases require an explicit alternative model')
+    g = number(need(cfg, 'terminal_g', '顶层'), 'terminal_g', -0.999999)
+    if rate <= g: die('discount rate must exceed terminal_g')
+    scenarios = cfg.get('scenarios')
+    if not isinstance(scenarios, list) or not scenarios:
+        die('DCF requires nonempty scenarios; use industry_valuation.py for other methods')
+    names, probs = set(), []
+    for sc in scenarios:
+        if not isinstance(sc, dict) or not isinstance(sc.get('name'), str) or not sc['name'].strip():
+            die('scenario name required')
+        if sc['name'] in names: die('duplicate scenario name')
+        names.add(sc['name'])
+        probs.append(number(need(sc, 'prob', 'scenario'), 'prob', 0, 1))
+        number(sc.get('annual_dilution', 0), 'annual_dilution', -0.999999)
+        flows, _ = scenario_fcfs(sc, g)
+        if flows[-1] <= 0: die('Gordon terminal value requires positive final FCF; use a finite-life industry model')
+    if not math.isclose(sum(probs), 1, abs_tol=1e-6): die('scenario probabilities must sum to 1')
+    for field in ('range_low', 'range_high'):
+        if field in cfg: number(cfg[field], field)
+    if 'range_low' in cfg and 'range_high' in cfg and cfg['range_low'] > cfg['range_high']:
+        die('range_low > range_high')
+    if cfg.get('reverse'):
+        if basis != 'FCFF': die('reverse DCF currently requires FCFF')
+        r = cfg['reverse']
+        reverse_dcf(need(cfg, 'price', 'reverse'), cfg['shares'], cfg.get('net_debt', 0), rate, g,
+                    need(r, 'interim_fcf', 'reverse'), need(r, 'steady_margins', 'reverse'), r.get('base_revenue'))
+    if cfg.get('sensitivity'):
+        s = cfg['sensitivity']
+        if s.get('scenario') not in names: die('unknown sensitivity scenario')
+        for w in vector(s.get('wacc'), 'sensitivity.wacc'):
+            for tg in vector(s.get('g'), 'sensitivity.g'):
+                if w <= 0 or tg <= -1 or w <= tg: die('invalid sensitivity rate/g')
+    if cfg.get('epv'):
+        e = cfg['epv']
+        positive(e.get('shares'), 'epv.shares'); positive(e.get('coc'), 'epv.coc')
+        number(e.get('normalized_earnings'), 'epv.normalized_earnings')
+        if e.get('earnings_basis', 'NOPAT') not in {'NOPAT', 'NET_INCOME', 'FCFE'}:
+            die('epv.earnings_basis must be NOPAT, NET_INCOME or FCFE; ambiguous FCF is not accepted')
+        for k in ('net_debt', 'excess_cash'):
+            number(e.get(k, 0), 'epv.' + k)
+        if e.get('asset_value') is not None: positive(e['asset_value'], 'epv.asset_value')
+        if e.get('growth'):
+            growth = e['growth']
+            if growth.get('mode', 'franchise') != 'franchise': die('unsupported EPV growth mode; no heuristic growth premium')
+            gg = number(growth.get('g'), 'epv.growth.g', 0)
+            roiic = positive(growth.get('roiic'), 'epv.growth.roiic')
+            if gg >= e['coc'] or gg > roiic: die('EPV growth requires g < coc and g <= roiic')
+        for row in e.get('asset_series', []):
+            if not isinstance(row, list) or not 3 <= len(row) <= 5:
+                die('asset_series requires [year, earnings, book_equity, net_debt?, excess_cash?] rows')
+            number(row[1], 'asset_series.earnings'); positive(row[2], 'asset_series.book_equity')
+            for value, field in zip(row[3:], ('net_debt', 'excess_cash')):
+                if value is not None: number(value, 'asset_series.' + field)
+        if 'price' in e: positive(e['price'], 'epv.price')
+    if cfg.get('eva'):
+        e = cfg['eva']
+        positive(e.get('invested_capital'), 'eva.invested_capital')
+        number(e.get('nopat'), 'eva.nopat')
+        integer(e.get('fade_years', 10), 'eva.fade_years', 1)
+        number(e.get('nopat_growth', 0), 'eva.nopat_growth', -0.999999)
+        positive(e.get('wacc', cfg.get('wacc')), 'eva.wacc')
+        positive(e.get('shares', cfg['shares']), 'eva.shares')
+        number(e.get('net_debt', cfg.get('net_debt', 0)), 'eva.net_debt')
+        if e.get('reinvestment_rate') is not None: number(e['reinvestment_rate'], 'eva.reinvestment_rate', 0, 1)
+        if e.get('roiic') is not None: positive(e['roiic'], 'eva.roiic')
+    if cfg.get('pvgo'):
+        p = cfg['pvgo']
+        number(p.get('earnings_ps'), 'pvgo.earnings_ps')
+        positive(p.get('r', cfg.get('cost_of_equity')), 'pvgo.r (equity cost required)')
+        positive(p.get('price', cfg.get('price')), 'pvgo.price')
+    if cfg.get('montecarlo'):
+        c = cfg['montecarlo']
+        integer(c.get('n', 2000), 'montecarlo.n', 2)
+        integer(c.get('years', 5), 'montecarlo.years', 1)
+        integer(c.get('fade_years', 5), 'montecarlo.fade_years')
+        positive(c.get('base_revenue'), 'montecarlo.base_revenue')
+        gm = number(c.get('growth_mean'), 'growth_mean')
+        gs = number(c.get('growth_std'), 'growth_std', 0)
+        if gm - 3 * gs <= -1: die('montecarlo growth support must be above -100%')
+        ml, mm, mh = [number(c.get(k), k) for k in ('margin_low', 'margin_mode', 'margin_high')]
+        if not ml <= mm <= mh or ml == mh: die('invalid triangular margins')
+        wl, wh = c.get('wacc_low', rate - .01), c.get('wacc_high', rate + .01)
+        positive(wl, 'wacc_low'); positive(wh, 'wacc_high')
+        tg = number(c.get('terminal_g', g), 'montecarlo.terminal_g', -0.999999)
+        if wl <= tg or wh < wl: die('montecarlo rates must exceed g; no silent clipping')
+        number(c.get('annual_dilution', 0), 'montecarlo.annual_dilution', -0.999999)
+    return cfg
+
 # ---------- 核心计算 ----------
 
 def scenario_fcfs(sc, terminal_g):
     """显式期+衰减期完整 FCF 序列与末年营收。"""
     name = sc.get("name", "?")
     if "fcf" in sc:
+        if 'revenue' in sc or 'fcf_margin' in sc:
+            die('choose either fcf or revenue + fcf_margin, not both')
         if not isinstance(sc["fcf"], list) or not sc["fcf"]:
             die(f"情景 {name}: fcf 必须是非空数组")
-        fcfs = list(sc["fcf"]); rev = None
+        fcfs = vector(sc["fcf"], 'fcf'); rev = None
     else:
         rev_path, m = need(sc, "revenue", f"情景 {name}"), need(sc, "fcf_margin", f"情景 {name}")
+        rev_path = vector(rev_path, 'revenue', 0)
+        m = vector(m, 'fcf_margin')
         if len(rev_path) != len(m):
             die(f"情景 {name}: revenue({len(rev_path)}) 与 fcf_margin({len(m)}) 长度不等")
         fcfs = [r * mm for r, mm in zip(rev_path, m)]
         rev = rev_path[-1]
     fade, g0 = sc.get("fade_years", 0), sc.get("fade_g_start", terminal_g)
+    integer(fade, 'fade_years')
+    number(g0, 'fade_g_start', -0.999999)
     mm_last = sc["fcf_margin"][-1] if "fcf_margin" in sc else None
     for k in range(fade):
         gr = g0 + (terminal_g - g0) * (k + 1) / fade
@@ -50,25 +159,43 @@ def scenario_fcfs(sc, terminal_g):
             fcfs.append(fcfs[-1] * (1 + gr))
     return fcfs, rev
 
-def dcf_value(sc, wacc, g, shares, net_debt):
+def dcf_value(sc, wacc, g, shares, net_debt, cash_flow_type='FCFF'):
+    positive(wacc, 'discount_rate')
+    number(g, 'terminal_g', -0.999999)
+    number(net_debt, 'net_debt')
+    positive(shares, 'shares')
+    if cash_flow_type not in {'FCFF', 'FCFE'}:
+        die('cash_flow_type must be FCFF or FCFE')
     if wacc <= g:
         die(f"WACC({wacc}) 必须大于永续增长 g({g})")
     if shares <= 0:
         die(f"股本必须为正（shares={shares}）")
     fcfs, _ = scenario_fcfs(sc, g)
+    if fcfs[-1] <= 0:
+        die('Gordon terminal value requires positive final FCF; use an explicit finite-life asset model')
     n = len(fcfs)
     pv = sum(f / (1 + wacc) ** (i + 1) for i, f in enumerate(fcfs))
     tv = fcfs[-1] * (1 + g) / (wacc - g)
     ev = pv + tv / (1 + wacc) ** n
-    explicit_years = len(sc.get("fcf", sc.get("revenue", [])))
-    sh = shares * (1 + sc.get("annual_dilution", 0.0)) ** explicit_years
-    tv_share = (tv / (1 + wacc) ** n) / ev if ev else float("nan")
-    return {"ev": ev, "equity": ev - net_debt, "per_share": (ev - net_debt) / sh,
+    dilution = number(sc.get('annual_dilution', 0), 'annual_dilution', -0.999999)
+    # Issuance uses a conservative terminal-share denominator, including fade years.
+    # Buyback cash is not deducted from FCF, so shrinking the share count would count it twice.
+    sh = shares * (1 + max(dilution, 0)) ** n
+    tv_share = (tv / (1 + wacc) ** n) / ev if ev else 0.0
+    equity = ev - net_debt if cash_flow_type == 'FCFF' else ev
+    return {"ev": ev if cash_flow_type == 'FCFF' else equity + net_debt,
+            "equity": equity, "per_share": equity / sh,
             "shares_end": sh, "terminal_fcf": fcfs[-1],
-            "exit_pfcf": tv / fcfs[-1] if fcfs[-1] else float("nan"),
+            "exit_pfcf": tv / fcfs[-1],
             "tv_share": tv_share}
 
 def reverse_dcf(price, shares, net_debt, wacc, g, interim_fcf, steady_margins, base_revenue):
+    positive(price, 'price'); positive(shares, 'shares')
+    positive(wacc, 'wacc'); number(g, 'terminal_g', -0.999999)
+    number(net_debt, 'net_debt')
+    interim_fcf = vector(interim_fcf, 'interim_fcf')
+    steady_margins = vector(steady_margins, 'steady_margins')
+    if base_revenue is not None: positive(base_revenue, 'base_revenue')
     if wacc <= g:
         die(f"反向 DCF: WACC({wacc}) 必须大于 g({g})")
     ev = price * shares + net_debt
@@ -81,9 +208,9 @@ def reverse_dcf(price, shares, net_debt, wacc, g, interim_fcf, steady_margins, b
         if m <= 0:
             die(f"反向 DCF: steady_margin 必须为正（{m}）")
         rev_req = fcf_req / m
-        cagr = (rev_req / base_revenue) ** (1 / n) - 1 if base_revenue else None
+        cagr = (rev_req / base_revenue) ** (1 / (n + 1)) - 1 if base_revenue and rev_req > 0 else None
         rows.append({"margin": m, "revenue_required": rev_req, "implied_cagr": cagr})
-    return {"ev": ev, "pv_interim": pv_interim, "fcf_required": fcf_req, "rows": rows}
+    return {"ev": ev, "pv_interim": pv_interim, "fcf_required": fcf_req, "steady_year": n + 1, "rows": rows}
 
 def calibrate(price, lo, hi):
     """预注册标定（与 check_research_output.py 及 valuation-methods.md §9 完全一致）。"""
@@ -145,7 +272,7 @@ def run_epv(c):
     e, coc = need(c, 'normalized_earnings', 'epv'), need(c, 'coc', 'epv')
     nd, xc = c.get('net_debt', 0.0), c.get('excess_cash', 0.0)
     sh, av, price = need(c, 'shares', 'epv'), c.get('asset_value'), c.get('price')
-    print(f"\n=== 盈利能力价值 EPV === 口径 {basis} | 常态化盈利 {e} | 资本成本(=WACC) {coc:.2%}")
+    print(f"\n=== 盈利能力价值 EPV === 口径 {basis} | 常态化盈利 {e} | 匹配口径的资本成本 {coc:.2%}")
     if basis.upper() != 'NOPAT':
         print("  [注] 退回净利润口径（coc 视作权益成本）")
     ep = epv_value(e, coc, basis, nd, xc)
@@ -167,8 +294,7 @@ def run_epv(c):
         gg, roiic, mode = need(g, 'g', 'epv.growth'), g.get('roiic'), g.get('mode', 'franchise')
         fg = franchise_growth_value(e, coc, gg, roiic, basis, nd, xc) if mode == 'franchise' else None
         if fg is None:
-            growth_ps = ep['equity'] * (1 + gg) / sh
-            print(f"  成长价值（简化式兜底，g={gg:.1%}）：每股 {growth_ps:,.2f}")
+            die('EPV growth requires valid franchise inputs; no heuristic growth premium')
         else:
             growth_ps = fg['equity'] / sh
             warn = ' ⚠ ROIIC<coc，增长毁灭价值' if roiic < coc else ''
@@ -219,7 +345,7 @@ def run_eva(c, top):
 
 def run_pvgo(c, top):
     e = need(c, 'earnings_ps', 'pvgo')          # 每股常态化盈利（或 FCF/股）
-    r = c.get('r', top.get('wacc'))
+    r = c.get('r', top.get('cost_of_equity'))
     price = c.get('price', top.get('price'))
     if r is None or r <= 0: die("pvgo: 缺少有效折现率 r")
     if not price: die("pvgo: 缺少 price")
@@ -241,7 +367,8 @@ def run_montecarlo(c, top):
     rev0 = need(c, 'base_revenue', 'montecarlo')
     gm, gs = need(c, 'growth_mean', 'montecarlo'), need(c, 'growth_std', 'montecarlo')
     ml, mm, mh = need(c, 'margin_low', 'montecarlo'), need(c, 'margin_mode', 'montecarlo'), need(c, 'margin_high', 'montecarlo')
-    wl, wh = c.get('wacc_low', top['wacc'] - 0.01), c.get('wacc_high', top['wacc'] + 0.01)
+    rate = top['wacc'] if top['cash_flow_type'] == 'FCFF' else top['cost_of_equity']
+    wl, wh = c.get('wacc_low', rate - 0.01), c.get('wacc_high', rate + 0.01)
     g = c.get('terminal_g', top.get('terminal_g', 0.03))
     fade = c.get('fade_years', 5)
     shares, nd, price = top.get('shares'), top.get('net_debt', 0.0), top.get('price')
@@ -251,7 +378,6 @@ def run_montecarlo(c, top):
         gr = max(min(rng.gauss(gm, gs), gm + 3 * gs), gm - 3 * gs)   # 截断正态
         mg = rng.triangular(ml, mh, mm)
         wc = rng.uniform(wl, wh)
-        if wc <= g: wc = g + 0.005
         rev, fcfs = rev0, []
         for _t in range(years):
             rev *= (1 + gr); fcfs.append(rev * mg)
@@ -261,7 +387,8 @@ def run_montecarlo(c, top):
         pv = sum(f / (1 + wc) ** (i + 1) for i, f in enumerate(fcfs))
         tv = fcfs[-1] * (1 + g) / (wc - g)
         ev = pv + tv / (1 + wc) ** len(fcfs)
-        vals.append((ev - nd) / shares)
+        sh = shares * (1 + max(c.get('annual_dilution', 0), 0)) ** len(fcfs)
+        vals.append((ev - nd if top['cash_flow_type'] == 'FCFF' else ev) / sh)
     vals.sort()
     q = lambda p: vals[min(int(p * n), n - 1)]
     mean = sum(vals) / n
@@ -270,8 +397,8 @@ def run_montecarlo(c, top):
     out = {"p50": q(.50), "mean": mean}
     if price:
         p_loss = sum(1 for v in vals if v < price) / n
-        out["p_loss"] = p_loss
-        print(f"  P(内在价值 < 现价 {price}) = {p_loss:.0%}  ← “现价买入是错误”的模型概率")
+        out["p_value_below_price"] = p_loss
+        print(f"  P(模型价值 < 现价 {price}) = {p_loss:.0%}（仅在指定输入分布下；不是实际亏损概率）")
     return out
 
 # ---------- 仓位思维 ----------
@@ -286,11 +413,12 @@ def run_position(results, cfg):
     ev_ret = sum(p * (v / price - 1) for p, v in pairs)
     ups = [(p, v / price - 1) for p, v in pairs if v > price]
     downs = [(p, 1 - v / price) for p, v in pairs if v <= price]
-    up_mag = max((v for _, v in ups), default=0.0)
-    down_mag = max((v for _, v in downs), default=0.0)
+    p_up = sum(p for p, _ in ups); p_dn = sum(p for p, _ in downs)
+    up_mag = sum(p * v for p, v in ups) / p_up if p_up else 0.0
+    down_mag = sum(p * v for p, v in downs) / p_dn if p_dn else 0.0
     asym = up_mag / down_mag if down_mag > 0 else float('inf')
     print(f"\n=== 仓位思维 === 概率加权期望收益 EV = {ev_ret:+.0%}")
-    print(f"  上行幅度（牛） {up_mag:+.0%} | 下行幅度（熊） {-down_mag:.0%} | 不对称比 {asym:.1f}"
+    print(f"  条件平均上行 {up_mag:+.0%} | 条件平均下行 {-down_mag:.0%} | 不对称比 {asym:.1f}"
           + ("（<1.5：赔率结构不支持重仓）" if asym < 1.5 else ""))
     p_up = sum(p for p, _ in ups); p_dn = sum(p for p, _ in downs)
     b = sum(p * v for p, v in ups) / p_up if p_up else 0.0
@@ -304,21 +432,25 @@ def run_position(results, cfg):
 # ---------- 主流程 ----------
 
 def run(cfg):
+    validate_config(cfg)
     shares = need(cfg, "shares", "顶层")
     nd = cfg.get("net_debt", 0.0)
-    wacc, g = need(cfg, "wacc", "顶层"), need(cfg, "terminal_g", "顶层")
+    basis = cfg['cash_flow_type']
+    wacc, g = cfg['wacc' if basis == 'FCFF' else 'cost_of_equity'], cfg['terminal_g']
     price = cfg.get("price")
     if shares <= 0: die("shares 必须为正")
     if not (0 < wacc < 0.5): die(f"wacc={wacc} 不在合理范围 (0, 0.5)")
 
-    print(f"=== 输入 === 股本 {shares} | 净债 {nd} | WACC {wacc:.2%} | g {g:.2%}"
+    print(f"=== 输入 === 股本 {shares} | 净债 {nd} | {basis} 折现率 {wacc:.2%} | g {g:.2%}"
           + (f" | 现价 {price}" if price else ""))
 
     weighted, probs, results = 0.0, 0.0, {}
     if cfg.get("scenarios"):
         print("\n=== 情景 DCF ===")
+        if any(sc.get("annual_dilution", 0) < 0 for sc in cfg["scenarios"]):
+            print("  [注] 净回购（负稀释率）按当前股数计算：FCF 未扣回购现金，再缩股会重复计算价值")
         for sc in cfg["scenarios"]:
-            r = dcf_value(sc, wacc, g, shares, nd)
+            r = dcf_value(sc, wacc, g, shares, nd, basis)
             results[sc["name"]] = r
             p = sc.get("prob", 0.0); probs += p; weighted += p * r["per_share"]
             tv_warn = " ⚠TV>80%" if r["tv_share"] > 0.80 else ""
@@ -338,7 +470,7 @@ def run(cfg):
         print(f"\n=== 敏感性（{sens['scenario']}，每股） ===")
         print("            " + "".join(f"g={gg:.1%}  " for gg in sens["g"]))
         for w in sens["wacc"]:
-            cells = "".join(f"{dcf_value(sc, w, gg, shares, nd)['per_share']:>7,.1f} " for gg in sens["g"])
+            cells = "".join(f"{dcf_value(sc, w, gg, shares, nd, basis)['per_share']:>7,.1f} " for gg in sens["g"])
             print(f"  WACC {w:.1%} {cells}")
 
     rev = cfg.get("reverse")
@@ -346,6 +478,8 @@ def run(cfg):
         r = reverse_dcf(price, shares, nd, wacc, g, need(rev, "interim_fcf", "reverse"),
                         need(rev, "steady_margins", "reverse"), rev.get("base_revenue"))
         print(f"\n=== 反向 DCF ===  EV {r['ev']:,.0f} | 建设期FCF现值 {r['pv_interim']:,.0f}")
+        if any(s.get('annual_dilution', 0) > 0 for s in cfg['scenarios']):
+            print("  [注] 反向 DCF 按当前股数、不含稀释计算；情景 DCF 含稀释，两者口径不同，报告须披露")
         print(f"  现价隐含稳态首年 FCF: {r['fcf_required']:,.0f}/年")
         for row in r["rows"]:
             cagr = f"，隐含营收 CAGR {row['implied_cagr']:.0%}" if row["implied_cagr"] is not None else ""
@@ -364,6 +498,7 @@ def run(cfg):
     return results
 
 DEMO = {
+    "cash_flow_type": "FCFF", "cost_of_equity": 0.10,
     "price": 100.0, "shares": 1.0, "net_debt": 5.0, "wacc": 0.09, "terminal_g": 0.03,
     "scenarios": [
         {"name": "bear", "prob": 0.3, "revenue": [10, 11, 12, 13, 14],
@@ -395,14 +530,18 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", help="JSON 假设文件路径")
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--json", action="store_true", help="Structured scenarios plus readable calculation log")
     a = ap.parse_args()
     try:
-        if a.demo:
-            run(DEMO)
-        elif a.config:
-            with open(a.config) as f:
-                run(json.load(f))
-        else:
+        if not a.demo and not a.config:
             ap.print_help(); sys.exit(1)
-    except ValueError as e:
+        cfg = DEMO if a.demo else read_json(a.config)
+        if a.json:
+            log = io.StringIO()
+            with contextlib.redirect_stdout(log):
+                result = run(cfg)
+            print(json.dumps({'scenarios': result, 'calculation_log': log.getvalue()}, ensure_ascii=False, allow_nan=False))
+        else:
+            run(cfg)
+    except (ValueError, KeyError, TypeError, OverflowError, OSError) as e:
         print(str(e), file=sys.stderr); sys.exit(2)

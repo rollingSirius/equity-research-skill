@@ -2,9 +2,11 @@ import importlib.util
 import os
 import tempfile
 import unittest
+import sys
 
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 SCRIPT = os.path.join(ROOT, "scripts", "check_research_output.py")
 SPEC = importlib.util.spec_from_file_location("check_research_output", SCRIPT)
 CHECKER = importlib.util.module_from_spec(SPEC)

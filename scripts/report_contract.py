@@ -1,0 +1,338 @@
+"""Validate a research packet and render bound facts into Markdown."""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from research_common import number, positive, required_text, timestamp, iso_date, source_url, read_json
+from industry_valuation import allowed_methods, calculate, compare_listings
+
+
+def tables(text):
+    """Return GFM pipe tables, excluding fenced examples."""
+    lines = re.sub(r'```[\s\S]*?```', '', text).splitlines()
+    output = []
+    def cells(line):
+        return [c.strip() for c in re.split(r'(?<!\\)\|', line.strip().strip('|'))]
+    for i in range(len(lines)-1):
+        header = cells(lines[i])
+        sep = cells(lines[i+1])
+        if '|' not in lines[i] or len(header) != len(sep) or not all(re.fullmatch(r':?-{3,}:?', s) for s in sep):
+            continue
+        rows = []
+        for line in lines[i+2:]:
+            if not line.strip() or '|' not in line: break
+            rows.append(cells(line))
+        output.append((header, rows))
+    return output
+
+
+def populated(cell):
+    plain = re.sub(r'[*_`]', '', cell).strip().lower()
+    return bool(plain) and plain not in {'-', '--', '—', 'n/a', 'na', 'tbd', 'todo', '?', '未获取到', 'not obtained'}
+
+
+def incomplete_row(header, row):
+    """Blank cells are allowed only in a bold summary row that still states a result."""
+    if len(row) != len(header): return True
+    if all(cell.strip() for cell in row): return False
+    return not (re.fullmatch(r'\*\*.+\*\*', row[0].strip()) and any(populated(cell) for cell in row[1:]))
+
+
+NEGATED_BUY = re.compile(
+    r'(?:不|勿|禁止|避免)(?:再|宜|要|应|建议|新增|继续|主动){0,3}(?:买入|加仓|建仓)'
+    r"|\b(?:no|not|never|without|avoid|don't)\s+(?:(?:new|to|any|further)\s+){0,2}(?:buy|add|accumulat)\w*", re.I)
+
+
+def report_problems(text):
+    problems = []
+    chapters = re.findall(r'^##\s+(?:([一二三四五六七八九])[、.\s]|([1-9])[.、\s])', text, re.M)
+    numbers = [int(b) if b else '一二三四五六七八九'.index(a)+1 for a, b in chapters]
+    if numbers != list(range(1, 10)):
+        problems.append(('REPORT_CHAPTERS', 'Require nine numbered chapters in order (1..9 or 一..九)'))
+    if not re.search(r'https?://[^\s)>]+', text):
+        problems.append(('REPORT_SOURCE_URL_MISSING', 'No traceable source URL'))
+    for header, rows in tables(text):
+        if not rows or any(incomplete_row(header, row) for row in rows):
+            problems.append(('REPORT_EMPTY_TABLE', ', '.join(header)))
+    grades = re.findall(r'(?:财报可信度(?:等级)?|earnings.credibility(?: grade)?|credibility(?: grade)?)\s*[:：|]\s*([ABCD])\b', text, re.I)
+    actions = re.findall(r'(?:投资动作|investment action|action)\s*[:：]\s*([^\n|｜]+)', text, re.I)
+    for grade in grades:
+        for action in actions:
+            if grade.upper() == 'D' and not re.fullmatch(r'\s*(?:规避|avoid)[。.!\s]*', action, re.I):
+                problems.append(('REPORT_CREDIBILITY_VETO', 'D requires avoid'))
+            if grade.upper() == 'C' and re.search(r'买入|加仓|建仓|\b(?:buy|add|accumulate)(?:ing)?\b', NEGATED_BUY.sub('', action), re.I):
+                problems.append(('REPORT_CREDIBILITY_VETO', 'C prohibits buy/add'))
+    return problems
+
+
+def validate_packet(packet, root, report=None):
+    """Each critical assertion is explicit and source-bound; semantic truth still needs review."""
+    if packet.get('schema_version') != 1: raise ValueError('schema_version must be 1')
+    m = packet['manifest']
+    for k in ('report_id', 'ticker', 'listing', 'currency', 'unit', 'fiscal_year_end', 'accounting_basis', 'shares_basis'):
+        required_text(m.get(k), 'manifest.'+k)
+    if m['language'] not in {'zh', 'en'}: raise ValueError('validated report languages are zh/en')
+    asof = timestamp(m['data_cutoff'])
+    if timestamp(m['published_at']) < asof: raise ValueError('publication before data cutoff')
+    if timestamp(m['price_timestamp']) > asof: raise ValueError('future price timestamp')
+    if (asof-timestamp(m['price_timestamp'])).days > 7: raise ValueError('price more than 7 days stale')
+    if m['mode'] not in {'full', 'earnings'} or m['coverage'] not in {'initiation', 'update'}:
+        raise ValueError('invalid mode/coverage')
+    price = positive(m['price'], 'price'); shares = positive(m['shares'], 'shares')
+    if 'market_cap' in m and abs(number(m['market_cap'], 'market_cap') - price*shares) > .001*price*shares:
+        raise ValueError('market cap != price * shares (units must match)')
+    sources = {}
+    for s in packet['sources']:
+        sid = required_text(s['id'], 'source.id')
+        if sid in sources: raise ValueError('duplicate source id')
+        source_url(s['url']); required_text(s['locator'], 'source locator/page')
+        if timestamp(s['published_at']) > asof: raise ValueError('source published after cutoff')
+        timestamp(s['retrieved_at'])
+        sources[sid] = s
+    if not sources: raise ValueError('sources cannot be empty')
+    facts = {}
+    for f in packet['facts']:
+        fid = required_text(f['id'], 'fact.id')
+        if fid in facts: raise ValueError('duplicate fact id')
+        required_text(f['metric'], 'fact.metric'); required_text(f['period'], 'fact.period')
+        required_text(f['unit'], 'fact.unit'); required_text(f['basis'], 'fact.basis')
+        if f['source_id'] not in sources: raise ValueError('unknown fact source')
+        number(f['value'], 'fact.value')
+        facts[fid] = f
+    if not facts: raise ValueError('facts cannot be empty')
+    claims = {}
+    for c in packet['claims']:
+        cid = required_text(c['id'], 'claim.id')
+        if cid in claims: raise ValueError('duplicate claim id')
+        for k in ('text', 'invalidation', 'rationale'):
+            required_text(c.get(k), 'claim.'+k)
+        if not c.get('fact_ids') or any(fid not in facts for fid in c['fact_ids']):
+            raise ValueError('claim must reference existing facts')
+        claims[cid] = c
+    d = packet['decision']
+    if d['credibility'] not in {'A', 'B', 'C', 'D'}: raise ValueError('invalid credibility')
+    if d['action'] not in {'buy', 'hold', 'wait', 'reduce', 'avoid'}: raise ValueError('invalid action')
+    if d['credibility'] == 'D' and d['action'] != 'avoid': raise ValueError('D credibility requires avoid')
+    if d['credibility'] == 'C' and d['action'] == 'buy': raise ValueError('C credibility prohibits buy')
+    if not d.get('claim_ids') or any(cid not in claims for cid in d['claim_ids']):
+        raise ValueError('decision requires existing claim IDs')
+    required_text(d['intrinsic_value'], 'intrinsic_value')
+    for k in ('upside_invalidation', 'downside_invalidation'):
+        required_text(d[k], k)
+    methods = packet['valuations']
+    registry = read_json(Path(__file__).resolve().parents[1] / 'references' / 'industry-rules.json')
+    if m['industry'] not in registry['industries']: raise ValueError('unknown manifest industry')
+    allowed = allowed_methods(m['industry'])
+    used = set()
+    for v in methods:
+        method = v['method']
+        if method not in allowed: raise ValueError(f'{method} not supported for {m["industry"]}')
+        if method in used: raise ValueError('duplicate valuation method')
+        used.add(method)
+        config = v['inputs']
+        if not v.get('fact_ids') or any(fid not in facts for fid in v['fact_ids']):
+            raise ValueError('valuation requires input evidence fact IDs')
+        if config.get('currency') != m['currency'] or config.get('unit') != m['unit']:
+            raise ValueError('valuation currency/unit mismatch')
+        if config.get('shares') != shares: raise ValueError('valuation share basis mismatch')
+        if method == 'dcf':
+            import dcf
+            dcf.validate_config(config)
+            rate = config['wacc' if config['cash_flow_type'] == 'FCFF' else 'cost_of_equity']
+            actual = sum(s['prob'] * dcf.dcf_value(s, rate, config['terminal_g'], shares,
+                          config.get('net_debt', 0), config['cash_flow_type'])['per_share'] for s in config['scenarios'])
+        elif method in {'epv', 'eva'}:
+            raise ValueError('packet: use DCF plus an implemented industry method; EPV/EVA remain supplementary')
+        else:
+            actual = calculate(dict(config, method=method))['per_share']
+        number(v['per_share'], 'valuation.per_share')
+        if abs(actual-v['per_share']) > max(.01, abs(actual)*.001): raise ValueError('valuation result does not recompute')
+        required_text(v['independence_rationale'], 'independence_rationale')
+    if len(used) < 2: raise ValueError('two applicable methods required')
+    from dcf import calibrate
+    chosen = packet.get('value_range', {})
+    low = number(chosen.get('low', min(v['per_share'] for v in methods)), 'value_range.low')
+    high = number(chosen.get('high', max(v['per_share'] for v in methods)), 'value_range.high')
+    if chosen: required_text(chosen.get('rationale'), 'value_range.rationale')
+    expected_label = calibrate(price, low, high)
+    if INTRINSIC_ZH.get(d['intrinsic_value']) != expected_label:
+        raise ValueError('intrinsic label differs from calibrated valuation range')
+    listing_results = []
+    if packet.get('listings'):
+        listing_results = compare_listings(packet['listings'], methods[0]['per_share'])
+        for listing in packet['listings']:
+            if timestamp(listing['price_timestamp']) > asof or timestamp(listing['fx_timestamp']) > asof:
+                raise ValueError('look-ahead listing price/FX')
+            if (asof-timestamp(listing['price_timestamp'])).days > 7 or (asof-timestamp(listing['fx_timestamp'])).days > 7:
+                raise ValueError('stale listing price/FX')
+            if listing['source_id'] not in sources: raise ValueError('listing source missing')
+            if listing['action'] not in {'buy', 'hold', 'wait', 'reduce', 'avoid'}:
+                raise ValueError('invalid listing action')
+            if d['credibility']=='D' and listing['action']!='avoid': raise ValueError('D veto applies to every listing')
+            if d['credibility']=='C' and listing['action']=='buy': raise ValueError('C veto applies to every listing')
+            required_text(listing['action_reason'], 'listing.action_reason')
+    elif m.get('cross_listing_comparison'):
+        raise ValueError('cross-listing comparison requires listing prices, FX, ratios and separate actions')
+    implied = packet['market_implied']
+    for k in ('variable', 'rationale'):
+        required_text(implied[k], 'market_implied.'+k)
+    number(implied['value'], 'market_implied.value')
+    if implied['source_id'] not in sources: raise ValueError('market implied source missing')
+    statuses = {}
+    required_checks = {'accruals', 'cash_conversion', 'm_score', 'receivables', 'governance', 'coverage'}
+    for check in packet['checks']:
+        cid = check['id']
+        if cid in statuses: raise ValueError('duplicate check id')
+        status = check['status']
+        if status not in {'verified', 'not_checked', 'not_applicable'}: raise ValueError('invalid check status')
+        required_text(check['reason'], 'check.reason')
+        if status == 'verified' and (not check.get('source_ids') or any(s not in sources for s in check['source_ids'])):
+            raise ValueError('verified checks require source IDs')
+        if status == 'not_checked' and not check.get('impact'):
+            raise ValueError('not_checked requires impact on decision/confidence')
+        statuses[cid] = status
+    if not required_checks <= statuses.keys(): raise ValueError('missing check coverage statuses')
+    if m['industry'] in {'banks', 'insurance'}:
+        if statuses['m_score'] != 'not_applicable' or statuses['accruals'] != 'not_applicable':
+            raise ValueError('industrial M-Score/accrual thresholds do not apply to banks/insurance')
+        if statuses.get('industry_risks') != 'verified':
+            raise ValueError('banks/insurance require sourced industry_risks alternative checks')
+    if any(s == 'not_checked' for s in statuses.values()) and d['action'] == 'buy':
+        raise ValueError('incomplete required checks prohibit buy in delivery mode')
+    forecast_ids = set()
+    for forecast in packet['forecasts']:
+        from forecast_ledger import validate_forecast
+        validate_forecast(forecast)
+        if forecast['id'] in forecast_ids: raise ValueError('duplicate forecast id')
+        forecast_ids.add(forecast['id'])
+        if forecast['ticker'] != m['ticker']: raise ValueError('forecast ticker mismatch')
+        if forecast['report_id'] != m['report_id'] or timestamp(forecast['created_at']) > timestamp(m['published_at']):
+            raise ValueError('forecast/report identity or timestamp mismatch')
+    if not packet['forecasts']: raise ValueError('forecast register empty')
+    from market_path import analyze
+    market = analyze(packet['market_path'])
+    if timestamp(packet['market_path']['as_of']) != asof: raise ValueError('market cutoff differs from report')
+    if packet['market_path']['ticker'] != m['ticker'] or packet['market_path']['currency'] != m['currency']:
+        raise ValueError('market ticker/currency differs from report')
+    if market['status'] != 'ready' and d.get('market_direction') != 'unavailable':
+        raise ValueError('missing market data requires unavailable direction')
+    if d.get('market_direction') not in {'up', 'neutral', 'down', 'unavailable'}:
+        raise ValueError('invalid market direction')
+    if m['coverage'] == 'update':
+        prior_path = (Path(root) / m['previous_packet']).resolve()
+        prior = read_json(prior_path)
+        if prior['manifest']['report_id'] == m['report_id']: raise ValueError('update needs a new report ID')
+        if prior['manifest']['ticker'] != m['ticker'] or timestamp(prior['manifest']['published_at']) >= timestamp(m['published_at']):
+            raise ValueError('previous packet is not an earlier report for this ticker')
+        for change in packet['changes']:
+            required_text(change['reason'], 'change.reason')
+        if not packet['changes']: raise ValueError('update requires a change bridge (including unchanged conclusion)')
+        if packet.get('previous_packet_sha256') != hashlib.sha256(prior_path.read_bytes()).hexdigest():
+            raise ValueError('previous packet hash missing or changed')
+        for change in packet['changes']:
+            if 'before' not in change or 'after' not in change: raise ValueError('change bridge needs before/after values')
+        reviews = {r['forecast_id'] for r in packet['reviews']}
+        if len(reviews) != len(packet['reviews']): raise ValueError('duplicate prior forecast review')
+        from forecast_ledger import score
+        previous_forecasts = {f['id']: f for f in prior['forecasts']}
+        for review in packet['reviews']:
+            if review['forecast_id'] not in previous_forecasts: raise ValueError('review refers to unknown prior forecast')
+            if timestamp(review['observed_at']) > asof: raise ValueError('review observation after report cutoff')
+            score(previous_forecasts[review['forecast_id']], review)
+        due = {f['id'] for f in prior['forecasts'] if iso_date(f['review_date']) <= asof.date()}
+        if not due <= reviews: raise ValueError('due prior forecasts lack review')
+    if report is not None:
+        text = Path(report).read_text(encoding='utf-8')
+        for c in claims.values():
+            if c['text'] not in text: raise ValueError(f'claim {c["id"]} not reflected in report')
+        for f in facts.values():
+            if fact_display(f, sources) not in text: raise ValueError(f'fact {f["id"]} not bound to report')
+        for v in methods:
+            if valuation_display(v, m) not in text: raise ValueError('valuation result not bound to report')
+        if decision_display(d) not in text: raise ValueError('report decision differs from packet')
+        if bind_report('{{decision}}', packet).split('\n')[0] not in text:
+            raise ValueError('visible credibility/action differs from packet')
+        if listing_results and listing_display(packet) not in text:
+            raise ValueError('listing comparison not bound to report')
+        action_labels = {'买入': 'buy', '持有': 'hold', '观望': 'wait', '减持': 'reduce', '规避': 'avoid',
+                         'buy': 'buy', 'hold': 'hold', 'wait': 'wait', 'reduce': 'reduce', 'avoid': 'avoid'}
+        visible_actions = re.findall(r'(?:投资动作|investment action)\s*[:：]\s*([^\n|｜。]+)', text, re.I)
+        if not visible_actions or any(action_labels.get(a.strip().lower()) != d['action'] for a in visible_actions):
+            raise ValueError('visible report action differs from packet; use bound decision')
+        if packet.get('report_sha256') != hashlib.sha256(Path(report).read_bytes()).hexdigest():
+            raise ValueError('report hash missing or stale; rebind after editing')
+    return {'status': 'partial' if 'not_checked' in statuses.values() else 'verified', 'checks': statuses,
+            'market': market, 'listings': listing_results}
+
+
+def fact_display(f, sources):
+    return f'{f["value"]:g} {f["unit"]} ([{f["source_id"]}]({sources[f["source_id"]]["url"]}))'
+
+
+def decision_display(d):
+    return f'<!-- decision: {d["credibility"]}|{d["action"]}|{d["market_direction"]} -->'
+
+
+def valuation_display(v, manifest):
+    return f'{v["method"]}: {v["per_share"]:.4f} {manifest["currency"]}/share'
+
+
+INTRINSIC_ZH = {'significantly undervalued': '显著低估', 'undervalued': '低估', 'fairly valued': '合理',
+                'overvalued': '高估', 'significantly overvalued': '显著高估'}
+
+
+def listing_display(packet):
+    rows = compare_listings(packet['listings'], packet['valuations'][0]['per_share'])
+    lines = ['| Listing | Currency | Price / underlying (' + packet['manifest']['currency'] + ') | Fair value (local) | Upside | Action | Reason |',
+             '|---|---|---|---|---|---|---|']
+    for row, listing in zip(rows, packet['listings']):
+        reason = listing['action_reason'].replace('|', '\\|').replace('\n', ' ')
+        lines.append(f'| {row["symbol"]} | {row["currency"]} | {row["price_per_underlying_reporting"]:.4f} | '
+                     f'{row["fair_value_local"]:.4f} | {row["upside"]:.2%} | {listing["action"]} | {reason} |')
+    lines.append(f'First listing premium to second: {rows[0]["premium_to_second"]:.2%}. '
+                 f'Valuation anchor: {packet["valuations"][0]["method"]}.')
+    return '\n'.join(lines)
+
+
+def bind_report(template, packet):
+    sources = {s['id']: s for s in packet['sources']}
+    facts = {f['id']: f for f in packet['facts']}
+    text = re.sub(r'\{\{fact:([\w.-]+)\}\}', lambda m: fact_display(facts[m[1]], sources), template)
+    valuations = {v['method']: v for v in packet['valuations']}
+    text = re.sub(r'\{\{valuation:([\w.-]+)\}\}', lambda m: valuation_display(valuations[m[1]], packet['manifest']), text)
+    if '{{fact:' in text: raise ValueError('unresolved fact placeholder')
+    d = packet['decision']
+    labels = {'buy': '买入', 'hold': '持有', 'wait': '观望', 'reduce': '减持', 'avoid': '规避'}
+    if packet['manifest']['language'] == 'zh':
+        directions = {'up': '偏上', 'neutral': '中性', 'down': '偏下', 'unavailable': '无法判断'}
+        summary = (f'财报可信度：{d["credibility"]}｜投资动作：{labels[d["action"]]}｜'
+                   f'内在价值判断：{INTRINSIC_ZH[d["intrinsic_value"]]}｜未来 1–3 个月市场交易方向：{directions[d["market_direction"]]}')
+    else:
+        summary = (f'Credibility: {d["credibility"]} | Investment action: {d["action"]} | '
+                   f'Intrinsic value: {d["intrinsic_value"]} | 1-3 month market direction: {d["market_direction"]}')
+    text = text.replace('{{decision}}', summary + '\n' + decision_display(d))
+    if '{{listings}}' in text: text = text.replace('{{listings}}', listing_display(packet))
+    if re.search(r'\{\{(?:fact:|valuation:|decision|listings)', text): raise ValueError('unresolved binding placeholder')
+    return text
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--packet', required=True)
+    parser.add_argument('--template')
+    parser.add_argument('--output')
+    args = parser.parse_args()
+    try:
+        p = read_json(args.packet)
+        if args.template:
+            if not args.output: raise ValueError('--output required')
+            output = Path(args.output)
+            if output.exists(): raise ValueError('output already exists')
+            rendered = bind_report(Path(args.template).read_text(encoding='utf-8'), p)
+            output.write_text(rendered, encoding='utf-8')
+            print(json.dumps({'report_sha256': hashlib.sha256(output.read_bytes()).hexdigest()}))
+        else:
+            print(json.dumps(validate_packet(p, Path(args.packet).parent, args.output), ensure_ascii=False))
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        parser.exit(2, f'{exc}\n')
