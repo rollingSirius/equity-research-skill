@@ -24,7 +24,7 @@ NVIDIA has evolved from a GPU chip designer into a data-center-scale AI infrastr
 
 | Item | Value | Source / time |
 |---|---:|---|
-| Current price | **$201.55**, intraday -2.82% | IBKR, 2026-07-17 13:16 BST |
+| Current price | **$201.55**, pre-market -2.82% | IBKR, 2026-07-17 13:16 BST |
 | Estimated market cap | **$4.88T** | Current price x 24.22B shares; share count from StockAnalysis / S&P Global, 2026-07-15 |
 | 52-week range | **$164.04-$236.54** | IBKR, 2026-07-17 |
 | YTD return | **+8.08%** | IBKR, 2026-07-17 |
@@ -194,7 +194,7 @@ Source: [NVIDIA 2026 DEF 14A](https://www.sec.gov/Archives/edgar/data/1045810/00
 - In Q1 FY2027, NVIDIA repurchased 108.3M shares for $20.2B, at an average price of about $184.6.
 - On 2026-05-18, the board authorized an additional $80B buyback.
 - Quarterly dividend was raised from $0.01 to $0.25, implying about 0.50% annual yield at the current price.
-- Morningstar explicitly rates capital allocation as **Exemplary** in its 2026-03-18 report.
+- Morningstar explicitly rates capital allocation as **Exemplary**. This is confirmed in its [2025-11-20 report](https://invest.firstrade.com/ms/equity_reports/sr/2025/0P000003RE_20251119_RT.pdf); the 2026-03-18 report used originally could not be re-opened.
 
 **My view:** R&D and supply-chain reinvestment come first, buybacks second, and dividends remain symbolic. The positive is that buybacks have more than offset equity-compensation dilution, with current share count down about 1.1% YoY to 24.22B. The risk is that large buybacks could consume cash near a cycle peak, but current net cash and FCF are sufficient.
 
@@ -388,7 +388,7 @@ Morningstar raised its fair value estimate from $260 to **$280** on 2026-05-21 a
 
 **Data conflict note:** Morningstar's dynamic quote page search snippets showed clearly anomalous figures such as $791 / $968, likely due to parsing or split-adjustment issues. This report uses the dated analyst article from 2026-05-21 with explicit fair value of $280, not the dynamic-page anomaly.
 
-Source: [Morningstar 2026-05-21 analysis](https://www.morningstar.com/stocks/nvidia-earnings-massive-ai-adoption-remains-track-shares-undervalued).
+Source: [Morningstar 2026-05-21 analysis](https://global.morningstar.com/en-gb/stocks/nvidia-earnings-massive-ai-adoption-remains-track-shares-undervalued).
 
 ### Valuation Summary
 
@@ -422,8 +422,8 @@ Current price                            ^ 201.55
 
 | Item | Value | Source / time |
 |---|---:|---|
-| Buy / strong buy / hold / sell | 48 / 2 / 3 / 0 | MarketBeat, 2026-07-17 |
-| Target price range | $218-$500 | MarketBeat, 2026-07-17 |
+| Buy / strong buy / hold / sell | 48 / 2 / 3 / 0 | MarketBeat, 2026-07-17; not re-confirmed |
+| Target price range | $218-$500 | MarketBeat, 2026-07-17; not re-confirmed |
 | Average target price | $304.26 | MarketBeat, 2026-07-17 |
 | Median target price | Not obtained | - |
 | Another source | 61 analysts, average $301.62 | StockAnalysis / S&P Global, 2026-07-15 |
@@ -531,7 +531,7 @@ Upside invalidation: Q2 revenue above $95B with gross margin at or above 75%. Do
 | Q1 FY2027 10-Q, customer concentration, balance sheet | [SEC](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm) | As of 2026-04-26 |
 | FY2026 10-K, annual financials | [SEC](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm) | As of 2026-01-25 |
 | Ownership, executive compensation, governance | [SEC 2026 Proxy](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000036/nvda-20260512.htm) | 2026-05-12 |
-| Morningstar fair value / moat | [Morningstar](https://www.morningstar.com/stocks/nvidia-earnings-massive-ai-adoption-remains-track-shares-undervalued) | 2026-05-21 |
+| Morningstar fair value / moat | [Morningstar](https://global.morningstar.com/en-gb/stocks/nvidia-earnings-massive-ai-adoption-remains-track-shares-undervalued) | 2026-05-21 |
 | TTM financials, share count, peer multiples | [StockAnalysis / S&P Global](https://stockanalysis.com/stocks/nvda/statistics/) | Around 2026-07-15 |
 | Sell-side consensus | [MarketBeat](https://www.marketbeat.com/stocks/NASDAQ/NVDA/forecast/) | 2026-07-17 |
 | DSO, supply commitments, China, Q2 outlook, tax guidance | [Q1 FY2027 CFO commentary](https://s201.q4cdn.com/141608511/files/doc_financials/2027/Q127/Q1FY27-CFO-Commentary.pdf) | 2026-05-20 |
@@ -546,6 +546,18 @@ Upside invalidation: Q2 revenue above $95B with gross margin at or above 75%. Do
 3. The IBKR snapshot showed dividend yield of 0.14%, inconsistent with the new annual dividend of $1.00/share after 2026-05-18. I treat this as a stale field and use the company announcement, which implies about 0.50% at the current price.
 4. Morningstar's dynamic page showed anomalous parsed values. This report uses only the dated 2026-05-21 fair value of $280 with explicit analyst text.
 5. Analyst target-price coverage differs by platform. This report keeps those differences visible.
+
+### Source Check (2027-01-01)
+
+| Figure | Result |
+|---|---|
+| Customer share of revenue: 21%, 17%, 16% | Three articles that cite the 10-Q give the same figures ([example 1](https://www.navnoorbawaresearch.com/p/nvidias-credit-book-outgrew-its-cash), [example 2](https://www.mexc.com/en-GB/learn/article/nvidia-customer-concentration-explained-hyperscalers-ai-clouds-and-the-risk-behind-data-center-growth/1)). The passage in the 10-Q itself could not be opened |
+| CEO ownership: 870.6M shares, 3.58% | Matches [a summary citing the proxy](https://fourweekmba.com/ai-nvidia-ceo-holds-3-58-of-shares-with-no-super-voting-class/); the proxy table itself could not be opened |
+| CEO pay: $36.3M total; 96% of target pay tied to performance | Total matches [Bloomberg](https://bloomberg.com/news/articles/2026-05-12/nvidia-ceo-pay-package-shrinks-27-on-smaller-stock-awards). The 96% matches only [an AI-generated summary](https://www.panabee.com/news/nvidia-ceo-salary); the readable part of the proxy says "over 90%" for recent years |
+| CEO's children: employed, not reporting to him | Matches [press coverage of the proxy](https://www.gadgetreview.com/2-5-million-for-jensen-huangs-kids-the-nvidia-filings-that-are-lighting-up-wall-street) |
+| Morningstar: $280, raised from $260, 4 stars, wide moat, very high uncertainty | Confirmed on Morningstar's own page; that page shows no date |
+| Price and 52-week range | The price equals the [2026-07-16 close of $207.40](https://www.teslastock.in/2026/07/nvidia-stock-analysis-july-2026-crash.html) less 2.82%. That source shows the same high and a low of $164.07. The quote time is before the US market opened, so the move is now labelled pre-market |
+| MarketBeat ratings and targets; StockAnalysis average; FY2027 and FY2028 consensus | **Not confirmed.** These pages are overwritten daily and no July 2026 copy was found |
 
 ### Key Valuation Assumptions and Checker Summary
 

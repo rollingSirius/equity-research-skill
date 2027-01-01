@@ -24,7 +24,7 @@ NVIDIA 已从 GPU 芯片设计商演化为数据中心级 AI 基础设施平台�
 
 | 项目 | 数值 | 来源/时间 |
 |---|---:|---|
-| 现价 | **$201.55**，日内 -2.82% | IBKR，2026-07-17 13:16 BST |
+| 现价 | **$201.55**，盘前 -2.82% | IBKR，2026-07-17 13:16 BST |
 | 估算市值 | **$4.88 万亿** | 现价 × 24.22B 股；股本来自 StockAnalysis/S&P Global，2026-07-15 |
 | 52 周区间 | **$164.04–$236.54** | IBKR，2026-07-17 |
 | 年初至今 | **+8.08%** | IBKR，2026-07-17 |
@@ -194,7 +194,7 @@ Jensen Huang 自 1993 年创办公司以来一直担任 CEO 与董事，技术�
 - Q1 FY2027 回购 108.3M 股，支出 $20.2B，平均价约 $184.6；
 - 2026-05-18 新增 $80B 回购授权；
 - 季度股息从 $0.01 提高至 $0.25，按当前价年化收益率约 0.50%；
-- Morningstar 对资本配置的明确评级为 **Exemplary**（2026-03-18 报告）。
+- Morningstar 对资本配置的评级为 **Exemplary**，已在其 [2025-11-20 报告](https://invest.firstrade.com/ms/equity_reports/sr/2025/0P000003RE_20251119_RT.pdf) 中确认；原先引用的 2026-03-18 报告未能重新打开。
 
 **我的判断：** 再投资研发与供应链优先、回购其次、股息仍属象征性。优点是回购已超过股权激励稀释，24.22B 当前股本同比下降约 1.1%；风险是大规模回购可能在景气高点消耗现金，但目前净现金和 FCF 足以承受。
 
@@ -388,7 +388,7 @@ Morningstar 在 2026-05-21 将公允价值从 $260 上调至 **$280**，评为 4
 
 **数据冲突说明：** Morningstar 动态报价页的搜索快照曾出现 $791/$968 等明显受页面解析或复权影响的异常值；本报告采信带明确发布日期和分析师正文的 2026-05-21 报告 $280，而不采信动态页异常快照。
 
-来源：[Morningstar 2026-05-21 分析](https://www.morningstar.com/stocks/nvidia-earnings-massive-ai-adoption-remains-track-shares-undervalued)。
+来源：[Morningstar 2026-05-21 分析](https://global.morningstar.com/en-gb/stocks/nvidia-earnings-massive-ai-adoption-remains-track-shares-undervalued)。
 
 ### 估值汇总
 
@@ -422,8 +422,8 @@ Morningstar                                |   280
 
 | 项目 | 数值 | 来源/时间 |
 |---|---:|---|
-| 买入/强买/持有/卖出 | 48 / 2 / 3 / 0 | MarketBeat，2026-07-17 |
-| 目标价区间 | $218–$500 | MarketBeat，2026-07-17 |
+| 买入/强买/持有/卖出 | 48 / 2 / 3 / 0 | MarketBeat，2026-07-17；未能复核 |
+| 目标价区间 | $218–$500 | MarketBeat，2026-07-17；未能复核 |
 | 平均目标价 | $304.26 | MarketBeat，2026-07-17 |
 | 目标价中位数 | 未获取到 | — |
 | 另一口径 | 61 位分析师，均值 $301.62 | StockAnalysis/S&P Global，2026-07-15 |
@@ -531,7 +531,7 @@ Morningstar                                |   280
 | Q1 FY2027 10-Q、客户集中、资产负债表 | [SEC](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm) | 截至 2026-04-26 |
 | FY2026 10-K、年度财务 | [SEC](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm) | 截至 2026-01-25 |
 | 所有权、管理层薪酬与治理 | [SEC 2026 Proxy](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000036/nvda-20260512.htm) | 2026-05-12 |
-| Morningstar 公允价值/护城河 | [Morningstar](https://www.morningstar.com/stocks/nvidia-earnings-massive-ai-adoption-remains-track-shares-undervalued) | 2026-05-21 |
+| Morningstar 公允价值/护城河 | [Morningstar](https://global.morningstar.com/en-gb/stocks/nvidia-earnings-massive-ai-adoption-remains-track-shares-undervalued) | 2026-05-21 |
 | TTM 财务、股本、同业倍数 | [StockAnalysis/S&P Global](https://stockanalysis.com/stocks/nvda/statistics/) | 2026-07-15 左右 |
 | 卖方共识 | [MarketBeat](https://www.marketbeat.com/stocks/NASDAQ/NVDA/forecast/) | 2026-07-17 |
 | DSO、供应承诺、中国业务、Q2 指引、税率指引 | [Q1 FY2027 CFO 评述](https://s201.q4cdn.com/141608511/files/doc_financials/2027/Q127/Q1FY27-CFO-Commentary.pdf) | 2026-05-20 |
@@ -546,6 +546,18 @@ Morningstar                                |   280
 3. IBKR 快照显示股息率 0.14%，与 2026-05-18 后新年度股息 $1.00/股不一致，判断为字段更新滞后；本报告采用公司公告并按现价重算约 0.50%。
 4. Morningstar 动态页存在异常解析值；本报告只采用带明确日期和正文的 2026-05-21 公允价值 $280。
 5. 分析师目标价覆盖人数因平台口径不同而异；本报告显式保留差异。
+
+### 来源复核（2027-01-01）
+
+| 数据 | 结果 |
+|---|---|
+| 客户占收入 21%、17%、16% | 三篇引用 10-Q 的文章数字一致（[例一](https://www.navnoorbawaresearch.com/p/nvidias-credit-book-outgrew-its-cash)、[例二](https://www.mexc.com/en-GB/learn/article/nvidia-customer-concentration-explained-hyperscalers-ai-clouds-and-the-risk-behind-data-center-growth/1)）；10-Q 原文对应段落未能打开 |
+| CEO 持股 870.6M 股、3.58% | 与[引用代理声明的摘要](https://fourweekmba.com/ai-nvidia-ceo-holds-3-58-of-shares-with-no-super-voting-class/)一致；代理声明中的表格未能打开 |
+| CEO 总薪酬 $36.3M；目标薪酬 96% 与业绩挂钩 | 总额与 [Bloomberg](https://bloomberg.com/news/articles/2026-05-12/nvidia-ceo-pay-package-shrinks-27-on-smaller-stock-awards) 一致。96% 仅与[一篇 AI 生成的摘要](https://www.panabee.com/news/nvidia-ceo-salary)一致；代理声明可读部分称近年“超过 90%” |
+| CEO 子女受雇且不向其汇报 | 与[代理声明的媒体报道](https://www.gadgetreview.com/2-5-million-for-jensen-huangs-kids-the-nvidia-filings-that-are-lighting-up-wall-street)一致 |
+| Morningstar：$280，由 $260 上调，4 星，宽护城河，极高不确定性 | 已在 Morningstar 自有页面确认；该页未显示日期 |
+| 现价与 52 周区间 | 现价等于 [2026-07-16 收盘价 $207.40](https://www.teslastock.in/2026/07/nvidia-stock-analysis-july-2026-crash.html) 下跌 2.82%。该来源的高点相同，低点为 $164.07。报价时点早于美股开盘，因此改标为盘前 |
+| MarketBeat 评级与目标价、StockAnalysis 均值、FY2027 与 FY2028 共识 | **未能确认。** 这些页面每日覆盖更新，未找到 2026 年 7 月的存档 |
 
 ### 估值关键假设与检查器摘要
 
