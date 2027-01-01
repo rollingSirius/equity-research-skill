@@ -463,7 +463,7 @@ def run_rate_check(cfg, rate, price):
     if price and len({calibrate(price, v, v) for _, _, v in values}) > 1:
         print("  ⚠ 换用对照折现率后标签改变：结论取决于折现率，取更谨慎的动作并下调置信度")
     if 'risk_free' in c and g > c['risk_free']:
-        print(f"  ⚠ 永续 g {g:.2%} 高于同币种无风险利率 {c['risk_free']:.2%}：须论证，或下调 g")
+        print(f"  ⚠ 永续 g {g:.2%} 高于同币种无风险利率 {c['risk_free']:.2%}：下调 g，或同步上调无风险利率并重算折现率")
 
 def run(cfg):
     validate_config(cfg)

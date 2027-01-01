@@ -124,6 +124,12 @@ class VerdictTests(unittest.TestCase):
             'Intrinsic value: significantly overvalued versus our fair value range': ['显著高估'],
             'Intrinsic value view: Overvalued relative to fair value': ['高估'],
             'Intrinsic value view: Fair value': ['合理'],
+            '内在价值判断：未高估，合理': ['合理'],
+            '内在价值判断：由低估上调至合理': ['合理'],
+            '内在价值判断：从显著高估下调为高估': ['高估'],
+            'Intrinsic value: not overvalued; fairly valued': ['合理'],
+            'Intrinsic value view: upgraded from undervalued to fairly valued': ['合理'],
+            '内在价值判断：并非低估': None,
             '| 内在价值判断 | 低估 | 价格低于合理区间 |\n': None,
         }
         for text, want in cases.items():

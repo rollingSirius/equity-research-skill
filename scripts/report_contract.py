@@ -67,8 +67,17 @@ def clause_labels(clause):
     return found
 
 
+# A denied label or the starting point of a change is not the verdict.
+NOT_CURRENT = re.compile(
+    r'(?:并?未|并?非|并?不(?:是|算|属于)?|没有)(?:被)?(?:显著)?(?:低估|高估|合理)'
+    r'|(?:由|从)(?:显著)?(?:低估|高估|合理)(?=.{0,4}(?:上调|下调|调整|转|变|改|升|降|至|到|为))'
+    r"|\b(?:not|no longer|neither|nor)\s+(?:significantly |deeply )?(?:under|over|fairly )valued"
+    r'|\bfrom\s+(?:significantly |deeply )?(?:under|over|fairly )valued(?=\s+to\b)', re.I)
+
+
 def segment_verdict(segment):
     """Labels in the first clause that states one; later clauses only qualify it."""
+    segment = NOT_CURRENT.sub(lambda m: '■' * len(m[0]), segment)
     for clause in re.split(r'[,，;；(（]|\s[-–—]\s|——', segment):
         found = clause_labels(clause)
         if found: return found
