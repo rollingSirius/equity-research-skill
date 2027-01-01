@@ -245,7 +245,7 @@ Bull 证据为中强但概率仍为 25% 的原因：证据针对需求，而非�
 | 三要素/EPV | 120 – 200 | −62% ~ −37% | 中（下沿锚） | 不含 AI 期权 |
 | EVA/剩余收益 | ≈108 | −66% | 中低（最保守锚） | 15 年利差归零偏严 |
 | 相对估值（合理倍数） | 199 – 263 | −37% ~ −17% | 中高 | 市场付 AI 溢价 21% |
-| Morningstar FV（外锚） | 433（2026-07-21，Q2 前） | +36% | 参照 | 见第七章分歧归因 |
+| Morningstar FV（外锚） | 433（2026-04-30，Q1 财报后） | +36% | 参照 | 见第七章分歧归因 |
 | **综合区间** | **[220, 315]** | **−31% ~ −1%** | | L=加权 DCF 与相对估值重叠区；H=牛市 DCF/历史倍数上沿 |
 
 ```text
@@ -269,13 +269,13 @@ EPV阶梯        ▓▓▓▓▓▓▓▓ 120────200
 
 | 项目 | 数值 | 来源/时间 |
 |---|---|---|
-| 目标价共识 / 中位数 | $423.44 / $420 | FMP price-target-consensus，2026-07-24 |
-| 目标价区间 | $350 – 475 | 同上（注：可能未完全消化 7/22 财报后信息） |
-| Morningstar 公允价值 | $433（宽护城河；7/21 由 $340 上调而来） | Morningstar，2026-07-21（Q2 财报前） |
+| 目标价共识 / 中位数 | $423.44 / $420 | FMP price-target-consensus，2026-07-24；未能复核 |
+| 目标价区间 | $350 – 475 | 同上；未能复核，且不是完整区间：[MarketBeat](https://www.marketbeat.com/stocks/NASDAQ/GOOGL/forecast/) 列有 2026-05-15 的 $490 目标价 |
+| Morningstar 公允价值 | $433（宽护城河；Q1 财报后由 $340 上调） | [Morningstar](https://www.morningstar.com.au/stocks/alphabet-returns-ai-investments-accelerating)，2026-04-30；Q2 财报后是否更新未获取到 |
 | 量化评级参考 | FMP 综合 B+（ROE/ROA 5 分、P/B 1 分） | FMP ratings-snapshot，2026-07-24 |
 | 评级分布（买/持/卖家数） | **未获取到**（数据源权限限制），以目标价分布代理 | — |
 
-**共识 vs 我的分歧点（最有价值部分）**：整条卖方曲线（350–475）都在我的综合区间上限之上。归因：他们的模型普遍假设 (a) capex 在 FY27–28 见顶后 FCF 利润率回到 25%+，(b) Cloud 以 50%+ 复合三年以上，(c) 部分模型将 $260B 投资组合按市价甚至溢价计入。我的 Base 只给 22% 稳态 FCF 率与 15%→7% 增速——**若他们对，上行 +33%；若我对，现价隐含回报为负**。我承认这是一个真诚的、双方都有证据的分歧（Q2 的 +24%/+82% 站在他们一边；base rate 与 ROIIC 递减站在我一边），这正是"观望而非做空"的原因。
+**共识 vs 我的分歧点（最有价值部分）**：FMP 区间内的目标价（350–475）都在我的综合区间上限之上。归因：他们的模型普遍假设 (a) capex 在 FY27–28 见顶后 FCF 利润率回到 25%+，(b) Cloud 以 50%+ 复合三年以上，(c) 部分模型将 $260B 投资组合按市价甚至溢价计入。我的 Base 只给 22% 稳态 FCF 率与 15%→7% 增速——**若他们对，上行 +33%；若我对，现价隐含回报为负**。我承认这是一个真诚的、双方都有证据的分歧（Q2 的 +24%/+82% 站在他们一边；base rate 与 ROIIC 递减站在我一边），这正是"观望而非做空"的原因。
 
 ---
 
@@ -367,10 +367,16 @@ EPV阶梯        ▓▓▓▓▓▓▓▓ 120────200
 | 优先股条款、股东权益总额（$640.5B） | [Q2'26 10-Q](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000071/goog-20260630.htm) | 截至 2026-06-30；提交日未确认 |
 | EPV 趋势所用各年净现金、股东权益、税率 | stockanalysis.com [资产负债表](https://stockanalysis.com/stocks/googl/financials/balance-sheet/)与[损益表](https://stockanalysis.com/stocks/googl/financials/income-statement/)；FY25 与 2026 年 6 月现金与 8-K 一致 | 2026-12 复读 |
 | 目标价共识、量化评级 | FMP price-target-consensus / ratings-snapshot | 2026-07-24 |
-| Morningstar 公允价值 $433 | [Morningstar](https://www.morningstar.com/stocks/after-earnings-is-alphabet-stock-buy-sell-or-fairly-valued-8)（[报价页](https://www.morningstar.com/stocks/xnas/googl/quote)） | 2026-07-21（Q2 财报前） |
+| Morningstar 公允价值 $433 | [Morningstar 澳大利亚](https://www.morningstar.com.au/stocks/alphabet-returns-ai-investments-accelerating)、[Morningstar 加拿大](https://global.morningstar.com/en-ca/stocks/alphabet-earnings-ai-propels-business-across-segments-cloud-is-brightest) | 2026-04-30 |
 | 10-Q 原文（Q1'26） | [SEC EDGAR](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000048/goog-20260331.htm) | 2026-04 |
 
 降级说明：FMP 财务报表/新闻端点因订阅层级不可用，财务数据降级至 Tier 4 聚合源（stockanalysis.com/Fiscal.ai），关键项与公司 8-K 交叉核对一致；分析师评级家数分布**未获取到**。
+
+**来源复核（2027-01-01）：**
+
+- **已更正**：Morningstar 的 $433 发布于 2026-04-30，即 Q1 财报后。本示例旧版把上调日期写成 2026-07-21。
+- **已确认**：收盘价 $317.69 与 7.13% 的跌幅，见 [2026-07-23 市场报道](https://www.fool.com/coverage/stock-market-today/2026/07/23/stock-market-today-july-23-alphabet-slides-7-after-announcing-2026-capex-of-roughly-usd200-billion/)。
+- **未能确认**：FMP 的目标价共识、目标价区间、量化评级，以及 52 周低点；未找到 2026 年 7 月的存档。同一周另一来源的均值接近：63 位分析师，$417.70（[TradingKey](https://www.tradingkey.com/analysis/stocks/us-stocks/262052134-why-alphabet-googl-still-falling-after-record-q2-beat-july-24-2026-tradingkey)）。
 
 ### B. 估值假设与检查器
 

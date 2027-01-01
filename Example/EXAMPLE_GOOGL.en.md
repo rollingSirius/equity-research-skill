@@ -246,7 +246,7 @@ Normalized EPS is about $10.4, based on NOPAT $121B plus recurring net interest 
 | EPV / three-factor | 120-200 | -62% to -37% | Medium, lower anchor | Excludes AI option |
 | EVA / residual income | about 108 | -66% | Medium-low, most conservative | 15-year spread fade is strict |
 | Relative valuation | 199-263 | -37% to -17% | Medium-high | Market pays 21% AI premium |
-| Morningstar FV | 433, 2026-07-21, pre-Q2 | +36% | Reference | See Section 7 |
+| Morningstar FV | 433, set 2026-04-30 after Q1 | +36% | Reference | See Section 7 |
 | **Comprehensive range** | **[220, 315]** | **-31% to -1%** | | Low end overlaps weighted DCF and relative valuation; high end is bull DCF / historical multiple upper range |
 
 ```text
@@ -270,13 +270,13 @@ Comprehensive range [220 ------------ 315]      Current 317.69 v
 
 | Item | Value | Source / time |
 |---|---:|---|
-| Consensus target / median | $423.44 / $420 | FMP price-target-consensus, 2026-07-24 |
-| Target range | $350-$475 | Same source; may not fully reflect the 7/22 earnings release |
-| Morningstar fair value | $433, wide moat; raised from $340 on 2026-07-21 | Morningstar, 2026-07-21, pre-Q2 |
+| Consensus target / median | $423.44 / $420 | FMP price-target-consensus, 2026-07-24; not re-confirmed |
+| Target range | $350-$475 | Same source; not re-confirmed and not the full range. [MarketBeat](https://www.marketbeat.com/stocks/NASDAQ/GOOGL/forecast/) lists a $490 target from 2026-05-15 |
+| Morningstar fair value | $433, wide moat; raised from $340 after Q1 results | [Morningstar](https://www.morningstar.com.au/stocks/alphabet-returns-ai-investments-accelerating), 2026-04-30. Any update after Q2 results was not obtained |
 | Quant reference | FMP composite B+, ROE/ROA 5, P/B 1 | FMP ratings-snapshot, 2026-07-24 |
 | Rating distribution: buy / hold / sell | **Not obtained** due to data-source permissions; target distribution used as proxy | - |
 
-**Consensus vs. my view:** The entire sell-side target curve, $350-$475, sits above the top of my comprehensive range. The difference is that sell-side models generally assume (a) capex peaks in FY2027-FY2028 and FCF margin returns to 25%+, (b) Cloud compounds at 50%+ for more than three years, and (c) some models give full or premium credit to the $260B investment portfolio. My Base scenario assumes only 22% steady-state FCF margin and growth fading from 15% to 7%. **If they are right, upside is +33%. If I am right, the current price implies negative return.** This is a sincere disagreement with evidence on both sides: Q2 growth of +24% and Cloud +82% support them; base rates and declining ROIIC support me. That is why the action is wait and see, not short.
+**Consensus vs. my view:** Every target in the FMP range, $350-$475, sits above the top of my comprehensive range. The difference is that sell-side models generally assume (a) capex peaks in FY2027-FY2028 and FCF margin returns to 25%+, (b) Cloud compounds at 50%+ for more than three years, and (c) some models give full or premium credit to the $260B investment portfolio. My Base scenario assumes only 22% steady-state FCF margin and growth fading from 15% to 7%. **If they are right, upside is +33%. If I am right, the current price implies negative return.** This is a sincere disagreement with evidence on both sides: Q2 growth of +24% and Cloud +82% support them; base rates and declining ROIIC support me. That is why the action is wait and see, not short.
 
 ---
 
@@ -368,10 +368,16 @@ Probability-weighted expected return **EV = -31%**. Bull upside is about 0%, whi
 | Preferred-stock terms, total equity ($640.5B) | [Q2 2026 10-Q](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000071/goog-20260630.htm) | Period ended 2026-06-30; filing date not confirmed |
 | Net cash, equity, and tax rate by year, for the EPV trend | stockanalysis.com [balance sheet](https://stockanalysis.com/stocks/googl/financials/balance-sheet/) and [income statement](https://stockanalysis.com/stocks/googl/financials/income-statement/); FY2025 and June 2026 cash agree with the 8-K | Re-read 2026-12 |
 | Target price consensus and quantitative rating | FMP price-target-consensus / ratings-snapshot | 2026-07-24 |
-| Morningstar fair value $433 | [Morningstar](https://www.morningstar.com/stocks/after-earnings-is-alphabet-stock-buy-sell-or-fairly-valued-8) and [quote page](https://www.morningstar.com/stocks/xnas/googl/quote) | 2026-07-21, pre-Q2 |
+| Morningstar fair value $433 | [Morningstar Australia](https://www.morningstar.com.au/stocks/alphabet-returns-ai-investments-accelerating) and [Morningstar Canada](https://global.morningstar.com/en-ca/stocks/alphabet-earnings-ai-propels-business-across-segments-cloud-is-brightest) | 2026-04-30 |
 | Q1 2026 10-Q original filing | [SEC EDGAR](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000048/goog-20260331.htm) | 2026-04 |
 
 Data downgrade note: FMP financial-statement and news endpoints were unavailable at the subscription tier used, so financial data was downgraded to Tier 4 aggregation from stockanalysis.com/Fiscal.ai, with key items cross-checked against the company 8-K. Analyst rating-count distribution was **not obtained**.
+
+**Source check (2027-01-01):**
+
+- **Corrected:** the $433 Morningstar value dates from 2026-04-30, after Q1 results. Earlier versions of this sample dated the increase 2026-07-21.
+- **Confirmed:** the $317.69 close and the 7.13% fall, in [a market report of 2026-07-23](https://www.fool.com/coverage/stock-market-today/2026/07/23/stock-market-today-july-23-alphabet-slides-7-after-announcing-2026-capex-of-roughly-usd200-billion/).
+- **Not confirmed:** the FMP target consensus, target range, and quant rating, and the 52-week low. No July 2026 copy was found. Another average from that week was close: $417.70 from 63 analysts ([TradingKey](https://www.tradingkey.com/analysis/stocks/us-stocks/262052134-why-alphabet-googl-still-falling-after-record-q2-beat-july-24-2026-tradingkey)).
 
 ### B. Valuation assumptions and checker summary
 
