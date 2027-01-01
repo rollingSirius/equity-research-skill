@@ -113,6 +113,28 @@ def franchise_growth_value(e, coc, g, roiic, basis='NOPAT', net_debt=0.0, excess
         return {'ev': v, 'equity': v - net_debt + excess_cash}
     return {'ev': None, 'equity': v}
 
+def epv_asset_ratio(e, coc, asset_value, basis='NOPAT', net_debt=0.0, excess_cash=0.0):
+    """护城河比率 = EPV 权益价值 ÷ 调整后净资产；单期与多年趋势共用此口径。"""
+    return epv_value(e, coc, basis, net_debt, excess_cash)['equity'] / asset_value
+
+def asset_series_ratios(series, coc, basis='NOPAT', net_debt=0.0, excess_cash=0.0):
+    """逐年护城河比率，返回 [(年份, 比率, 是否沿用当期净债/过剩现金)]。
+
+    每行为 [年份, 盈利, 净资产, 净债, 过剩现金]，后两项可省略或为 null；
+    省略时沿用当期值，仅当该值非零且为 NOPAT 口径（即影响结果）时标记。
+    """
+    out = []
+    for row in series:
+        if not 3 <= len(row) <= 5:
+            die(f"epv.asset_series 每行应为 [年份, 盈利, 净资产, 净债?, 过剩现金?]（{row}）")
+        yr, e, av, nd, xc = list(row) + [None] * (5 - len(row))
+        assumed = basis.upper() == 'NOPAT' and bool(
+            (nd is None and net_debt) or (xc is None and excess_cash))
+        nd = net_debt if nd is None else nd
+        xc = excess_cash if xc is None else xc
+        out.append((yr, epv_asset_ratio(e, coc, av, basis, nd, xc), assumed))
+    return out
+
 def moat_verdict(ratio):
     if ratio < 1.0:  return 'EPV<净资产 → 毁灭价值（ROIC<资本成本），规避'
     if ratio <= 1.3: return 'EPV≈净资产 → 无/弱护城河的辛苦生意'
@@ -130,12 +152,15 @@ def run_epv(c):
     epv_ps = ep['equity'] / sh
     print(f"  EPV 权益价值 {ep['equity']:,.1f} | 每股 {epv_ps:,.2f}")
     if av:
-        ratio = ep['equity'] / av
+        ratio = epv_asset_ratio(e, coc, av, basis, nd, xc)
         print(f"  护城河验证：EPV/净资产 = {ratio:.2f}x → {moat_verdict(ratio)}")
     if c.get('asset_series'):
         print("  EPV/净资产 多年趋势：")
-        for yr, ee, aa in c['asset_series']:
-            print(f"    {yr}: {(ee/coc)/aa:.2f}x")
+        trend = asset_series_ratios(c['asset_series'], coc, basis, nd, xc)
+        for yr, rt, assumed in trend:
+            print(f"    {yr}: {rt:.2f}x{' *' if assumed else ''}")
+        if any(assumed for _, _, assumed in trend):
+            print("    * 该行未提供当年净债/过剩现金，沿用当期值；历史年份请在 asset_series 补齐")
     growth_ps = None
     g = c.get('growth')
     if g:
@@ -358,7 +383,7 @@ DEMO = {
     "epv": {"earnings_basis": "NOPAT", "normalized_earnings": 6.0, "coc": 0.09,
             "net_debt": 5.0, "shares": 1.0, "asset_value": 30.0, "price": 100.0,
             "growth": {"g": 0.04, "roiic": 0.20, "mode": "franchise"},
-            "asset_series": [["FY-2", 4.5, 26], ["FY-1", 5.2, 28], ["最新", 6.0, 30]]},
+            "asset_series": [["FY-2", 4.5, 26, 6.0], ["FY-1", 5.2, 28, 5.5], ["最新", 6.0, 30, 5.0]]},
     "eva": {"invested_capital": 40.0, "nopat": 6.0, "fade_years": 10,
             "reinvestment_rate": 0.4, "roiic": 0.20},
     "montecarlo": {"n": 2000, "base_revenue": 10, "years": 5,
