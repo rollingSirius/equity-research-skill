@@ -1,7 +1,7 @@
 """Deterministic equity residual income, DDM, SOTP, NAV and asset rNPV."""
 import argparse
 import json
-from research_common import number, positive, vector, required_text, read_json
+from research_common import number, positive, vector, required_text, read_json, bridge_details
 
 METHODS = {'residual_income', 'ddm', 'sotp', 'nav', 'rnpv', 'multiple'}
 ROUTES = {
@@ -91,24 +91,59 @@ def calculate(c):
             raise ValueError('nonempty components required')
         ids = set()
         equity = 0
+        bridge = bridge_details(c['equity_bridge']) if 'equity_bridge' in c else None
+        if bridge and any(c.get(k) for k in ('unallocated_cash', 'unallocated_debt')):
+            raise ValueError('equity_bridge replaces unallocated_cash/unallocated_debt')
+        stake_ids = {s['id'] for s in bridge['stakes']} if bridge else set()
+        low = high = metrics = 0
+        metric_names = set()
         for item in components:
             name = required_text(item.get('id'), 'component id')
             if name in ids: raise ValueError('duplicate component id')
             ids.add(name)
-            value = number(item.get('value'), 'component value')
+            if name in stake_ids: raise ValueError(f'{name} is both a component and a stake')
+            if 'multiple' in item:
+                if 'value' in item: raise ValueError('component takes either value or metric * multiple')
+                metric_names.add(required_text(item.get('metric_name'), 'component metric_name'))
+                metric = number(item.get('metric'), 'component metric')
+                multiples = item['multiple'] if isinstance(item['multiple'], list) else [item['multiple']] * 2
+                if len(multiples) != 2: raise ValueError('component multiple is a number or [low, high]')
+                lo, hi = (positive(m, 'component multiple') for m in multiples)
+                if lo > hi: raise ValueError('component multiple low > high')
+                values = sorted((metric * lo, metric * hi))
+                metrics += metric
+            else:
+                values = [number(item.get('value'), 'component value')] * 2
             stake = number(item.get('ownership', 1), 'ownership', 0, 1)
             fx = positive(item.get('fx_to_reporting', 1), 'fx_to_reporting')
-            if item.get('basis') == 'enterprise':
-                value -= number(item.get('net_debt'), 'component net_debt')
+            debt = 0
+            if bridge:
+                if item.get('basis') != 'enterprise' or 'net_debt' in item or stake != 1:
+                    raise ValueError(f'{name}: with equity_bridge every component is a fully consolidated enterprise value '
+                                     'without its own net_debt; non-consolidated holdings belong in stakes')
+            elif item.get('basis') == 'enterprise':
+                debt = number(item.get('net_debt'), 'component net_debt')
             elif item.get('basis') != 'equity':
                 raise ValueError('component basis must be enterprise or equity')
-            contribution = value * stake * fx
+            lo, hi = ((v - debt) * stake * fx for v in values)
+            low += lo; high += hi
+            contribution = (lo + hi) / 2
             equity += contribution
-            details.append({'id': name, 'equity_contribution': contribution})
+            details.append({'id': name, 'equity_contribution': contribution, 'low': lo, 'high': hi})
+        if 'group_metric' in c:
+            total = number(c['group_metric'], 'group_metric')
+            if len(metric_names) != 1: raise ValueError('group_metric needs every segment on one metric_name')
+            if abs(metrics - total) > .01 * abs(total):
+                raise ValueError(f'segment metrics sum to {metrics:g}, group_metric is {total:g}; add the missing or unallocated part')
         # Only unallocated parent liabilities/assets belong here, never component debt twice.
         equity += number(c.get('unallocated_cash', 0), 'unallocated_cash')
         equity -= number(c.get('unallocated_debt', 0), 'unallocated_debt')
         equity -= number(c.get('corporate_cost_pv', 0), 'corporate_cost_pv', 0)
+        if bridge:
+            equity -= bridge['deduction']
+            details.append({'id': 'equity_bridge', 'equity_contribution': -bridge['deduction'], 'stakes': bridge['stakes_net']})
+        middle = (low + high) / 2
+        spread = (equity + low - middle, equity + high - middle)
     elif method == 'rnpv':
         assets = c.get('assets')
         if not isinstance(assets, list) or not assets:
@@ -141,7 +176,10 @@ def calculate(c):
         elif c.get('basis') != 'equity':
             raise ValueError('multiple basis must be enterprise or equity')
     number(equity, 'computed equity')
-    return {'method': method, 'equity': equity, 'per_share': equity/shares, 'details': details}
+    result = {'method': method, 'equity': equity, 'per_share': equity/shares, 'details': details}
+    if method in {'sotp', 'nav'}:
+        result.update(per_share_low=spread[0]/shares, per_share_high=spread[1]/shares)
+    return result
 
 
 if __name__ == '__main__':

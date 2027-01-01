@@ -20,7 +20,7 @@ python scripts/research_delivery.py status --root work/ACME
 
 | 对象 | 必需字段 / 纪律 |
 |---|---|
-| manifest | report_id, ticker, listing, industry, language(zh/en), currency, unit, fiscal_year_end, accounting_basis, shares_basis, mode(full/earnings), coverage(initiation/update), price, price_currency, shares, price_timestamp, data_cutoff, published_at；可选 market_cap，用 price_currency 计，需等于 price×shares。currency 是报表币种；price_currency 与它不同时，另需 fx_to_reporting（每 1 单位股价币种折合多少报表币种）, fx_timestamp（7 天内）, fx_source_id。所有时间戳含时区。 |
+| manifest | report_id, ticker, listing, industry, language(zh/en), currency, unit, fiscal_year_end, accounting_basis, shares_basis, mode(full/earnings), coverage(initiation/update), price, price_currency, shares, price_timestamp, data_cutoff, published_at；可选 secondary_industries（多业务集团的次附录 slug，最多三个，其 KPI 一并检查）；可选 market_cap，用 price_currency 计，需等于 price×shares。currency 是报表币种；price_currency 与它不同时，另需 fx_to_reporting（每 1 单位股价币种折合多少报表币种）, fx_timestamp（7 天内）, fx_source_id。所有时间戳含时区。 |
 | sources[] | id, url, locator（文件/页/表）, published_at, retrieved_at；来源发布日期不能晚于数据截止时间。 |
 | facts[] | id, metric, value（有限 JSON 数字）, period, unit, basis, source_id；对应财务 CSV 的金额事实必须增加 financial_column，以同财期核对数值、单位、口径和来源。不能用缺失值、估计值冒充事实。 |
 | claims[] | id, text, fact_ids[], rationale, invalidation；每个核心论点关联事实，论证与原始数据分开。 |
@@ -67,6 +67,15 @@ python scripts/financial_periods.py --input cashflow-ytd.csv --flows cfo,capex -
 
 给出 `price` 就必须同时声明 `currency`（报表、现金流和估值区间的币种）和 `price_currency`（股价币种）；两者不同须给 `fx_to_reporting`。脚本统一换算并同时输出两种币种的每股值，缺声明直接报错。`epv`/`pvgo` 内的 price 只能省略或与顶层相同，`pvgo.earnings_ps` 用报表币种。ADR 的 price 先按比例折成每股底层股。
 
+**权益桥 `equity_bridge`**（FCFF 的 DCF、SOTP、NAV 通用，替代手工 net_debt）：
+
+```json
+{"net_debt": 13.7, "minority_interest": 86.4,
+ "stakes": [{"id": "listed", "value": 505.4, "haircut": 0.3, "haircut_reason": "...", "income_excluded": true}]}
+```
+
+net_debt 不含任何持股；value 为未折价金额，币种不同时加 fx_to_reporting。`income_excluded` 必须在确认持股收益已从现金流和利润中剔除后写 true。给出后不得再填 net_debt/excess_cash，EPV 与 EVA 自动沿用；EPV 须为 NOPAT 口径。packet 同时含 DCF 与 SOTP/NAV 时两者必须带完全相同的 equity_bridge（无持股则 stakes 为空数组），否则不通过。脚本不能核实 income_excluded 是否属实，审阅时须对照利润表。
+
 可选 `rate_check: {alternative, basis, risk_free}` 用对照折现率重算概率加权值，用法见 `cost-of-capital.md` 第 2 节。
 
 DCF 必须显式写 `cash_flow_type: FCFF|FCFE`。FCFF 用 `wacc`、减净债；FCFE 用 `cost_of_equity`，不得再扣净债。price/shares 正数、概率在 [0,1] 且合计 1、数组非空且长度一致、终值现金流为正、折现率大于终值增长率；不合法输入直接报错。
@@ -84,7 +93,7 @@ python scripts/industry_valuation.py --config industry-model.json
 |---|---|
 | residual_income | book_equity, cost_of_equity, net_income[], dividends[]；按期初账面权益计算剩余收益，并遵守 clean surplus。terminal 默认 type=zero_residual；growing_residual 需 next_residual_income/growth。 |
 | ddm | dividends[]（总额，非每股）, cost_of_equity, terminal_g。 |
-| sotp / nav | components[]：id,value,basis(enterprise/equity),ownership,fx_to_reporting；enterprise 项必须有 net_debt。另列 unallocated_cash/unallocated_debt/corporate_cost_pv，不能重复计入分部债务。NAV 输入应为有证据支持的资产价值；不自动估计 cap rate。 |
+| sotp / nav | components[]：id,value,basis(enterprise/equity),ownership,fx_to_reporting；enterprise 项必须有 net_debt。另列 unallocated_cash/unallocated_debt/corporate_cost_pv，不能重复计入分部债务。组件可用 metric_name/metric/multiple（单值或 [低,高]）代替 value，输出含 per_share_low/high，可选 group_metric 核对分部合计。给出 equity_bridge 时组件均为并表业务的 enterprise 值，不写 net_debt。NAV 输入应为有证据支持的资产价值；不自动估计 cap rate。 |
 | rnpv | assets[]：id,discount_rate,success_probability,success_cashflows[],development_costs[],cost_probabilities[]；逐年成本按到达阶段的概率计算，不全部乘最终成功率。无永续终值，显式建模专利到期/资产寿命；另列 cash/debt/corporate_cost_pv。 |
 | multiple | metric_name,metric,multiple,basis(enterprise/equity)；enterprise 需 net_debt。适用于 P/TBV、P/EV、P/AFFO、EV/EBITDA 等，倍数合理性与来源由研究者论证。 |
 

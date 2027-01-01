@@ -848,7 +848,7 @@ def run(args) -> int:
             requested = normalize_industry_args(industries)
             if requested and industry not in requested:
                 raise ValueError('CLI industry differs from manifest')
-            industries = list(dict.fromkeys([industry] + requested))
+            industries = list(dict.fromkeys([industry] + list(packet['manifest'].get('secondary_industries', [])) + requested))
         except (ValueError, KeyError, TypeError, OSError) as exc:
             add(issues, 'P1', 'PACKET_INVALID', str(exc), file=packet_path)
     assumptions = None
