@@ -79,7 +79,7 @@ This skill does not allow a target price that merely "looks reasonable." It requ
 - EPV / three-factor method: the asset-reproduction floor · EPV · growth entry ladder; the multi-year EPV-to-adjusted-book trend as financial verification of the moat.
 - EVA / residual income: incumbent ROIC vs. incremental ROIIC, with the "growth = reinvestment rate × ROIIC" consistency check.
 - Relative valuation: warranted-multiple discipline — derive the multiple the company deserves from growth, returns, and risk rather than copying the peer median.
-- SOTP: for multi-business or multi-asset companies, or where segments differ sharply.
+- SOTP: for multi-business or multi-asset companies, or where segments differ sharply. Net debt, minorities and investment stakes sit in one schedule shared with the DCF, so stakes are not counted twice.
 - Monte Carlo (optional): the P10–P90 fair-value distribution and P(intrinsic value < current price).
 
 Industry models are executable, including bank residual income, REIT NAV/DDM, per-asset biotech rNPV, and A/H or ADR comparisons with explicit FX and share ratios. Simulation probabilities describe the chosen valuation assumptions, not the probability of a future trading loss.

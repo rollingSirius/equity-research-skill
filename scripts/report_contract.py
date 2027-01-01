@@ -196,6 +196,10 @@ def validate_packet(packet, root, report=None):
     methods = packet['valuations']
     registry = read_json(Path(__file__).resolve().parents[1] / 'references' / 'industry-rules.json')
     if m['industry'] not in registry['industries']: raise ValueError('unknown manifest industry')
+    secondary = m.get('secondary_industries', [])
+    if not isinstance(secondary, list) or len(secondary) > 3 or len({m['industry'], *secondary}) != len(secondary) + 1:
+        raise ValueError('secondary_industries: up to three different slugs besides the primary industry')
+    if any(s not in registry['industries'] for s in secondary): raise ValueError('unknown secondary industry')
     allowed = allowed_methods(m['industry'])
     used = set()
     for v in methods:
@@ -214,7 +218,7 @@ def validate_packet(packet, root, report=None):
             raise ValueError('valuation price, price_currency or FX differs from manifest')
         if method == 'dcf':
             import dcf
-            dcf.validate_config(config)
+            config = dcf.validate_config(config)
             rate = config['wacc' if config['cash_flow_type'] == 'FCFF' else 'cost_of_equity']
             actual = sum(s['prob'] * dcf.dcf_value(s, rate, config['terminal_g'], shares,
                           config.get('net_debt', 0), config['cash_flow_type'])['per_share'] for s in config['scenarios'])
@@ -225,6 +229,9 @@ def validate_packet(packet, root, report=None):
         number(v['per_share'], 'valuation.per_share')
         if abs(actual-v['per_share']) > max(.01, abs(actual)*.001): raise ValueError('valuation result does not recompute')
         required_text(v['independence_rationale'], 'independence_rationale')
+    bridged = [v['inputs'].get('equity_bridge') for v in methods if v['method'] in {'dcf', 'sotp', 'nav'}]
+    if 'dcf' in used and len(bridged) > 1 and (None in bridged or any(b != bridged[0] for b in bridged)):
+        raise ValueError('DCF and sum-of-parts/NAV need the same equity_bridge, so stakes and debt are counted once in each')
     if len(used) < 2: raise ValueError('two applicable methods required')
     from dcf import calibrate
     chosen = packet.get('value_range', {})

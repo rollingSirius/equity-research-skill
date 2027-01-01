@@ -100,3 +100,31 @@ def reporting_fx(config, currency_field='currency'):
 def reporting_price(config):
     """Market price converted into the statement currency."""
     return positive(config.get('price'), 'price') * reporting_fx(config)
+
+
+def bridge_details(bridge):
+    """Operating value to equity value: one schedule for net debt, minorities and investment stakes.
+
+    The same schedule feeds the DCF and the sum of the parts, so a stake enters each method once.
+    """
+    if not isinstance(bridge, dict): raise ValueError('equity_bridge must be an object')
+    unknown = set(bridge) - {'net_debt', 'minority_interest', 'stakes'}
+    if unknown: raise ValueError(f'equity_bridge: unknown fields {sorted(unknown)}')
+    debt = number(bridge.get('net_debt'), 'equity_bridge.net_debt (excluding stakes)')
+    minority = number(bridge.get('minority_interest'), 'equity_bridge.minority_interest (0 if none)', 0)
+    if not isinstance(bridge.get('stakes'), list): raise ValueError('equity_bridge.stakes must be an array (empty if none)')
+    rows, seen = [], set()
+    for stake in bridge['stakes']:
+        name = required_text(stake.get('id'), 'stake.id')
+        if name in seen: raise ValueError(f'duplicate stake {name}')
+        seen.add(name)
+        gross = number(stake.get('value'), f'{name}.value', 0) * positive(stake.get('fx_to_reporting', 1), f'{name}.fx_to_reporting')
+        haircut = number(stake.get('haircut'), f'{name}.haircut (0 if none)', 0, 1)
+        required_text(stake.get('haircut_reason'), f'{name}.haircut_reason')
+        if stake.get('income_excluded') is not True:
+            raise ValueError(f'{name}: set income_excluded to true only after removing its dividends, associate profit and '
+                             'consolidated results from cash flow, NOPAT and segment metrics; otherwise it is counted twice')
+        rows.append({'id': name, 'gross': gross, 'net': gross * (1 - haircut)})
+    gross, net = sum(r['gross'] for r in rows), sum(r['net'] for r in rows)
+    return {'net_debt': debt, 'minority_interest': minority, 'stakes': rows, 'stakes_gross': gross, 'stakes_net': net,
+            'deduction': debt + minority - net}

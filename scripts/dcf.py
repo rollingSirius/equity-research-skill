@@ -13,7 +13,10 @@ config JSON 顶层字段：cash_flow_type（FCFF 用 wacc，FCFE 用 cost_of_equ
 price, currency, price_currency, fx_to_reporting, shares, net_debt, wacc, cost_of_equity,
 terminal_g, rate_check{},
 scenarios[], sensitivity{}, reverse{}, epv{}, eva{}, pvgo{}, montecarlo{},
-range_low, range_high
+equity_bridge{}, range_low, range_high
+
+持股：非并表投资写入 equity_bridge.stakes，由脚本统一桥接到 DCF/EPV/EVA；不得再手工计入
+net_debt。分部估值（industry_valuation.py 的 sotp）使用同一份 equity_bridge。
 
 币种：price 用行情币种，其余金额（含 range_low/high）一律用报表币种 currency。给出 price 时
 必须声明 currency 与 price_currency；两者不同须给 fx_to_reporting（每 1 单位行情币种折合
@@ -22,7 +25,7 @@ range_low, range_high
 import argparse, json, math, random, sys
 import contextlib
 import io
-from research_common import number, positive, vector, integer, read_json, reporting_price
+from research_common import number, positive, vector, integer, read_json, reporting_price, bridge_details
 
 LABELS = ["显著低估", "低估", "合理", "高估", "显著高估"]
 
@@ -35,9 +38,30 @@ def need(d, key, ctx):
     return d[key]
 
 
+def apply_bridge(cfg):
+    """Replace equity_bridge with the one net deduction every block uses."""
+    if 'equity_bridge' not in cfg: return cfg
+    if cfg.get('cash_flow_type') != 'FCFF': die('equity_bridge requires FCFF; FCFE is already an equity flow')
+    deduction = bridge_details(cfg['equity_bridge'])['deduction']
+    cfg = dict(cfg)
+    for name in ('top', 'epv', 'eva'):
+        block = cfg if name == 'top' else cfg.get(name)
+        if not block: continue
+        if block.get('net_debt') is not None or block.get('excess_cash'):
+            die(f'{name}: omit net_debt/excess_cash when equity_bridge is given, or the same items are counted twice')
+        if name != 'top':
+            if name == 'epv' and block.get('earnings_basis', 'NOPAT') != 'NOPAT':
+                die('epv: equity_bridge requires NOPAT; net income already includes stakes and interest')
+            cfg[name] = dict(block, net_debt=deduction)
+    cfg['net_debt'] = deduction
+    return cfg
+
+
 def validate_config(cfg):
+    """Return the config with any equity_bridge resolved into net_debt."""
     if not isinstance(cfg, dict):
         die('config must be an object')
+    cfg = apply_bridge(cfg)
     basis = need(cfg, 'cash_flow_type', '顶层')
     if basis not in {'FCFF', 'FCFE'}:
         die('cash_flow_type must be FCFF or FCFE')
@@ -466,7 +490,7 @@ def run_rate_check(cfg, rate, price):
         print(f"  ⚠ 永续 g {g:.2%} 高于同币种无风险利率 {c['risk_free']:.2%}：下调 g，或同步上调无风险利率并重算折现率")
 
 def run(cfg):
-    validate_config(cfg)
+    cfg = validate_config(cfg)
     quote_price, fx = cfg.get('price'), 1.0
     if quote_price:
         # Every block below works in the statement currency.
@@ -488,6 +512,13 @@ def run(cfg):
     if foreign:
         print(f"  [币种] 行情价 {quote_price} {cfg['price_currency']} × {fx:g} = {price:,.4f} {cfg['currency']}；"
               f"以下每股值均为 {cfg['currency']}，除非另注")
+
+    if cfg.get('equity_bridge'):
+        b = bridge_details(cfg['equity_bridge'])
+        print(f"  [权益桥] 净债 {b['net_debt']:,.1f} + 少数股东 {b['minority_interest']:,.1f} − 持股 {b['stakes_net']:,.1f}"
+              f"（折价前 {b['stakes_gross']:,.1f}）= 净扣减 {b['deduction']:,.1f}")
+        print(f"    持股每股贡献 {b['stakes_net']/shares:,.2f}；不打折 {(b['stakes_gross']-b['stakes_net'])/shares:+,.2f}，"
+              f"完全不计 {-b['stakes_net']/shares:+,.2f}（按当前股数）")
 
     weighted, probs, results = 0.0, 0.0, {}
     if cfg.get("scenarios"):

@@ -34,6 +34,18 @@
 | A股 | 巨潮资讯网 cninfo.com.cn（法定指定）；交易所官网 sse.com.cn / szse.cn | 年报/半年报/季报、业绩预告与快报、招股书、问询函回复、股权激励与减持公告 |
 | 港股 | 披露易 HKEXnews（hkexnews.hk） | 年报/中报、盈利警告（profit warning）、通函、权益披露（DI）、招股章程 |
 
+**港股取数顺序**（前一项拿不到再用下一项，并在来源清单写明用了哪一项）：
+
+1. 披露易的业绩公告 PDF：`www1.hkexnews.hk/listedco/listconews/sehk/年/月日/编号.pdf`。这是法定原文，含分部、股数和现金流。搜索引擎可用"公司名 + 年份 + results announcement + hkexnews"找到直链；先确认文件属于目标公司，同系公司（如控股公司与其上市子公司）容易混淆。
+2. 披露易的年报/中报 PDF：附注里的承诺、合约安排（VIE）、分部资产和持股明细，业绩公告通常没有。文件很长，网页工具常只保留前段；读不到附注就写未取得，不用二手转述冒充已核对。
+3. 公司 IR 网站的同一文件。部分 IR 站点的 PDF 或动态页面读取后为空，空结果不等于未披露，改用第 1、2 项。
+4. 公司新闻稿的通讯社版本（如美通社）：适合 KPI 与 Non-GAAP 调节，不能代替附注。
+5. 聚合站只作交叉核对。
+
+**港股股数**：当前股数取最近的翌日披露报表或月报表（披露易"公告"类），不用聚合站旧股数。已回购但未注销的股份仍计入报表期末结存（[港交所表格说明](https://www.hkex.com.hk/-/media/HKEX-Market/Listing/Rules-and-Guidance/Other-Resources/Annotated-Next-Day-Disclosure-Return/annotnddr.pdf)），估值时另行扣除；期权与股份奖励再按摊薄口径加回。
+
+**港股披露期限**（主板）：全年业绩在年结后 3 个月内，年报 4 个月内；中期业绩在期末后 2 个月内，中报 3 个月内（[港交所](https://www.hkex.com.hk/Listing/Explore-By-Role/Listed-Issuers/Equity-Securities?sc_lang=en)）。季度业绩多为自愿披露，且通常未经审计。
+
 差异要点：
 - A股有**业绩预告/快报**制度（正式财报前的重要前瞻信号，美股无对应物）；港股有**盈利警告**制度。两者都是催化剂章节的必查项。
 - 分部与客户集中度：A股看年报"经营情况讨论与分析"+ 审计报告附注；港股年报按 HKFRS/IFRS 分部附注。港股中报披露粒度常低于年报。
