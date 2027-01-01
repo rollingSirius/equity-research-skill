@@ -575,7 +575,7 @@ def run(cfg):
         print(f"\n=== 标定 === 综合区间 [{lo}, {hi}] × 现价 {price:,.6g} → **{calibrate(price, lo, hi)}**")
         if foreign:
             print(f"  折合 [{lo/fx:,.1f}, {hi/fx:,.1f}] × {quote_price} {cfg['price_currency']}")
-        print("  （动作映射与否决项见 valuation-methods.md §9，由分析师结合不确定性与财报可信度执行）")
+        print("  （动作映射与否决项见 valuation-methods.md §9（英文报告用 valuation-methods.en.md §9），由分析师结合不确定性与财报可信度执行）")
     return results
 
 DEMO = {

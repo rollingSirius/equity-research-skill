@@ -349,10 +349,8 @@ def validate_packet(packet, root, report=None):
             raise ValueError('listing comparison not bound to report')
         if any(v != [expected_label] for v in verdict_labels(text, qualified=bool(packet.get('listings')))):
             raise ValueError(f'a stated intrinsic value verdict differs from the calibrated label {expected_label}')
-        action_labels = {'买入': 'buy', '持有': 'hold', '观望': 'wait', '减持': 'reduce', '规避': 'avoid',
-                         'buy': 'buy', 'hold': 'hold', 'wait': 'wait', 'reduce': 'reduce', 'avoid': 'avoid'}
-        visible_actions = re.findall(r'(?:投资动作|investment action)\s*[:：]\s*([^\n|｜。]+)', text, re.I)
-        if not visible_actions or any(action_labels.get(a.strip().lower()) != d['action'] for a in visible_actions):
+        visible_actions = re.findall(r'(?:投资动作|investment action)[*_]*\s*[:：]\s*([^\n|｜。]+)', text, re.I)
+        if not visible_actions or any(stated_action(a) != d['action'] for a in visible_actions):
             raise ValueError('visible report action differs from packet; use bound decision')
         if packet.get('report_sha256') != hashlib.sha256(Path(report).read_bytes()).hexdigest():
             raise ValueError('report hash missing or stale; rebind after editing')
@@ -362,6 +360,16 @@ def validate_packet(packet, root, report=None):
 
 def fact_display(f, sources):
     return f'{f["value"]:g} {f["unit"]} ([{f["source_id"]}]({sources[f["source_id"]]["url"]}))'
+
+
+ACTIONS = {'买入': 'buy', '分批买入': 'buy', '持有': 'hold', '观望': 'wait', '减持': 'reduce', '规避': 'avoid',
+           'buy': 'buy', 'buy in tranches': 'buy', 'hold': 'hold', 'wait': 'wait', 'wait and see': 'wait',
+           'reduce': 'reduce', 'avoid': 'avoid'}
+
+
+def stated_action(words):
+    """The packet action that a report's wording stands for, or None. A condition after the action is allowed."""
+    return ACTIONS.get(re.split(r'[,，;；(（]', words)[0].strip(' *_').lower())
 
 
 def decision_display(d):
@@ -407,7 +415,7 @@ def bind_report(template, packet):
                    f'内在价值判断：{INTRINSIC_ZH[d["intrinsic_value"]]}｜未来 1–3 个月市场交易方向：{directions[d["market_direction"]]}')
     else:
         summary = (f'Credibility: {d["credibility"]} | Investment action: {d["action"]} | '
-                   f'Intrinsic value: {d["intrinsic_value"]} | 1-3 month market direction: {d["market_direction"]}')
+                   f'Intrinsic value view: {d["intrinsic_value"]} | 1–3 month market trading direction: {d["market_direction"]}')
     text = text.replace('{{decision}}', summary + '\n' + decision_display(d))
     if '{{listings}}' in text: text = text.replace('{{listings}}', listing_display(packet))
     if re.search(r'\{\{(?:fact:|valuation:|decision|listings)', text): raise ValueError('unresolved binding placeholder')

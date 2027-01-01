@@ -380,7 +380,8 @@ def check_report(
             "报告出现“证伪信号”，但未同时区分上行证伪与下行证伪。",
             file=path,
         )
-    if has_any(text, ["观望", "wait and see", "hold off", "watch"]) and not has_upside:
+    waits = has_any(text, ["观望", "wait and see", "hold off", "watch"]) or re.search(r"investment action[*_]*\s*:\s*[*_]*wait\b", lower)
+    if waits and not has_upside:
         add(
             issues,
             "P2",
@@ -488,7 +489,7 @@ def check_assumptions(path: str, issues: List[Issue]) -> Dict:
                 prob_sum += prob
                 if prob < 0 or prob > 1:
                     add(issues, "P0", "DCF_SCENARIO_PROB_OUT_OF_RANGE", "情景概率必须在 0 到 1 之间。", f"{name}: prob={prob}", path)
-            evidence = str(sc.get("evidence_strength") or sc.get("evidence") or "").strip()
+            evidence = str(sc.get("evidence_strength") or sc.get("evidence") or "").strip().lower()
             if not evidence:
                 add(issues, "P3", "DCF_SCENARIO_NO_EVIDENCE_STRENGTH", "情景未标注当前证据强度（弱/中/中强/强）。", name, path)
             elif prob is not None and ("bull" in name_key or "bear" in name_key or "牛" in name or "熊" in name):
@@ -1006,7 +1007,10 @@ def main() -> None:
     args = ap.parse_args()
     if args.list_industries:
         for slug, rule in load_industry_rules().items():
-            print(f"{slug}\t{rule['name_zh']}\t{rule['appendix']}")
+            if args.language == 'en':
+                print(f"{slug}\t{rule['name_en']}\t{rule['appendix'].replace('.md', '.en.md')}")
+            else:
+                print(f"{slug}\t{rule['name_zh']}\t{rule['appendix']}")
         return
     if args.demo:
         with tempfile.TemporaryDirectory() as tmp:

@@ -6,7 +6,7 @@
 
 依次为：结论框 → Tearsheet → 预期差 Gap 表。读者 60 秒内应获得完整决策信息。
 
-**报告语言**：默认使用用户请求语言；若用户未明确，用当前对话中用户与 Agent 的常用沟通语言。用户显式指定语言时优先遵守。标题、章节名、缺失数据标记、事实/判断标记、免责声明和图表说明必须统一语言；英文报告使用 `My view` / `Not obtained` / `Sources and timestamps` 等等价标记。
+**报告语言**：默认使用用户请求语言；若用户未明确，用当前对话中用户与 Agent 的常用沟通语言。用户显式指定语言时优先遵守。标题、章节名、缺失数据标记、事实/判断标记、免责声明和图表说明必须统一语言；中文报告使用“我的判断”“未获取到”“数据来源与时间戳”。
 
 **结论框**（引用块，放标题之后第一屏）：
 
@@ -19,17 +19,9 @@
 
 **方向纪律**：内在价值判断回答"值多少钱"，市场交易方向回答"接下来 1–3 个月市场最可能先交易哪个变量"，投资动作回答"在当前赔率和不确定性下怎么做"。三者可以不同，但不能混写成一句结论。
 
-英文报告可用等价头部：
-
-> **Intrinsic value view: Undervalued** | **1-3 month market trading direction: Upward bias** | **Action: Accumulate in tranches**
-> (Valuation label from the calibration rule | Earnings credibility A | Confidence: Medium-high)
-> One-sentence thesis: The market prices X as Y, but evidence Z suggests...
-> Fair value range $L-$H (current price $P, implied upside +a% to +b%) | Upside invalidation: ... | Downside invalidation: ...
-
 ## 2. 章节写法
 
 - 每章第一行：**「本章要点：」+ ≤2 句结论**。先给答案再给论证，读者可只读要点扫完全文。
-- 英文报告每章第一行使用 **"Key takeaways:"**；中文报告使用 **"本章要点："**。
 - 段落 ≤5 行；超过就拆或改表格。连续 3 段没有数字的分析要警惕——多半是空话。
 - "事实"与"我的判断"用标记显式分离；判断句给出依据编号或数据。
 - 图表就近原则：表格紧跟引用它的论述，不集中堆在章末。
@@ -98,4 +90,3 @@ EVA/剩余收益          ▓▓▓▓▓▓▓ 160———205
 - 更新报告时保留旧预测和原时间戳，只追加实际结果、命中状态、误差归因和模型回写。
 - 使用 `forecast_ledger.py freeze/review/due/verify` 留档，定义见 `market-path.md`。事后导入和事前登记分开；估值区间不做“真值命中率”，交易方向按同期基准、成本和完整价格路径评分。
 - 命中状态只使用：命中、部分命中、未命中、无法验证；“无法验证”必须解释缺失数据或事件延期。
-- 英文报告使用 `Forecast register`、`Validation date`、`Hit / Partial hit / Miss / Not verifiable` 等价字段。
