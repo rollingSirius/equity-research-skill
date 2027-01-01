@@ -313,6 +313,7 @@ equity-research-skill/
 | PDF 生成能力 | 默认输出需要 | pdf 技能或 md→PDF 工具链；不可用时降级交付 .md 并说明。 |
 | IBKR / 其他行情连接器 | 可选 | 有则作为行情路径之一；没有时使用交易所、专业数据 API 或公开行情源。 |
 | Morningstar / 专业数据连接器 | 可选 | 用于外部估值锚、护城河、一致预期和标准化数据；均非必需。 |
+| SoSoValue 连接器 | 可选 | 仅限美股，用于交叉核对业绩与估值倍数。免费版的历史数据和用途有限制，见[接入方法与限制](references/data-sources.md#sosovalue-setup)。 |
 | docx / xlsx 技能 | 可选 | 仅当用户指明输出 Word 版报告或 Excel 估值 workbook。 |
 
 ## 设计取向

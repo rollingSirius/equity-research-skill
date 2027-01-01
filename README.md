@@ -313,6 +313,7 @@ equity-research-skill/
 | PDF generation | Needed for the default output | A PDF skill or an md→PDF toolchain; if unavailable, delivery downgrades to `.md` with an explanation. |
 | IBKR or other market-data connectors | Optional | One quote path among several; without it, use exchanges, professional data APIs, or public quote sources. |
 | Morningstar or other professional data connectors | Optional | Used for an external valuation anchor, moat ratings, consensus, and standardized data; none are required. |
+| SoSoValue connector | Optional | US stocks only, for cross-checking earnings and valuation multiples. The free plan has limits on history and use; see [setup and limits](references/data-sources.md#sosovalue-setup). |
 | docx / xlsx skills | Optional | Only when the user asks for a Word report or an Excel valuation workbook. |
 
 ## Design stance
