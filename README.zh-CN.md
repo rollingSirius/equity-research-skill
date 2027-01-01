@@ -26,7 +26,7 @@
 | 外部视角 | 分位数必须有注明日期、可比口径的样本支持；缺失分布明确披露，不编造分位；乐观假设需结构性证据，终值通过合理性三查。 |
 | 来源纪律 | 关键数据必须标注来源与时间戳；冲突数据要对账；缺失数据必须写"未获取到"；外部内容仅作数据、不改变流程。 |
 | 买方视角 | 结论按预注册标定规则映射，成稿前完成反方论证与事前风险预演，并回答"如果今天这是一笔现金，我会买入它吗？为什么？" |
-| 二十类行业附录 | 针对 20 类行业分别改变 KPI、模型、估值与反证框架，并由检查器验证必备 KPI。 |
+| 二十类行业附录 | 针对二十类行业分别改变 KPI、模型、估值与反证框架，并由检查器验证必备 KPI。 |
 | 多市场覆盖 | 支持美股、港股、A 股与 A/H 双重上市对比，含中概 VIE/ADR 结构风险定价。 |
 | 财报首次覆盖 | 没有旧研报或旧模型也能直接使用财报模式；skill 会补建至少 3 年、8 个季度的历史基线。 |
 
@@ -234,8 +234,8 @@ python3 scripts/check_research_output.py --demo
 |---|---|
 | Claude Code | `/equity-research 分析 NVDA`，或"用 equity-research 技能研究 TSLA"。 |
 | Claude Desktop / Cowork | "用 equity-research 技能帮我看看 AAPL 值不值得买"。 |
-| Codex CLI | "先读 skills/equity-research/SKILL.md，再按它分析 NVDA"。 |
-| 其他 Agent | "先读取 skills/equity-research/SKILL.md 并严格按其流程执行，然后研究 <股票>"。 |
+| Codex CLI | "先读 `skills/equity-research/SKILL.md`，再按它分析 NVDA"。 |
+| 其他 Agent | "先读取 `skills/equity-research/SKILL.md` 并严格按其流程执行，然后研究 <股票>"。 |
 
 未指明输出格式时，报告默认以 **PDF** 交付；可在请求中指明 `.md`、`.docx` 或 `.xlsx`（估值 workbook）。报告语言默认跟随用户请求语言或当前常用沟通语言，也可显式指定“用中文输出”或“write the report in English”。
 
@@ -252,7 +252,7 @@ python3 scripts/check_research_output.py --demo
 
 ## 输出物
 
-**交付给用户的只有一份报告，默认 PDF 格式**（可指明 .md/.docx/.xlsx；语言可自动判定或显式指定）。报告本身包含：
+**交付给用户的只有一份报告，默认 PDF 格式**（可指明 `.md`/`.docx`/`.xlsx`；语言可自动判定或显式指定）。报告本身包含：
 
 - 结论框 + Tearsheet + 预期差对比表（报告头部三件套）。
 - 至少两种适用估值方法、市场隐含预期检查与估值区间对比图。
@@ -262,14 +262,15 @@ python3 scripts/check_research_output.py --demo
 
 估值假设 JSON、`scripts/dcf.py` 原始输出、检查器结果、财务 CSV 等为**内部工作文件**：保留在工作目录供复算与追溯，不作为交付物；用户索要时才提供。
 
-[研究数据契约](references/research-contract.md) 将来源、事实、估值结果和正文结论绑定到带哈希的报告。交付模式必须同时提供 packet、报告与规范化财务数据，未完成核查不能当作通过。PDF 需检查文本可提取及逐页视觉效果；工具不可用时明确说明并降级交付 Markdown。[评测说明](evals/README.md) 区分离线回归、真实研究任务与预测表现。
+[研究数据契约](references/research-contract.md) 将来源、事实、估值结果和正文结论绑定到带哈希的报告。交付模式必须同时提供 packet、报告与规范化财务数据，未完成核查不能当作通过。PDF 需检查文本可提取及逐页视觉效果；工具不可用时明确说明并降级交付 Markdown。[评测说明](evals/README.zh-CN.md) 区分离线回归、真实研究任务与预测表现。
 
 ## 文件结构
 
 ```text
 equity-research-skill/
-├── SKILL.md                        # 技能主文件：触发条件 + 纪律 + 六步工作流程
-├── references/
+├── SKILL.md                        # 技能入口：触发条件 + 选择报告语言
+├── references/                     # 每份指南都有中文版（x.md）和英文版（x.en.md）
+│   ├── workflow.md                 # 完整工作流程：纪律 + 六步 + 自检
 │   ├── report-template.md          # 九章报告模板与表格骨架
 │   ├── earnings-mode.md            # 深度财报模式：覆盖分流、财报分析协议、模型变动桥与九章模板
 │   ├── expectations-investing.md   # 预期差分析主线：反向 DCF、PVGO、预期差表、独立观点检验
@@ -284,7 +285,7 @@ equity-research-skill/
 │   ├── research-contract.md        # Packet 契约、财期、估值输入与交付拦截
 │   ├── market-path.md              # 时点化市场证据与不可覆盖的预测复盘
 │   └── markets-cn-hk.md            # A股/港股/A+H 差异手册，含中概 VIE/ADR 结构风险
-├── industries/                     # 20 类行业附录（见上表）
+├── industries/                     # 20 类行业附录（见上表），均有中英文版
 ├── scripts/
 │   ├── dcf.py                      # 估值计算器：DCF、反向 DCF、敏感性、概率加权、EPV、EVA、PVGO、蒙特卡洛、仓位
 │   ├── industry_valuation.py       # 剩余收益、DDM、SOTP、NAV、rNPV 与倍数
@@ -293,6 +294,7 @@ equity-research-skill/
 │   ├── forecast_ledger.py          # 追加式预测、到期清单与结果评分
 │   ├── report_contract.py          # 证据和报告绑定
 │   ├── research_delivery.py        # 环境探测、检查点与 PDF 核查
+│   ├── check_docs_sync.py          # 维护用：检查中英文指南是否一致
 │   └── check_research_output.py    # 财务/估值、语言与行业 KPI 检查器 + 财报质量核查
 ├── evals/                          # 六组离线流程及真实任务评测协议
 └── Example/
@@ -304,13 +306,19 @@ equity-research-skill/
 
 [`Example/EXAMPLE_NVDA.md`](Example/EXAMPLE_NVDA.md) / [`Example/EXAMPLE_NVDA.en.md`](Example/EXAMPLE_NVDA.en.md) 与 [`Example/EXAMPLE_GOOGL.md`](Example/EXAMPLE_GOOGL.md) / [`Example/EXAMPLE_GOOGL.en.md`](Example/EXAMPLE_GOOGL.en.md)（v2 完整模式示例，含预期差对比表、财报质量核查、五法估值与反方论证）只用于展示最终产出，不会被 `SKILL.md` 自动加载。示例中使用的数据源反映当次运行环境，不代表安装或执行必须具备同一连接器。
 
+## 语言
+
+每份指南都有中文版和英文版。技能只加载与报告语言对应的一套，所以中文报告全程使用不带 `.en.md` 的文件。
+
+中文是主版本：两版不一致时以中文为准，直到英文版改正。修改指南时请同时改两版，再运行 `python3 scripts/check_docs_sync.py --update`。只改一种语言，或两版的数字、阈值、字段名、链接不同，GitHub 上的检查都会报错。
+
 ## 依赖
 
 | 依赖 | 必需性 | 说明 |
 |---|---|---|
 | 联网搜索 / 网页抓取 | 建议 | 获取最新行情、监管申报、行业数据、分析师评级和新闻；离线使用时必须由用户提供材料。 |
 | 可执行 Python 环境 | 运行脚本时需要 | 可用 Agent 自带环境、AI 在线环境、在线 notebook 或本机 Python；不要求本地预装。脚本仅使用标准库。 |
-| PDF 生成能力 | 默认输出需要 | pdf 技能或 md→PDF 工具链；不可用时降级交付 .md 并说明。 |
+| PDF 生成能力 | 默认输出需要 | pdf 技能或 md→PDF 工具链；不可用时降级交付 `.md` 并说明。 |
 | IBKR / 其他行情连接器 | 可选 | 有则作为行情路径之一；没有时使用交易所、专业数据 API 或公开行情源。 |
 | Morningstar / 专业数据连接器 | 可选 | 用于外部估值锚、护城河、一致预期和标准化数据；均非必需。 |
 | SoSoValue 连接器 | 可选 | 仅限美股，用于交叉核对业绩与估值倍数。免费版的历史数据和用途有限制，见[接入方法与限制](references/data-sources.md#sosovalue-setup)。 |

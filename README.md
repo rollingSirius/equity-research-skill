@@ -125,7 +125,7 @@ The main report does not apply one template to every company. The skill first id
 | Metals & mining | Output, AISC cost-curve percentile, reserve life, sustaining capex, price sensitivity, and per-mine NAV. |
 | Airlines / transport | Unit revenue and cost, load factor/utilization, the supply-side orderbook, cycle percentile, and lease liabilities. |
 
-See [`references/industry-routing.md`](references/industry-routing.md) for exact boundaries, mixed-business selection, official data entry points, and forecast-review fields. For mixed-business companies, only the primary appendix is loaded — plus any secondary appendix needed to change the model or valuation — so that irrelevant metrics are not piled on in the name of "completeness."
+See [`references/industry-routing.en.md`](references/industry-routing.en.md) for exact boundaries, mixed-business selection, official data entry points, and forecast-review fields. For mixed-business companies, only the primary appendix is loaded — plus any secondary appendix needed to change the model or valuation — so that irrelevant metrics are not piled on in the name of "completeness."
 
 ### 6. Data sourcing and reconciliation
 
@@ -141,7 +141,7 @@ Connectors are just access paths. The skill picks the highest-tier source availa
 
 **Optional source for US earnings research.** With [SoSoValue Develop](https://sosovalue.com/developer), you can cross-check reported EPS against estimates and compare trailing and forward P/E ratios. Use it only if you already have authorized access. The skill works without a SoSoValue account or API key.
 
-For example, when reviewing AAPL as of a past date, check each ratio’s own `metric_date`. The [financial statements filter](https://sosovalue.com/developer/docs/reference/v3-financials) `known_as_of` excludes periods first disclosed after the cutoff, but later restatements may still appear. Verify material figures against the original filing. See the [sourcing guide](references/data-sources.md).
+For example, when reviewing AAPL as of a past date, check each ratio’s own `metric_date`. The [financial statements filter](https://sosovalue.com/developer/docs/reference/v3-financials) `known_as_of` excludes periods first disclosed after the cutoff, but later restatements may still appear. Verify material figures against the original filing. See the [sourcing guide](references/data-sources.en.md).
 
 ## Install
 
@@ -262,14 +262,15 @@ When no output format is specified, the report is delivered as **PDF** by defaul
 
 The assumption JSON, raw `scripts/dcf.py` output, checker results, financial CSVs, and similar files are **internal working files**: kept in the working directory for reproduction and traceability, not treated as deliverables, and handed over only when the user asks.
 
-The [research contract](references/research-contract.md) binds sources, facts, valuation outputs and visible decisions to a hashed report. Delivery mode requires the packet, report and normalized financials together; an incomplete check is not a pass. PDF delivery requires extractable text and page-by-page visual review. When PDF tools are unavailable, disclose the limitation and deliver Markdown. The [evaluation guide](evals/README.md) separates offline regression checks from real research and predictive performance.
+The [research contract](references/research-contract.en.md) binds sources, facts, valuation outputs and visible decisions to a hashed report. Delivery mode requires the packet, report and normalized financials together; an incomplete check is not a pass. PDF delivery requires extractable text and page-by-page visual review. When PDF tools are unavailable, disclose the limitation and deliver Markdown. The [evaluation guide](evals/README.md) separates offline regression checks from real research and predictive performance.
 
 ## Repository structure
 
 ```text
 equity-research-skill/
-├── SKILL.md                        # Skill entry point: triggers + discipline + six-step workflow
-├── references/
+├── SKILL.md                        # Skill entry point: triggers + choice of report language
+├── references/                     # Each guide has a Chinese version (x.md) and an English version (x.en.md)
+│   ├── workflow.md                 # Full workflow: discipline + six steps + self-check
 │   ├── report-template.md          # Nine-chapter report template and table skeletons
 │   ├── earnings-mode.md            # Deep earnings mode: coverage routing, analysis protocol, model-change bridge, nine-chapter template
 │   ├── expectations-investing.md   # Expectations gap as the spine: reverse DCF, PVGO, gap table, independent-view test
@@ -284,7 +285,7 @@ equity-research-skill/
 │   ├── research-contract.md        # Packet schema, financial periods, valuation inputs and delivery gates
 │   ├── market-path.md              # Dated market evidence and immutable forecast reviews
 │   └── markets-cn-hk.md            # A-share/HK/A+H handbook, including China ADR/VIE structural risk
-├── industries/                     # 20 industry appendices (see table above)
+├── industries/                     # 20 industry appendices (see table above), each in Chinese and English
 ├── scripts/
 │   ├── dcf.py                      # Valuation calculator: DCF, reverse DCF, sensitivity, probability weighting, EPV, EVA, PVGO, Monte Carlo, sizing
 │   ├── industry_valuation.py       # Residual income, DDM, SOTP, NAV, rNPV and multiples
@@ -293,6 +294,7 @@ equity-research-skill/
 │   ├── forecast_ledger.py          # Append-only forecasts, due dates and outcome scores
 │   ├── report_contract.py          # Evidence and report binding
 │   ├── research_delivery.py        # Environment, checkpoints and PDF inspection
+│   ├── check_docs_sync.py          # For maintainers: checks that the Chinese and English guides match
 │   └── check_research_output.py    # Financial/valuation, language, and industry-KPI checker + earnings-quality review
 ├── evals/                          # Six offline workflows and real-task evaluation protocol
 └── Example/
@@ -304,6 +306,12 @@ equity-research-skill/
 
 [`Example/EXAMPLE_NVDA.md`](Example/EXAMPLE_NVDA.md) / [`Example/EXAMPLE_NVDA.en.md`](Example/EXAMPLE_NVDA.en.md) and [`Example/EXAMPLE_GOOGL.md`](Example/EXAMPLE_GOOGL.md) / [`Example/EXAMPLE_GOOGL.en.md`](Example/EXAMPLE_GOOGL.en.md) (v2 full-mode examples with the expectations-gap table, earnings-quality review, valuation methods, and the counter-case) exist only to show what the final output looks like; `SKILL.md` never loads them automatically. The data sources used in the samples reflect the environment of that particular run and do not imply the same connectors are required to install or run the skill.
 
+## Languages
+
+Every guide exists in Chinese and English. The skill loads only the set that matches the report language, so English reports follow the `.en.md` guides from start to finish.
+
+Chinese is the master: if the two versions ever disagree, the Chinese one applies until the English one is corrected. To change a guide, change both versions, then run `python3 scripts/check_docs_sync.py --update`. A check on GitHub fails when only one language was changed, or when numbers, thresholds, field names or links differ between them.
+
 ## Dependencies
 
 | Dependency | Required? | Notes |
@@ -313,7 +321,7 @@ equity-research-skill/
 | PDF generation | Needed for the default output | A PDF skill or an md→PDF toolchain; if unavailable, delivery downgrades to `.md` with an explanation. |
 | IBKR or other market-data connectors | Optional | One quote path among several; without it, use exchanges, professional data APIs, or public quote sources. |
 | Morningstar or other professional data connectors | Optional | Used for an external valuation anchor, moat ratings, consensus, and standardized data; none are required. |
-| SoSoValue connector | Optional | US stocks only, for cross-checking earnings and valuation multiples. The free plan has limits on history and use; see [setup and limits](references/data-sources.md#sosovalue-setup). |
+| SoSoValue connector | Optional | US stocks only, for cross-checking earnings and valuation multiples. The free plan has limits on history and use; see [setup and limits](references/data-sources.en.md#sosovalue-setup). |
 | docx / xlsx skills | Optional | Only when the user asks for a Word report or an Excel valuation workbook. |
 
 ## Design stance
