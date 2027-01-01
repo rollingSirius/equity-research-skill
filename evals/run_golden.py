@@ -22,7 +22,7 @@ def packet(industry='saas'):
               'published_at': '2026-01-15T00:00:00Z', 'retrieved_at': '2026-07-21T00:00:00Z'}
     common = {'shares': 10, 'currency': 'USD', 'unit': 'million'}
     multiple = dict(common, method='multiple', metric=10, metric_name='net income', multiple=10, basis='equity')
-    dcf = dict(common, cash_flow_type='FCFF', wacc=.1, terminal_g=0, price=10, net_debt=0,
+    dcf = dict(common, cash_flow_type='FCFF', wacc=.1, terminal_g=0, price=10, price_currency='USD', net_debt=0,
                scenarios=[{'name': n, 'prob': p, 'fcf': [10]*5, 'evidence_strength': '中'} for n, p in [('bear', .3), ('base', .5), ('bull', .2)]])
     first, second, value = ('dcf', dcf), ('multiple', multiple), 10
     if industry == 'banks':
@@ -39,7 +39,7 @@ def packet(industry='saas'):
                   for method, inputs in (first, second)]
     return {
         'schema_version': 1,
-        'manifest': {'report_id': 'SYNTH-20260721', 'ticker': 'SYNTH', 'listing': 'TEST', 'currency': 'USD', 'unit': 'million',
+        'manifest': {'report_id': 'SYNTH-20260721', 'ticker': 'SYNTH', 'listing': 'TEST', 'currency': 'USD', 'price_currency': 'USD', 'unit': 'million',
                      'fiscal_year_end': '12-31', 'accounting_basis': 'GAAP', 'shares_basis': 'current diluted',
                      'data_cutoff': '2026-07-21T20:00:00Z', 'published_at': '2026-07-21T21:00:00Z',
                      'price_timestamp': '2026-07-21T20:00:00Z', 'price': 10, 'shares': 10, 'market_cap': 100,

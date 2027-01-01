@@ -20,21 +20,13 @@ import tempfile
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 from financial_periods import period_key, previous, validate_periods, gaps
-from report_contract import tables, populated, report_problems, validate_packet
-from research_common import read_json, timestamp, iso_date, source_url
+from report_contract import tables, populated, report_problems, validate_packet, clause_labels, verdict_labels
+from research_common import read_json, timestamp, iso_date, source_url, reporting_price
 from dcf import validate_config
 from industry_valuation import calculate as industry_calculate
 
 
 SEVERITY_RANK = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
-LABELS = ["显著低估", "低估", "合理", "高估", "显著高估"]
-LABEL_ALIASES = {
-    "显著低估": ["显著低估", "significantly undervalued", "deeply undervalued"],
-    "低估": ["低估", "undervalued"],
-    "合理": ["合理", "fairly valued", "fair value", "fairly priced"],
-    "高估": ["高估", "overvalued"],
-    "显著高估": ["显著高估", "significantly overvalued", "deeply overvalued"],
-}
 MISSING_DATA_MARKERS = ["未获取到", "not obtained", "not available", "unavailable", "not disclosed", "not found"]
 JUDGMENT_MARKERS = ["我的判断", "my view", "my judgment", "my assessment", "assessment:"]
 SOURCE_MARKERS = ["数据来源", "来源", "sources and timestamps", "data sources", "sources", "source:"]
@@ -114,24 +106,72 @@ def close_enough(a: float, b: float, rel_tol: float = 0.015, abs_tol: float = 0.
 
 
 
-def detect_labels(text: str) -> List[str]:
-    """长标签优先匹配，避免“显著低估”被同时计为“低估”；英文标签返回中文 canonical。"""
-    found: List[str] = []
-    masked = text.lower()
-    aliases = []
-    for canonical, values in LABEL_ALIASES.items():
-        for alias in values:
-            aliases.append((canonical, alias.lower()))
-    for canonical, alias in sorted(aliases, key=lambda item: len(item[1]), reverse=True):
-        if alias in masked and canonical not in found:
-            found.append(canonical)
-            masked = masked.replace(alias, "■" * len(alias))
-    return found
-
-
 def has_any(text: str, patterns: Sequence[str]) -> bool:
     lower = text.lower()
     return any(pattern.lower() in lower for pattern in patterns)
+
+
+def normalize_terms(text: str) -> str:
+    """Lower case, one space for hyphens/whitespace, US spelling for -isation/-ise words used in KPI names."""
+    text = re.sub(r"[\s\-‐‑–]+", " ", text.lower())
+    return re.sub(r"(amort|capital|util|monet|normal)is(?=ation|e|ing)", r"\1iz", text)
+
+
+def has_term(text: str, terms: Sequence[str]) -> bool:
+    """Whole-word match for Latin terms ("tac" must not hit "contact"); substring match for Chinese terms."""
+    haystack = normalize_terms(text)
+    for term in terms:
+        term = normalize_terms(term)
+        left = r"(?<![a-z0-9])" if re.match(r"[a-z0-9]", term) else ""
+        right = r"(?:s|es)?(?![a-z0-9])" if re.search(r"[a-z0-9]$", term) else ""
+        if re.search(left + re.escape(term) + right, haystack):
+            return True
+    return False
+
+
+SOURCE_HEADING = re.compile(r"(?:来源|sources?)(?:与|和|及| and | &|清单|列表|复核| check| list|\s*$)", re.I)
+SOURCE_COLUMN = re.compile(r"来源|出处|\bsources?\b", re.I)
+
+
+def without_source_sections(text: str) -> str:
+    """Drop source lists: a source title that mentions a KPI is not evidence that the KPI is reported."""
+    kept, skip_level, fenced = [], 0, False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        heading = None if fenced else re.match(r"(#+)\s+(.*)", line)
+        if heading:
+            level = len(heading[1])
+            if skip_level and level <= skip_level:
+                skip_level = 0
+            if not skip_level and SOURCE_HEADING.search(heading[2].strip()):
+                skip_level = level
+        if not skip_level:
+            kept.append(line)
+    return "\n".join(kept)
+
+
+def bare_missing(cell: str) -> bool:
+    """True for an unexplained "not obtained". "Not disclosed" or added words already say why."""
+    plain = re.sub(r"[*_`]", "", cell).strip(" .。").lower()
+    return not populated(cell) or plain in {"not obtained", "not available", "unavailable", "not found", "未获取到"}
+
+
+def kpi_group_status(parsed_tables, terms: Sequence[str]) -> str:
+    """reported (a value, or a gap with its reason) / unexplained (named, no value or reason) / absent."""
+    named = False
+    for header, rows in parsed_tables:
+        for row in rows:
+            if len(row) != len(header):
+                continue
+            # A KPI name inside a source column is a citation; its text can still explain a gap.
+            named_at = [i for i, (h, c) in enumerate(zip(header, row)) if not SOURCE_COLUMN.search(h) and has_term(c, terms)]
+            cells = [c for h, c in zip(header, row) if has_term(h, terms)]
+            cells += [c for i, c in enumerate(row) if named_at and i != named_at[0]]
+            if any(not bare_missing(c) for c in cells):
+                return "reported"
+            named = named or bool(cells)
+    return "unexplained" if named else "absent"
 
 
 def load_industry_rules() -> Dict[str, Dict]:
@@ -199,7 +239,7 @@ def check_industry_requirements(
     issues: List[Issue],
 ) -> None:
     rules = load_industry_rules()
-    parsed_tables = tables(text)
+    parsed_tables = tables(without_source_sections(text))
     slugs = normalize_industry_args(requested)
     if "auto" in slugs:
         slugs = [slug for slug in slugs if slug != "auto"] + detect_declared_industries(text, rules)
@@ -222,15 +262,16 @@ def check_industry_requirements(
             continue
         for group in rule.get("required_groups", []):
             terms = group.get('terms', [])
-            found = False
-            for header, rows in parsed_tables:
-                for row in rows:
-                    if len(row) != len(header): continue
-                    if any(has_any(h, terms) and populated(cell) for h, cell in zip(header, row)):
-                        found = True
-                    if any(has_any(cell, terms) for cell in row) and sum(populated(c) for c in row) >= 2:
-                        found = True
-            if not found:
+            status = kpi_group_status(parsed_tables, terms)
+            if status == "unexplained":
+                add(
+                    issues,
+                    "P2",
+                    "REPORT_INDUSTRY_KPI_NOT_OBTAINED",
+                    f"{rule['name_zh']}必备 KPI 组已列出但未取得数值，也未写原因：{group['label']}。",
+                    file=path,
+                )
+            elif status == "absent":
                 add(
                     issues,
                     "P1",
@@ -243,7 +284,7 @@ def check_industry_requirements(
 
 def text_mentions_ai_capex(text: str) -> bool:
     lower = text.lower()
-    return ("ai" in lower or "人工智能" in text or "cloud" in lower or "云" in text) and (
+    return (has_term(text, ["ai", "cloud"]) or "人工智能" in text or "云" in text) and (
         "capex" in lower or "资本开支" in text or "数据中心" in text
     )
 
@@ -367,20 +408,26 @@ def check_report(
         )
 
     if assumptions:
-        price = parse_number(assumptions.get("price"))
+        try:
+            price = reporting_price(assumptions) if "price" in assumptions else None
+        except ValueError:
+            price = None  # already reported by check_assumptions
         lo = parse_number(assumptions.get("range_low"))
         hi = parse_number(assumptions.get("range_high"))
         if price is not None and lo is not None and hi is not None and hi >= lo:
             expected = calibrate(price, lo, hi)
-            conclusion_lines = '\n'.join(line for line in text.splitlines() if has_any(line, ['内在价值判断', 'intrinsic value:', 'intrinsic value view', 'intrinsic value judgment']))
-            found_labels = detect_labels(conclusion_lines)
-            if found_labels != [expected]:
+            verdicts = verdict_labels(text)
+            if not verdicts:  # prose such as "内在价值判断为合理"
+                verdicts = [found for line in text.splitlines()
+                            if has_any(line, ['内在价值判断', 'intrinsic value view', 'intrinsic value judgment', 'intrinsic value judgement'])
+                            for found in [clause_labels(line)] if found]
+            if not verdicts or any(found != [expected] for found in verdicts):
                 add(
                     issues,
                     "P1",
                     "REPORT_VALUATION_LABEL_MISMATCH",
-                    f"报告结论未发现按规则应出现的估值标签：{expected}。",
-                    f"price={price}, range=[{lo}, {hi}], report_labels={found_labels or 'none'}",
+                    f"报告结论的估值标签与规则不符；每一处内在价值判断都应为：{expected}。",
+                    f"price={price:g} {assumptions.get('currency', '')}, range=[{lo}, {hi}], report_labels={verdicts or 'none'}",
                     path,
                 )
 
@@ -390,6 +437,8 @@ def check_assumptions(path: str, issues: List[Issue]) -> Dict:
     try:
         if cfg.get('method', 'dcf') != 'dcf':
             industry_calculate(cfg)
+            if "price" in cfg:
+                reporting_price(cfg)
             return cfg
         validate_config(cfg)
     except (ValueError, KeyError, TypeError, IndexError, OverflowError) as exc:
@@ -664,6 +713,8 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
     net_income = pick(aliases, ["net_income", "netincome", "净利润"])
     cfo = pick(aliases, ["cfo", "operating_cash_flow", "cash_from_operations", "经营现金流"])
     capex = pick(aliases, ["capex", "capital_expenditure", "capitalexpenditure", "资本开支"])
+    fcf_other = pick(aliases, ["fcf_other_deductions", "其他自由现金流扣减"])
+    fcf_definition = pick(aliases, ["fcf_definition", "自由现金流定义"])
     fcf = pick(aliases, ["fcf", "free_cash_flow", "freecashflow", "自由现金流"])
     shares = pick(aliases, ["shares", "diluted_shares", "share_count", "股本", "稀释股数"])
     eps = pick(aliases, ["eps", "diluted_eps", "每股收益"])
@@ -697,7 +748,7 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
 
     for idx, row in enumerate(rows):
         label = row.get(period, f"row {idx + 2}") if period else f"row {idx + 2}"
-        numeric_cols = [revenue, gross_profit, operating_income, net_income, cfo, capex, fcf, shares, eps,
+        numeric_cols = [revenue, gross_profit, operating_income, net_income, cfo, capex, fcf, fcf_other, shares, eps,
                         gross_margin, operating_margin, net_margin, fcf_margin, yoy_revenue, qoq_revenue]
         for col in numeric_cols:
             if col and row.get(col, '').strip() and parse_number(row[col]) is None and row[col].strip().lower() not in {'n/a', '-', '未获取到', 'not obtained'}:
@@ -712,8 +763,14 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
         fcf_v = row_num(row, fcf)
         if cfo_v is not None and capex_v is not None and fcf_v is not None:
             expected = cfo_v - abs(capex_v) if capex_v >= 0 else cfo_v + capex_v
+            other_v = row_num(row, fcf_other)
+            if other_v:
+                expected -= abs(other_v)
+                if not (fcf_definition and (row.get(fcf_definition) or "").strip()):
+                    add(issues, "P2", "FCF_DEFINITION_MISSING", f"{label} 的 FCF 含其他扣减项，但未在 fcf_definition 写明公司定义。", f"fcf_other_deductions={other_v}", path)
             if not close_enough(expected, fcf_v):
-                add(issues, "P1", "FCF_RECONCILIATION_MISMATCH", f"{label} 的 FCF 与 CFO/Capex 不一致。", f"expected={expected}, provided={fcf_v}, cfo={cfo_v}, capex={capex_v}", path)
+                hint = "" if other_v else "；若公司定义另有扣减（如内容付款、租赁付款），填写 fcf_other_deductions 与 fcf_definition 后须能勾稽"
+                add(issues, "P1", "FCF_RECONCILIATION_MISMATCH", f"{label} 的 FCF 与 CFO/Capex 不一致{hint}。", f"expected={expected}, provided={fcf_v}, cfo={cfo_v}, capex={capex_v}, other={other_v or 0}", path)
 
         net_income_v = row_num(row, net_income)
         shares_v = row_num(row, shares)
@@ -802,6 +859,13 @@ def run(args) -> int:
     if args.financials:
         requested = normalize_industry_args(industries)
         check_financials(args.financials, issues, requested[0] if requested else None)
+        if assumptions and isinstance(assumptions.get("currency"), str):
+            rows, aliases = load_csv(args.financials)
+            column = pick(aliases, ["currency", "币种"])
+            found = {row[column].strip() for row in rows if column and (row.get(column) or "").strip()}
+            if found - {assumptions["currency"]}:
+                add(issues, "P1", "VALUATION_FINANCIALS_CURRENCY_MISMATCH", "估值配置的报表币种与财务 CSV 不一致。",
+                    f"valuation={assumptions['currency']}, financials={sorted(found)}", args.financials)
     delivery = getattr(args, 'delivery', False)
     if delivery and not all([packet_path, args.report, args.financials]):
         add(issues, 'P1', 'DELIVERY_INPUTS_MISSING', '--delivery requires --packet, --report and --financials')
@@ -892,6 +956,8 @@ def write_demo_files(tmp: str) -> Tuple[str, str, str]:
             {
                 "cash_flow_type": "FCFF",
                 "price": 100.0,
+                "currency": "USD",
+                "price_currency": "USD",
                 "shares": 10.0,
                 "net_debt": 5.0,
                 "wacc": 0.09,

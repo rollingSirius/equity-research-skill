@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from research_common import number, positive, required_text, timestamp, iso_date, source_url, read_json
+from research_common import number, positive, required_text, timestamp, iso_date, source_url, read_json, reporting_fx, currency_code
 from industry_valuation import allowed_methods, calculate, compare_listings
 
 
@@ -44,6 +44,63 @@ NEGATED_BUY = re.compile(
     r"|\b(?:no|not|never|without|avoid|don't)\s+(?:(?:new|to|any|further)\s+){0,2}(?:buy|add|accumulat)\w*", re.I)
 
 
+LABEL_PATTERNS = [
+    ('显著低估', r'显著低估|(?:significantly|deeply) undervalued'),
+    ('显著高估', r'显著高估|(?:significantly|deeply) overvalued'),
+    ('低估', r'低估|undervalued'),
+    ('高估', r'高估|overvalued'),
+    ('合理', r'合理|fairly valued|fairly priced|^\W*(?:at )?fair value'),
+]
+# "Fair value range" and "合理价值区间" name a number, not a verdict.
+VALUE_NOUNS = re.compile(r'合理(?:的)?(?:内在)?(?:价值|估值|价格|股价|区间|范围|水平)'
+                         r'|fair[- ]value (?:range|band|estimate|interval|per share|of)', re.I)
+VERDICT_MARKER = re.compile(r'(?:内在价值判断|intrinsic value(?: view| judge?ment)?)[\s*_]*[:：]', re.I)
+PRIOR = re.compile(r'(?:上次|前次|上期|此前|原|previous|prior|before|old|last)\W*$', re.I)
+
+
+def clause_labels(clause):
+    masked = VALUE_NOUNS.sub(lambda m: '■' * len(m[0]), clause)
+    found = []
+    for label, pattern in LABEL_PATTERNS:
+        masked, hits = re.subn(pattern, lambda m: '■' * len(m[0]), masked, flags=re.I)
+        if hits: found.append(label)
+    return found
+
+
+def segment_verdict(segment):
+    """Labels in the first clause that states one; later clauses only qualify it."""
+    for clause in re.split(r'[,，;；(（]|\s[-–—]\s|——', segment):
+        found = clause_labels(clause)
+        if found: return found
+    return []
+
+
+def verdict_labels(text, qualified=False):
+    """Every stated intrinsic-value verdict, each a list of canonical labels.
+
+    Reads only what follows the marker, so wording elsewhere on the line cannot satisfy or break the
+    check. qualified=True skips verdicts named for one listing ("H股内在价值判断"), which may differ.
+    """
+    listing = re.compile(r'(?:股|ADR|ADS|shares?|listing)[\s*_的]*$', re.I)
+    verdicts = []
+    for line in re.sub(r'```[\s\S]*?```', '', text).splitlines():
+        if line.lstrip().startswith('|'): continue
+        for m in VERDICT_MARKER.finditer(line):
+            before = line[:m.start()]
+            if PRIOR.search(before) or (qualified and listing.search(before)): continue
+            segment = re.split(r'[|｜。]|\.(?:\s|$)', line[m.end():])[0]
+            verdicts.append(segment_verdict(segment))
+    marker = re.compile(r'[\s*_]*(?:内在价值判断|intrinsic value(?: view| judge?ment)?)[\s*_:：]*', re.I)
+    for header, rows in tables(text):
+        cells = [(h, c) for row in rows if row and marker.fullmatch(row[0]) for h, c in list(zip(header, row))[1:]]
+        if len(rows) == 1:
+            cells += [(h, c) for h, c in zip(header, rows[0]) if marker.fullmatch(h)]
+        stated = [segment_verdict(c) for h, c in cells if not PRIOR.search(h)]
+        # The first labelled cell is the verdict; the others explain it.
+        verdicts += [v for v in stated if v][:1]
+    return [v for v in verdicts if v]
+
+
 def report_problems(text):
     problems = []
     chapters = re.findall(r'^##\s+(?:([一二三四五六七八九])[、.\s]|([1-9])[.、\s])', text, re.M)
@@ -79,6 +136,11 @@ def validate_packet(packet, root, report=None):
     if (asof-timestamp(m['price_timestamp'])).days > 7: raise ValueError('price more than 7 days stale')
     if m['mode'] not in {'full', 'earnings'} or m['coverage'] not in {'initiation', 'update'}:
         raise ValueError('invalid mode/coverage')
+    currency_code(m['currency'], 'manifest.currency')
+    fx = reporting_fx(m)
+    if fx != 1 or m['price_currency'] != m['currency']:
+        if timestamp(m['fx_timestamp']) > asof: raise ValueError('look-ahead manifest FX')
+        if (asof-timestamp(m['fx_timestamp'])).days > 7: raise ValueError('manifest FX more than 7 days stale')
     price = positive(m['price'], 'price'); shares = positive(m['shares'], 'shares')
     if 'market_cap' in m and abs(number(m['market_cap'], 'market_cap') - price*shares) > .001*price*shares:
         raise ValueError('market cap != price * shares (units must match)')
@@ -91,6 +153,8 @@ def validate_packet(packet, root, report=None):
         timestamp(s['retrieved_at'])
         sources[sid] = s
     if not sources: raise ValueError('sources cannot be empty')
+    if m['price_currency'] != m['currency'] and m.get('fx_source_id') not in sources:
+        raise ValueError('manifest fx_source_id missing')
     facts = {}
     for f in packet['facts']:
         fid = required_text(f['id'], 'fact.id')
@@ -136,6 +200,9 @@ def validate_packet(packet, root, report=None):
         if config.get('currency') != m['currency'] or config.get('unit') != m['unit']:
             raise ValueError('valuation currency/unit mismatch')
         if config.get('shares') != shares: raise ValueError('valuation share basis mismatch')
+        if 'price' in config and (config['price'] != price or config.get('price_currency') != m['price_currency']
+                                  or reporting_fx(config) != fx):
+            raise ValueError('valuation price, price_currency or FX differs from manifest')
         if method == 'dcf':
             import dcf
             dcf.validate_config(config)
@@ -155,7 +222,7 @@ def validate_packet(packet, root, report=None):
     low = number(chosen.get('low', min(v['per_share'] for v in methods)), 'value_range.low')
     high = number(chosen.get('high', max(v['per_share'] for v in methods)), 'value_range.high')
     if chosen: required_text(chosen.get('rationale'), 'value_range.rationale')
-    expected_label = calibrate(price, low, high)
+    expected_label = calibrate(price * fx, low, high)
     if INTRINSIC_ZH.get(d['intrinsic_value']) != expected_label:
         raise ValueError('intrinsic label differs from calibrated valuation range')
     listing_results = []
@@ -213,8 +280,10 @@ def validate_packet(packet, root, report=None):
     from market_path import analyze
     market = analyze(packet['market_path'])
     if timestamp(packet['market_path']['as_of']) != asof: raise ValueError('market cutoff differs from report')
-    if packet['market_path']['ticker'] != m['ticker'] or packet['market_path']['currency'] != m['currency']:
-        raise ValueError('market ticker/currency differs from report')
+    if packet['market_path']['ticker'] != m['ticker'] or packet['market_path']['currency'] != m['price_currency']:
+        raise ValueError('market ticker/price currency differs from report')
+    if packet['market_path'].get('consensus_currency', m['price_currency']) not in {m['currency'], m['price_currency']}:
+        raise ValueError('consensus currency is neither the statement nor the quote currency')
     if market['status'] != 'ready' and d.get('market_direction') != 'unavailable':
         raise ValueError('missing market data requires unavailable direction')
     if d.get('market_direction') not in {'up', 'neutral', 'down', 'unavailable'}:
@@ -255,6 +324,8 @@ def validate_packet(packet, root, report=None):
             raise ValueError('visible credibility/action differs from packet')
         if listing_results and listing_display(packet) not in text:
             raise ValueError('listing comparison not bound to report')
+        if any(v != [expected_label] for v in verdict_labels(text, qualified=bool(packet.get('listings')))):
+            raise ValueError(f'a stated intrinsic value verdict differs from the calibrated label {expected_label}')
         action_labels = {'买入': 'buy', '持有': 'hold', '观望': 'wait', '减持': 'reduce', '规避': 'avoid',
                          'buy': 'buy', 'hold': 'hold', 'wait': 'wait', 'reduce': 'reduce', 'avoid': 'avoid'}
         visible_actions = re.findall(r'(?:投资动作|investment action)\s*[:：]\s*([^\n|｜。]+)', text, re.I)
@@ -275,7 +346,10 @@ def decision_display(d):
 
 
 def valuation_display(v, manifest):
-    return f'{v["method"]}: {v["per_share"]:.4f} {manifest["currency"]}/share'
+    text = f'{v["method"]}: {v["per_share"]:.4f} {manifest["currency"]}/share'
+    if manifest['price_currency'] != manifest['currency']:
+        text += f' ({v["per_share"] / reporting_fx(manifest):.4f} {manifest["price_currency"]}/share)'
+    return text
 
 
 INTRINSIC_ZH = {'significantly undervalued': '显著低估', 'undervalued': '低估', 'fairly valued': '合理',
