@@ -120,6 +120,7 @@ NVIDIA is a fabless designer of accelerators, networking, and full systems.
 
 | Inventory and supply cycle | Level | Direction | Source |
 |---|---:|---|---|
+| Inventory cycle position | Expansion (restocking) | Raw materials building | My judgment from the rows below; customer stock is not visible |
 | Company inventory days | 115 | Flat; 114 the quarter before | Calculated: $25.8B / $20.5B quarterly cost of revenue x 91 days |
 | Finished goods | $9.2B of $25.8B | +5% QoQ; raw materials +75% QoQ | 10-Q. Raw materials rising faster than finished goods fits a build for Rubin, not unsold stock |
 | Customer / channel inventory | Not obtained | - | Main blind spot in judging the inventory cycle |
