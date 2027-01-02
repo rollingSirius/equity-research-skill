@@ -51,11 +51,12 @@ git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/s
 
 | 公司 | 价格日期当天的结论 | PDF | Markdown |
 |---|---|---|---|
+| Costco（COST） | 高估，减持；未持有者不买。现价 $1,051.37，公允价值区间 $419–$759，2026-12-31 | [English](Example/EXAMPLE_COST.en.pdf) / [中文](Example/EXAMPLE_COST.pdf) | [English](Example/EXAMPLE_COST.en.md) / [中文](Example/EXAMPLE_COST.md) |
 | 英伟达（NVDA） | 合理，观望。现价 $201.55，公允价值区间 $230–$280，2026-07-17 | [English](Example/EXAMPLE_NVDA.en.pdf) / [中文](Example/EXAMPLE_NVDA.pdf) | [English](Example/EXAMPLE_NVDA.en.md) / [中文](Example/EXAMPLE_NVDA.md) |
 | Alphabet（GOOGL） | 合理，观望。现价 $317.69，公允价值区间 $220–$315，2026-07-23 | [English](Example/EXAMPLE_GOOGL.en.pdf) / [中文](Example/EXAMPLE_GOOGL.pdf) | [English](Example/EXAMPLE_GOOGL.en.md) / [中文](Example/EXAMPLE_GOOGL.md) |
 | 腾讯（0700.HK） | 合理，观望。现价 HK$350.60，公允价值区间在 7.5% 折现率下为 HK$362–477，在 10.7% 下为 HK$293–311，2026-12-31 | [English](Example/EXAMPLE_TENCENT.en.pdf) | 未发布 |
 
-这些报告用于展示格式，不代表当前观点，也不构成投资建议。腾讯报告中有两个数字只来自同一个二手来源，未能核实；报告在首页列出，并在出现处标注 **Unconfirmed**。
+这些报告用于展示格式，不代表当前观点，也不构成投资建议。腾讯报告中有两个数字只来自同一个二手来源，未能核实；报告在首页列出，并在出现处标注 **Unconfirmed**。Costco 报告也以同样方式标注了一个外部数字，估值没有使用它。
 
 ## 在其他工具中安装
 
@@ -319,11 +320,13 @@ equity-research-skill/
     ├── EXAMPLE_NVDA.en.md          # NVIDIA 英文示例产出，不参与技能执行
     ├── EXAMPLE_GOOGL.md            # Alphabet 示例产出（v2 完整模式），不参与技能执行
     ├── EXAMPLE_GOOGL.en.md         # Alphabet 英文示例产出，不参与技能执行
+    ├── EXAMPLE_COST.md             # Costco 示例产出（结论为高估），不参与技能执行
+    ├── EXAMPLE_COST.en.md          # Costco 英文示例产出，不参与技能执行
     ├── EXAMPLE_*.pdf               # 上述示例的 PDF 成品，另含腾讯（仅英文 PDF）
     └── images/                     # 本 README 使用的预览图
 ```
 
-[`Example/EXAMPLE_NVDA.md`](Example/EXAMPLE_NVDA.md) / [`Example/EXAMPLE_NVDA.en.md`](Example/EXAMPLE_NVDA.en.md) 与 [`Example/EXAMPLE_GOOGL.md`](Example/EXAMPLE_GOOGL.md) / [`Example/EXAMPLE_GOOGL.en.md`](Example/EXAMPLE_GOOGL.en.md)（v2 完整模式示例，含预期差对比表、财报质量核查、五法估值与反方论证）只用于展示最终产出，不会被 `SKILL.md` 自动加载。示例中使用的数据源反映当次运行环境，不代表安装或执行必须具备同一连接器。
+[`Example/EXAMPLE_NVDA.md`](Example/EXAMPLE_NVDA.md) / [`Example/EXAMPLE_NVDA.en.md`](Example/EXAMPLE_NVDA.en.md)、[`Example/EXAMPLE_COST.md`](Example/EXAMPLE_COST.md) / [`Example/EXAMPLE_COST.en.md`](Example/EXAMPLE_COST.en.md) 与 [`Example/EXAMPLE_GOOGL.md`](Example/EXAMPLE_GOOGL.md) / [`Example/EXAMPLE_GOOGL.en.md`](Example/EXAMPLE_GOOGL.en.md)（v2 完整模式示例，含预期差对比表、财报质量核查、五法估值与反方论证）只用于展示最终产出，不会被 `SKILL.md` 自动加载。示例中使用的数据源反映当次运行环境，不代表安装或执行必须具备同一连接器。
 
 ## 语言
 
