@@ -6,13 +6,144 @@
 
 Author: [@rollingSirius](https://x.com/rollingSirius)
 
-中文文档：[README.zh-CN.md](README.zh-CN.md) ｜ Sample reports: [NVDA 中文](Example/EXAMPLE_NVDA.md) / [English](Example/EXAMPLE_NVDA.en.md) ｜ [GOOGL 中文](Example/EXAMPLE_GOOGL.md) / [English](Example/EXAMPLE_GOOGL.en.md)
+中文文档：[README.zh-CN.md](README.zh-CN.md)
 
 **Possibly the deepest AI equity-research skill.**
 
-The goal of this skill is not to generate a few paragraphs of stock summary, but to make AI tools follow something close to institutional research discipline and produce a deep single-stock report that is **fact-traceable, valuation-reproducible, and conclusion-auditable**. It is built for serious investment research, long-term coverage, earnings reviews, investment memos, and valuation calibration — not for delivering a one-line verdict as fast as possible. Since v2, every report is organized around an **expectations gap** (what the market has priced in vs. your independent view), with an **earnings-quality review** performed before any valuation.
+Ask about a stock in plain language and get a nine-chapter PDF report. Key numbers carry a source and date, the valuation can be rerun, and the verdict says what would prove it wrong.
+
+<a href="Example/EXAMPLE_NVDA.en.pdf"><img src="Example/images/report-preview.en.png" alt="Two pages of the NVIDIA sample report: the verdict page and the valuation summary"></a>
+
+Two pages from the <a href="Example/EXAMPLE_NVDA.en.pdf">NVIDIA sample</a>. Its verdict: fairly valued, so wait and see. More in [Sample reports](#sample-reports).
+
+## Quickstart
+
+**1. Install.** For Claude Code, run the command below. For other tools, see [Install in other tools](#install-in-other-tools).
+
+```bash
+git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/skills/equity-research
+```
+
+**2. Ask in plain language.** No special syntax, no flags:
+
+```text
+Research NVDA for me
+```
+
+**3. Wait for the report.** It is delivered as PDF by default.
+
+What to expect on a first run:
+
+| Question | Answer |
+|---|---|
+| How long does it take? | Minutes, not seconds. The skill probes primary filings, reconciles conflicting numbers, and cross-checks several valuation methods before writing anything. |
+| What if some data is missing? | It is written as "not obtained" — never guessed, never filled in from memory. |
+| Can I get another format? | Say so in the request: `.md`, `.docx`, or `.xlsx` (valuation workbook). |
+| Do I need local Python? | No. The scripts can run in the agent's own code environment. |
+
+## Sample reports
+
+| Company | Verdict on the price date | PDF | Markdown |
+|---|---|---|---|
+| NVIDIA (NVDA) | Fairly valued, wait and see. Price $201.55, fair value range $230–$280, 2026-07-17 | [English](Example/EXAMPLE_NVDA.en.pdf) / [中文](Example/EXAMPLE_NVDA.pdf) | [English](Example/EXAMPLE_NVDA.en.md) / [中文](Example/EXAMPLE_NVDA.md) |
+| Alphabet (GOOGL) | Fairly valued, wait and see. Price $317.69, fair value range $220–$315, 2026-07-23 | [English](Example/EXAMPLE_GOOGL.en.pdf) / [中文](Example/EXAMPLE_GOOGL.pdf) | [English](Example/EXAMPLE_GOOGL.en.md) / [中文](Example/EXAMPLE_GOOGL.md) |
+| Tencent (0700.HK) | Fairly valued, wait and see. Price HK$350.60, fair value range HK$362–477 at a 7.5% discount rate and HK$293–311 at 10.7%, 2026-12-31 | [English](Example/EXAMPLE_TENCENT.en.pdf) | Not published |
+
+These reports show the format. They are not current views or investment advice. Two figures in the Tencent report come from a single secondary source that could not be confirmed. The report lists them on page one and marks them **Unconfirmed** where they appear.
+
+## Install in other tools
+
+### Easiest method
+
+Send this message to any AI tool that supports skills or agent instructions:
+
+```text
+Please install and use this skill:
+https://github.com/rollingSirius/equity-research-skill
+```
+
+### Claude Code, shared with one project
+
+```bash
+git clone https://github.com/rollingSirius/equity-research-skill.git .claude/skills/equity-research
+```
+
+### Claude Desktop / Cowork
+
+Zip this repo, or download a Release, and upload it under **Settings -> Capabilities -> Skills**.
+
+### Codex / other agent tools
+
+The skill itself is Markdown instructions, accompanied by reproducible scripts. Any agent that can read files can use it, and local Python is **not a prerequisite for installation**:
+
+1. Put this repo in your project directory, e.g. `skills/equity-research/`.
+2. Add one line to your agent config: when the user asks to research or analyze a stock, first read and follow the full workflow in `skills/equity-research/SKILL.md`.
+3. When the valuation or checker scripts need to run, prefer the agent's own code environment; with no local Python, run them in a hosted AI code environment or an online notebook — no local Python setup required first.
+
+### Check that the scripts run
+
+To confirm the scripts run in your environment before spending a full research pass:
+
+```bash
+python3 scripts/dcf.py --demo --language en
+python3 scripts/check_research_output.py --demo --language en
+```
+
+## Usage
+
+Natural language is enough to trigger it:
+
+```text
+Research NVDA for me
+Is Marvell worth buying?
+Deep-dive AAPL's latest earnings
+Update the valuation and verdict on MSFT from its latest results
+How should I read Tencent's latest results? Do a deep dive in earnings mode
+Compare CATL's A-share vs. H-share pricing
+Deep-dive Salesforce / CRM using the SaaS appendix
+Analyze TSMC's cycle position and valuation using the semiconductor appendix
+Review China Merchants Bank's latest results using the banking appendix
+```
+
+You can also invoke the skill explicitly:
+
+| Tool | Example invocation |
+|---|---|
+| Claude Code | `/equity-research analyze NVDA`, or "use the equity-research skill to research TSLA." |
+| Claude Desktop / Cowork | "Use the equity-research skill to tell me whether AAPL is worth buying." |
+| Codex CLI | "Read `skills/equity-research/SKILL.md` first, then analyze NVDA following it." |
+| Other agents | "Read `skills/equity-research/SKILL.md` and follow its workflow strictly, then research \<ticker\>." |
+
+When no output format is specified, the report is delivered as **PDF** by default; you can ask for `.md`, `.docx`, or `.xlsx` (valuation workbook) in the request. The report language defaults to the user's request language or the current working conversation language, and can be explicitly set, e.g. "write the report in English" or "用中文输出".
+
+## When it fits
+
+| Scenario | Fit | Notes |
+|---|---|---|
+| Researching a company for the first time | Yes | Builds a complete working file across business, financials, valuation, and verdict. |
+| Post-earnings review | Yes | Earnings mode unpacks the surprise, its quality, guidance, the call, and valuation changes. |
+| Investment memo | Yes | Suited to conclusions that can be audited and revisited later. |
+| Long-term coverage | Yes | Continuously updates thesis, forecasts, and fair value on top of an earlier report. |
+| A one-line question about the stock going up | No | The skill prioritizes depth and source discipline. |
+| High-frequency trading signals | No | It is not a quant or intraday trading system. |
+
+## Outputs
+
+**The user receives exactly one report, PDF by default** (`.md`/`.docx`/`.xlsx` on request; language can be auto-detected or explicitly specified). The report itself contains:
+
+- The verdict box, tearsheet, and expectations-gap table (the three-part report header).
+- At least two applicable valuation methods and a market-implied expectations check, plus a football-field chart.
+- The earnings-credibility grade with item-by-item evidence.
+- The counter-case, a monitoring checklist, and a self-assessed confidence level.
+- A list of key sources with timestamps, valuation assumptions, and a summary of checker results (appendix).
+
+The assumption JSON, raw `scripts/dcf.py` output, checker results, financial CSVs, and similar files are **internal working files**: kept in the working directory for reproduction and traceability, not treated as deliverables, and handed over only when the user asks.
+
+The [research contract](references/research-contract.en.md) binds sources, facts, valuation outputs and visible decisions to a hashed report. Delivery mode requires the packet, report and normalized financials together; an incomplete check is not a pass. PDF delivery requires extractable text and page-by-page visual review. When PDF tools are unavailable, disclose the limitation and deliver Markdown. The [evaluation guide](evals/README.md) separates offline regression checks from real research and predictive performance.
 
 ## Positioning
+
+The goal of this skill is not to generate a few paragraphs of stock summary, but to make AI tools follow something close to institutional research discipline and produce a deep single-stock report that is **fact-traceable, valuation-reproducible, and conclusion-auditable**. It is built for serious investment research, long-term coverage, earnings reviews, investment memos, and valuation calibration — not for delivering a one-line verdict as fast as possible. Since v2, every report is organized around an **expectations gap** (what the market has priced in vs. your independent view), with an **earnings-quality review** performed before any valuation.
 
 Most AI stock analysis stops at "company profile + recent news + vague valuation." This skill deliberately goes deeper:
 
@@ -143,127 +274,6 @@ Connectors are just access paths. The skill picks the highest-tier source availa
 
 For example, when reviewing AAPL as of a past date, check each ratio’s own `metric_date`. The [financial statements filter](https://sosovalue.com/developer/docs/reference/v3-financials) `known_as_of` excludes periods first disclosed after the cutoff, but later restatements may still appear. Verify material figures against the original filing. See the [sourcing guide](references/data-sources.en.md).
 
-## Install
-
-### Easiest method
-
-Copy this repo link and send it to any AI tool that supports skills or agent instructions:
-
-```text
-https://github.com/rollingSirius/equity-research-skill
-```
-
-For example:
-
-```text
-Please install and use this skill:
-https://github.com/rollingSirius/equity-research-skill
-```
-
-### Claude Code
-
-```bash
-# Personal scope: available across all projects
-git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/skills/equity-research
-
-# Project scope: shared with the repo
-git clone https://github.com/rollingSirius/equity-research-skill.git .claude/skills/equity-research
-```
-
-### Claude Desktop / Cowork
-
-Zip this repo, or download a Release, and upload it under **Settings -> Capabilities -> Skills**.
-
-### Codex / other agent tools
-
-The skill itself is Markdown instructions, accompanied by reproducible scripts. Any agent that can read files can use it, and local Python is **not a prerequisite for installation**:
-
-1. Put this repo in your project directory, e.g. `skills/equity-research/`.
-2. Add one line to your agent config: when the user asks to research or analyze a stock, first read and follow the full workflow in `skills/equity-research/SKILL.md`.
-3. When the valuation or checker scripts need to run, prefer the agent's own code environment; with no local Python, run them in a hosted AI code environment or an online notebook — no local Python setup required first.
-
-## Quickstart
-
-Three steps, no configuration.
-
-**1. Install the skill** — see [Install](#install) above.
-
-**2. Ask in plain language** — no special syntax, no flags:
-
-```text
-Research NVDA for me
-```
-
-**3. Wait for the report** — delivered as PDF by default.
-
-To confirm the scripts run in your environment before spending a full research pass:
-
-```bash
-python3 scripts/dcf.py --demo --language en
-python3 scripts/check_research_output.py --demo --language en
-```
-
-What to expect on a first run:
-
-| Question | Answer |
-|---|---|
-| How long does it take? | Minutes, not seconds. The skill probes primary filings, reconciles conflicting numbers, and cross-checks several valuation methods before writing anything. |
-| What if some data is missing? | It is written as "not obtained" — never guessed, never filled in from memory. |
-| Can I get another format? | Say so in the request: `.md`, `.docx`, or `.xlsx` (valuation workbook). |
-| Do I need local Python? | No. The scripts can run in the agent's own code environment. |
-
-## Usage
-
-Natural language is enough to trigger it:
-
-```text
-Research NVDA for me
-Is Marvell worth buying?
-Deep-dive AAPL's latest earnings
-Update the valuation and verdict on MSFT from its latest results
-How should I read Tencent's latest results? Do a deep dive in earnings mode
-Compare CATL's A-share vs. H-share pricing
-Deep-dive Salesforce / CRM using the SaaS appendix
-Analyze TSMC's cycle position and valuation using the semiconductor appendix
-Review China Merchants Bank's latest results using the banking appendix
-```
-
-You can also invoke the skill explicitly:
-
-| Tool | Example invocation |
-|---|---|
-| Claude Code | `/equity-research analyze NVDA`, or "use the equity-research skill to research TSLA." |
-| Claude Desktop / Cowork | "Use the equity-research skill to tell me whether AAPL is worth buying." |
-| Codex CLI | "Read `skills/equity-research/SKILL.md` first, then analyze NVDA following it." |
-| Other agents | "Read `skills/equity-research/SKILL.md` and follow its workflow strictly, then research \<ticker\>." |
-
-When no output format is specified, the report is delivered as **PDF** by default; you can ask for `.md`, `.docx`, or `.xlsx` (valuation workbook) in the request. The report language defaults to the user's request language or the current working conversation language, and can be explicitly set, e.g. "write the report in English" or "用中文输出".
-
-## When it fits
-
-| Scenario | Fit | Notes |
-|---|---|---|
-| Researching a company for the first time | Yes | Builds a complete working file across business, financials, valuation, and verdict. |
-| Post-earnings review | Yes | Earnings mode unpacks the surprise, its quality, guidance, the call, and valuation changes. |
-| Investment memo | Yes | Suited to conclusions that can be audited and revisited later. |
-| Long-term coverage | Yes | Continuously updates thesis, forecasts, and fair value on top of an earlier report. |
-| A one-line question about the stock going up | No | The skill prioritizes depth and source discipline. |
-| High-frequency trading signals | No | It is not a quant or intraday trading system. |
-
-## Outputs
-
-**The user receives exactly one report, PDF by default** (`.md`/`.docx`/`.xlsx` on request; language can be auto-detected or explicitly specified). The report itself contains:
-
-- The verdict box, tearsheet, and expectations-gap table (the three-part report header).
-- At least two applicable valuation methods and a market-implied expectations check, plus a football-field chart.
-- The earnings-credibility grade with item-by-item evidence.
-- The counter-case, a monitoring checklist, and a self-assessed confidence level.
-- A list of key sources with timestamps, valuation assumptions, and a summary of checker results (appendix).
-
-The assumption JSON, raw `scripts/dcf.py` output, checker results, financial CSVs, and similar files are **internal working files**: kept in the working directory for reproduction and traceability, not treated as deliverables, and handed over only when the user asks.
-
-The [research contract](references/research-contract.en.md) binds sources, facts, valuation outputs and visible decisions to a hashed report. Delivery mode requires the packet, report and normalized financials together; an incomplete check is not a pass. PDF delivery requires extractable text and page-by-page visual review. When PDF tools are unavailable, disclose the limitation and deliver Markdown. The [evaluation guide](evals/README.md) separates offline regression checks from real research and predictive performance.
-
 ## Repository structure
 
 ```text
@@ -301,7 +311,9 @@ equity-research-skill/
     ├── EXAMPLE_NVDA.md             # NVIDIA sample output, not part of skill execution
     ├── EXAMPLE_NVDA.en.md          # NVIDIA English sample output, not part of skill execution
     ├── EXAMPLE_GOOGL.md            # Alphabet sample output (v2 full mode), not part of skill execution
-    └── EXAMPLE_GOOGL.en.md         # Alphabet English sample output, not part of skill execution
+    ├── EXAMPLE_GOOGL.en.md         # Alphabet English sample output, not part of skill execution
+    ├── EXAMPLE_*.pdf               # The same samples as finished PDFs, plus Tencent (PDF only, in English)
+    └── images/                     # Preview image used in this README
 ```
 
 [`Example/EXAMPLE_NVDA.md`](Example/EXAMPLE_NVDA.md) / [`Example/EXAMPLE_NVDA.en.md`](Example/EXAMPLE_NVDA.en.md) and [`Example/EXAMPLE_GOOGL.md`](Example/EXAMPLE_GOOGL.md) / [`Example/EXAMPLE_GOOGL.en.md`](Example/EXAMPLE_GOOGL.en.md) (v2 full-mode examples with the expectations-gap table, earnings-quality review, valuation methods, and the counter-case) exist only to show what the final output looks like; `SKILL.md` never loads them automatically. The data sources used in the samples reflect the environment of that particular run and do not imply the same connectors are required to install or run the skill.

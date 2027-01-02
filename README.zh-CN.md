@@ -6,13 +6,144 @@
 
 作者：[@rollingSirius](https://x.com/rollingSirius)
 
-英文文档：[README.md](README.md) ｜ 示例报告：[NVDA 中文](Example/EXAMPLE_NVDA.md) / [English](Example/EXAMPLE_NVDA.en.md) ｜ [GOOGL 中文](Example/EXAMPLE_GOOGL.md) / [English](Example/EXAMPLE_GOOGL.en.md)
+英文文档：[README.md](README.md)
 
 **可能是最深度的 AI 投研报告 Skill。**
 
-这个 skill 的目标不是生成几段股票摘要，而是让 AI 工具按接近机构投研的纪律完成一份**事实可追溯、估值可复算、结论可审计**的深度个股研究报告。它面向严肃投资研究、长线跟踪、财报复盘、投资备忘录和估值校准，不追求最快给出一句话结论。v2 起，整份报告以**预期差**（市场隐含预期 vs 独立预期）为分析主线，并在估值前增加**财报质量核查**。
+用自然语言问一只股票，就能得到一份九章 PDF 研究报告。关键数字带来源和日期，估值可以复算，结论会写明什么情况能证明它错了。
+
+<a href="Example/EXAMPLE_NVDA.pdf"><img src="Example/images/report-preview.zh.png" alt="英伟达示例报告中的两页：结论页与估值汇总页"></a>
+
+以上两页来自<a href="Example/EXAMPLE_NVDA.pdf">英伟达示例</a>。报告结论：估值合理，观望。更多见[示例报告](#示例报告)。
+
+## 快速开始
+
+**1. 安装。** Claude Code 运行下面的命令；其他工具见[在其他工具中安装](#在其他工具中安装)。
+
+```bash
+git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/skills/equity-research
+```
+
+**2. 用自然语言提问。** 不需要特殊语法，也不需要参数：
+
+```text
+帮我研究一下 NVDA
+```
+
+**3. 等待报告。** 默认以 PDF 交付。
+
+首次使用值得先知道的几件事：
+
+| 问题 | 说明 |
+|---|---|
+| 要跑多久？ | 分钟级，不是秒级。技能会先探测一手申报、对账冲突数据、交叉验证多种估值方法，然后才开始动笔。 |
+| 数据缺失怎么办？ | 写"未获取到"——不猜测，也不凭记忆填补。 |
+| 能换输出格式吗？ | 在请求里说明即可：`.md`、`.docx` 或 `.xlsx`（估值 workbook）。 |
+| 必须装本地 Python 吗？ | 不必。脚本可以在 Agent 自带的代码环境里运行。 |
+
+## 示例报告
+
+| 公司 | 价格日期当天的结论 | PDF | Markdown |
+|---|---|---|---|
+| 英伟达（NVDA） | 合理，观望。现价 $201.55，公允价值区间 $230–$280，2026-07-17 | [English](Example/EXAMPLE_NVDA.en.pdf) / [中文](Example/EXAMPLE_NVDA.pdf) | [English](Example/EXAMPLE_NVDA.en.md) / [中文](Example/EXAMPLE_NVDA.md) |
+| Alphabet（GOOGL） | 合理，观望。现价 $317.69，公允价值区间 $220–$315，2026-07-23 | [English](Example/EXAMPLE_GOOGL.en.pdf) / [中文](Example/EXAMPLE_GOOGL.pdf) | [English](Example/EXAMPLE_GOOGL.en.md) / [中文](Example/EXAMPLE_GOOGL.md) |
+| 腾讯（0700.HK） | 合理，观望。现价 HK$350.60，公允价值区间在 7.5% 折现率下为 HK$362–477，在 10.7% 下为 HK$293–311，2026-12-31 | [English](Example/EXAMPLE_TENCENT.en.pdf) | 未发布 |
+
+这些报告用于展示格式，不代表当前观点，也不构成投资建议。腾讯报告中有两个数字只来自同一个二手来源，未能核实；报告在首页列出，并在出现处标注 **Unconfirmed**。
+
+## 在其他工具中安装
+
+### 最简单方法
+
+把下面这段话发送给支持 skill 或 agent 指令的 AI 工具：
+
+```text
+请安装并使用这个 skill：
+https://github.com/rollingSirius/equity-research-skill
+```
+
+### Claude Code，随单个项目共享
+
+```bash
+git clone https://github.com/rollingSirius/equity-research-skill.git .claude/skills/equity-research
+```
+
+### Claude Desktop / Cowork
+
+把本仓库打包为 zip，或下载 Release，在 **Settings -> Capabilities -> Skills** 中上传。
+
+### Codex / 其他 Agent 工具
+
+本技能主体是 Markdown 指令，并附带可复算脚本。任何能读取文件的 Agent 都可以使用；本地 Python **不是安装前提**：
+
+1. 把本仓库放进项目目录，例如 `skills/equity-research/`。
+2. 在 Agent 配置中加入一句：当用户要求研究/分析某只股票时，先读取并遵循 `skills/equity-research/SKILL.md` 的完整流程。
+3. 需要运行估值或检查脚本时，优先使用 Agent 自带代码环境；本机没有 Python，可在 AI 托管代码环境或在线 notebook 中运行，无需先配置本地 Python。
+
+### 确认脚本能运行
+
+想在跑完整研究之前，先确认脚本在你的环境能跑通：
+
+```bash
+python3 scripts/dcf.py --demo --language zh
+python3 scripts/check_research_output.py --demo --language zh
+```
+
+## 使用
+
+自然语言即可触发：
+
+```text
+帮我研究一下 NVDA
+分析下 Marvell 值不值得买
+深度分析一下 AAPL 最新财报
+根据 MSFT 财报更新估值和投资结论
+腾讯最新业绩怎么看？按财报模式做深度分析
+帮我比较宁德时代 A 股和港股定价差异
+按 SaaS 行业附录深度分析 Salesforce / CRM
+按半导体行业附录分析台积电的周期位置和估值
+按银行行业附录复盘招商银行最新财报
+```
+
+也可以显式指定技能：
+
+| 工具 | 调用示例 |
+|---|---|
+| Claude Code | `/equity-research 分析 NVDA`，或"用 equity-research 技能研究 TSLA"。 |
+| Claude Desktop / Cowork | "用 equity-research 技能帮我看看 AAPL 值不值得买"。 |
+| Codex CLI | "先读 `skills/equity-research/SKILL.md`，再按它分析 NVDA"。 |
+| 其他 Agent | "先读取 `skills/equity-research/SKILL.md` 并严格按其流程执行，然后研究 <股票>"。 |
+
+未指明输出格式时，报告默认以 **PDF** 交付；可在请求中指明 `.md`、`.docx` 或 `.xlsx`（估值 workbook）。报告语言默认跟随用户请求语言或当前常用沟通语言，也可显式指定“用中文输出”或“write the report in English”。
+
+## 适合什么场景
+
+| 场景 | 是否适合 | 说明 |
+|---|---|---|
+| 首次研究一家公司 | 适合 | 建立业务、财务、估值和投资结论的完整底稿。 |
+| 财报发布后复盘 | 适合 | 用财报模式拆解预期差、质量、指引、电话会和估值变化。 |
+| 投资备忘录 | 适合 | 适合形成可审计、可复盘的研究结论。 |
+| 长线跟踪 | 适合 | 可以基于旧报告持续更新论点、预测和公允价值。 |
+| 一句话问股价涨跌 | 不适合 | 这个 skill 会优先保证深度和来源纪律。 |
+| 高频交易信号 | 不适合 | 它不是量化交易或盘中交易系统。 |
+
+## 输出物
+
+**交付给用户的只有一份报告，默认 PDF 格式**（可指明 `.md`/`.docx`/`.xlsx`；语言可自动判定或显式指定）。报告本身包含：
+
+- 结论框 + Tearsheet + 预期差对比表（报告头部三件套）。
+- 至少两种适用估值方法、市场隐含预期检查与估值区间对比图。
+- 财报可信度等级与逐项核查证据。
+- 反方论证、监控清单与置信度自评。
+- 关键数据来源与时间戳清单、估值假设与检查结果摘要（附录）。
+
+估值假设 JSON、`scripts/dcf.py` 原始输出、检查器结果、财务 CSV 等为**内部工作文件**：保留在工作目录供复算与追溯，不作为交付物；用户索要时才提供。
+
+[研究数据契约](references/research-contract.md) 将来源、事实、估值结果和正文结论绑定到带哈希的报告。交付模式必须同时提供 packet、报告与规范化财务数据，未完成核查不能当作通过。PDF 需检查文本可提取及逐页视觉效果；工具不可用时明确说明并降级交付 Markdown。[评测说明](evals/README.zh-CN.md) 区分离线回归、真实研究任务与预测表现。
 
 ## 核心定位
+
+这个 skill 的目标不是生成几段股票摘要，而是让 AI 工具按接近机构投研的纪律完成一份**事实可追溯、估值可复算、结论可审计**的深度个股研究报告。它面向严肃投资研究、长线跟踪、财报复盘、投资备忘录和估值校准，不追求最快给出一句话结论。v2 起，整份报告以**预期差**（市场隐含预期 vs 独立预期）为分析主线，并在估值前增加**财报质量核查**。
 
 多数 AI 股票分析会停在"公司简介 + 最近新闻 + 模糊估值"。这个 skill 刻意往更深处走：
 
@@ -143,127 +274,6 @@
 
 例如，复盘历史时点的 AAPL 时，逐项核对估值指标的 `metric_date`。[财务报表](https://sosovalue.com/developer/docs/reference/v3-financials)的 `known_as_of` 可排除截止日之后才首次披露的财季，但返回值仍可能包含后续重述。关键财务数字以当期原始申报文件为准。详见[数据源手册](references/data-sources.md)。
 
-## 安装
-
-### 最简单方法
-
-直接复制这个仓库链接，发送给支持 skill 或 agent 指令的 AI 工具：
-
-```text
-https://github.com/rollingSirius/equity-research-skill
-```
-
-可以这样说：
-
-```text
-请安装并使用这个 skill：
-https://github.com/rollingSirius/equity-research-skill
-```
-
-### Claude Code
-
-```bash
-# 个人级：所有项目可用
-git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/skills/equity-research
-
-# 项目级：随仓库共享
-git clone https://github.com/rollingSirius/equity-research-skill.git .claude/skills/equity-research
-```
-
-### Claude Desktop / Cowork
-
-把本仓库打包为 zip，或下载 Release，在 **Settings -> Capabilities -> Skills** 中上传。
-
-### Codex / 其他 Agent 工具
-
-本技能主体是 Markdown 指令，并附带可复算脚本。任何能读取文件的 Agent 都可以使用；本地 Python **不是安装前提**：
-
-1. 把本仓库放进项目目录，例如 `skills/equity-research/`。
-2. 在 Agent 配置中加入一句：当用户要求研究/分析某只股票时，先读取并遵循 `skills/equity-research/SKILL.md` 的完整流程。
-3. 需要运行估值或检查脚本时，优先使用 Agent 自带代码环境；本机没有 Python，可在 AI 托管代码环境或在线 notebook 中运行，无需先配置本地 Python。
-
-## 快速开始
-
-三步，无需配置。
-
-**1. 安装技能** —— 见上一节[安装](#安装)。
-
-**2. 用自然语言提问** —— 不需要特殊语法，也不需要参数：
-
-```text
-帮我研究一下 NVDA
-```
-
-**3. 等待报告** —— 默认以 PDF 交付。
-
-想在跑完整研究之前，先确认脚本在你的环境能跑通：
-
-```bash
-python3 scripts/dcf.py --demo --language zh
-python3 scripts/check_research_output.py --demo --language zh
-```
-
-首次使用值得先知道的几件事：
-
-| 问题 | 说明 |
-|---|---|
-| 要跑多久？ | 分钟级，不是秒级。技能会先探测一手申报、对账冲突数据、交叉验证多种估值方法，然后才开始动笔。 |
-| 数据缺失怎么办？ | 写"未获取到"——不猜测，也不凭记忆填补。 |
-| 能换输出格式吗？ | 在请求里说明即可：`.md`、`.docx` 或 `.xlsx`（估值 workbook）。 |
-| 必须装本地 Python 吗？ | 不必。脚本可以在 Agent 自带的代码环境里运行。 |
-
-## 使用
-
-自然语言即可触发：
-
-```text
-帮我研究一下 NVDA
-分析下 Marvell 值不值得买
-深度分析一下 AAPL 最新财报
-根据 MSFT 财报更新估值和投资结论
-腾讯最新业绩怎么看？按财报模式做深度分析
-帮我比较宁德时代 A 股和港股定价差异
-按 SaaS 行业附录深度分析 Salesforce / CRM
-按半导体行业附录分析台积电的周期位置和估值
-按银行行业附录复盘招商银行最新财报
-```
-
-也可以显式指定技能：
-
-| 工具 | 调用示例 |
-|---|---|
-| Claude Code | `/equity-research 分析 NVDA`，或"用 equity-research 技能研究 TSLA"。 |
-| Claude Desktop / Cowork | "用 equity-research 技能帮我看看 AAPL 值不值得买"。 |
-| Codex CLI | "先读 `skills/equity-research/SKILL.md`，再按它分析 NVDA"。 |
-| 其他 Agent | "先读取 `skills/equity-research/SKILL.md` 并严格按其流程执行，然后研究 <股票>"。 |
-
-未指明输出格式时，报告默认以 **PDF** 交付；可在请求中指明 `.md`、`.docx` 或 `.xlsx`（估值 workbook）。报告语言默认跟随用户请求语言或当前常用沟通语言，也可显式指定“用中文输出”或“write the report in English”。
-
-## 适合什么场景
-
-| 场景 | 是否适合 | 说明 |
-|---|---|---|
-| 首次研究一家公司 | 适合 | 建立业务、财务、估值和投资结论的完整底稿。 |
-| 财报发布后复盘 | 适合 | 用财报模式拆解预期差、质量、指引、电话会和估值变化。 |
-| 投资备忘录 | 适合 | 适合形成可审计、可复盘的研究结论。 |
-| 长线跟踪 | 适合 | 可以基于旧报告持续更新论点、预测和公允价值。 |
-| 一句话问股价涨跌 | 不适合 | 这个 skill 会优先保证深度和来源纪律。 |
-| 高频交易信号 | 不适合 | 它不是量化交易或盘中交易系统。 |
-
-## 输出物
-
-**交付给用户的只有一份报告，默认 PDF 格式**（可指明 `.md`/`.docx`/`.xlsx`；语言可自动判定或显式指定）。报告本身包含：
-
-- 结论框 + Tearsheet + 预期差对比表（报告头部三件套）。
-- 至少两种适用估值方法、市场隐含预期检查与估值区间对比图。
-- 财报可信度等级与逐项核查证据。
-- 反方论证、监控清单与置信度自评。
-- 关键数据来源与时间戳清单、估值假设与检查结果摘要（附录）。
-
-估值假设 JSON、`scripts/dcf.py` 原始输出、检查器结果、财务 CSV 等为**内部工作文件**：保留在工作目录供复算与追溯，不作为交付物；用户索要时才提供。
-
-[研究数据契约](references/research-contract.md) 将来源、事实、估值结果和正文结论绑定到带哈希的报告。交付模式必须同时提供 packet、报告与规范化财务数据，未完成核查不能当作通过。PDF 需检查文本可提取及逐页视觉效果；工具不可用时明确说明并降级交付 Markdown。[评测说明](evals/README.zh-CN.md) 区分离线回归、真实研究任务与预测表现。
-
 ## 文件结构
 
 ```text
@@ -301,7 +311,9 @@ equity-research-skill/
     ├── EXAMPLE_NVDA.md             # 英伟达示例产出，不参与技能执行
     ├── EXAMPLE_NVDA.en.md          # NVIDIA 英文示例产出，不参与技能执行
     ├── EXAMPLE_GOOGL.md            # Alphabet 示例产出（v2 完整模式），不参与技能执行
-    └── EXAMPLE_GOOGL.en.md         # Alphabet 英文示例产出，不参与技能执行
+    ├── EXAMPLE_GOOGL.en.md         # Alphabet 英文示例产出，不参与技能执行
+    ├── EXAMPLE_*.pdf               # 上述示例的 PDF 成品，另含腾讯（仅英文 PDF）
+    └── images/                     # 本 README 使用的预览图
 ```
 
 [`Example/EXAMPLE_NVDA.md`](Example/EXAMPLE_NVDA.md) / [`Example/EXAMPLE_NVDA.en.md`](Example/EXAMPLE_NVDA.en.md) 与 [`Example/EXAMPLE_GOOGL.md`](Example/EXAMPLE_GOOGL.md) / [`Example/EXAMPLE_GOOGL.en.md`](Example/EXAMPLE_GOOGL.en.md)（v2 完整模式示例，含预期差对比表、财报质量核查、五法估值与反方论证）只用于展示最终产出，不会被 `SKILL.md` 自动加载。示例中使用的数据源反映当次运行环境，不代表安装或执行必须具备同一连接器。

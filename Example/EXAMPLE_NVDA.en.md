@@ -495,7 +495,7 @@ The action follows from three rules: the label is "fairly valued," Morningstar r
 
 Probability-weighted expected return is **+15%**. The average upside of the Base and Bull scenarios is +38% and the Bear downside is -54%, an **upside/downside ratio of 0.7**, below the 1.5 needed to open a position. In the scenario set, the probability that value is below the price is 25%. Monte Carlo was not run, so no fuller loss distribution is given. The Kelly-lite formula alone would allow its 15% cap, but the ratio and grade C override it: **no new position**. This is a guide to scale, not an allocation recommendation.
 
-### 9.4 ### Monitoring Indicators
+### 9.4 Monitoring Indicators
 
 | Indicator | Current level | Threshold / signal | Meaning |
 |---|---:|---|---|
