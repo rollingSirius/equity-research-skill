@@ -80,7 +80,7 @@ The report answers at least:
 | Expense ratio | Expenses / earned premium | P&C, reinsurance | List commissions and administrative expenses separately |
 | Combined ratio | loss ratio + expense ratio | P&C, reinsurance | **Only below 100 is underwriting profitable**; a low value may come from prior-year releases |
 | Prior-year development | Adjustment to prior-year reserves | P&C, reinsurance | Continued favorable releases may use up future buffers |
-| Cat loss ratio | Catastrophe losses / earned premium | P&C, reinsurance | One year without catastrophes is not sustainable; normalize with a multi-year average |
+| Cat loss ratio | Catastrophe losses / earned premium | P&C, reinsurance | One year without catastrophes does not prove the result is sustainable; normalize with a multi-year average |
 | Rate change | Change in renewal rates | P&C, reinsurance | Confusing it with exposure growth is a common error |
 | Retention | Renewal rate | P&C, brokerage | High retention bought with price cuts is a negative signal |
 | APE | Annual premium equivalent | Life | A sales-volume metric, not value |

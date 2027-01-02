@@ -214,7 +214,7 @@ A qualitative judgment must be cross-checked with financial evidence: if "a low-
 
 Every mining report lists at least 3 evidence thresholds that could overturn the main conclusion:
 
-- AISC rises by more than a threshold, or the cost curve percentile slips.
+- AISC rises by more than a threshold, or its cost curve position worsens.
 - Grade falls by more than a set share below the mine plan.
 - Reserve replacement ratio below 100% for consecutive periods.
 - The commodity price falls below the company's AISC or the industry's 90th-percentile cost.

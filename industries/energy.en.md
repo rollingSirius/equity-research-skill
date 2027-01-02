@@ -229,7 +229,7 @@ A qualitative moat must be cross-checked with financial evidence: if "a low-cost
 Every energy report lists at least 3 evidence thresholds that could overturn the main conclusion:
 
 - Production or production per share falls for N consecutive quarters.
-- Full unit cost rises by more than a threshold, or the cost curve percentile slips.
+- Full unit cost rises by more than a threshold, or its cost curve position worsens.
 - Reserve replacement ratio below 100% for consecutive periods.
 - A key project overruns its budget by more than a set share or is delayed beyond a set period.
 - Net debt/EBITDA breaches the covenant threshold in the low-price scenario.
