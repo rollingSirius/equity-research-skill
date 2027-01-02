@@ -788,9 +788,17 @@ def check_forensics(rows, aliases, path, issues) -> None:
             lvgi = (v(t, tl) / v(t, ta)) / (v(p, tl) / v(p, ta))
             m = (-4.84 + 0.92 * dsri + 0.528 * gmi + 0.404 * aqi + 0.892 * sgi
                  + 0.115 * depi - 0.172 * sgai + 4.679 * tata - 0.327 * lvgi)
-            detail = (f"M={m:.2f} | DSRI={dsri:.2f} GMI={gmi:.2f} AQI={aqi:.2f} SGI={sgi:.2f} "
+            m_flat = m - 0.892 * (sgi - 1)  # the same score with sales growth taken out
+            detail = (f"M={m:.2f} | M without growth={m_flat:.2f} | DSRI={dsri:.2f} GMI={gmi:.2f} AQI={aqi:.2f} SGI={sgi:.2f} "
                       f"DEPI={depi:.2f} SGAI={sgai:.2f} TATA={tata:.3f} LVGI={lvgi:.2f}")
-            if m > -1.78:
+            opening = v(p, ta) if consecutive_years(p, t, aliases) else v(t, ta)
+            accruals = (v(t, ni) - v(t, cfo)) / ((opening + v(t, ta)) / 2)
+            cash_backed = v(t, ni) > 0 and v(t, cfo) >= .9 * v(t, ni) and accruals < .05
+            if m > -1.78 and m_flat <= -1.78 and cash_backed:
+                add(issues, "P2", "FORENSIC_MSCORE_GROWTH",
+                    say(f"Beneish M-Score = {m:.2f} > -1.78，扣除收入增长项后为 {m_flat:.2f}，未越限，且利润有现金支持。B 级报告可解释，但须同时写出两个分数。",
+                        f"Beneish M-Score = {m:.2f} > -1.78, but {m_flat:.2f} without the sales growth term, within the limit, and profit is backed by cash. A grade B report may explain it, and must show both scores."), detail, path)
+            elif m > -1.78:
                 add(issues, "P1", "FORENSIC_MSCORE_FLAG",
                     say(f"Beneish M-Score = {m:.2f} > -1.78，落入盈余操纵可疑区，逐项手工核查。",
                         f"Beneish M-Score = {m:.2f} > -1.78, in the range that suggests possible earnings manipulation; check each item by hand."), detail, path)
@@ -1006,7 +1014,7 @@ def run_checks(args) -> int:
                 add(issues, 'P2', 'PACKET_PARTIAL', 'Required checks remain not_checked; report is partial')
             # Economic warning flags may be reported after explicit adjudication, unlike data errors.
             risk_codes = {'FORENSIC_HIGH_ACCRUALS', 'FORENSIC_ELEVATED_ACCRUALS', 'FORENSIC_CASH_CONVERSION_DECLINING',
-                          'FORENSIC_DSO_DIVERGENCE', 'FORENSIC_DEFERRED_DIVERGENCE', 'FORENSIC_MSCORE_FLAG'}
+                          'FORENSIC_DSO_DIVERGENCE', 'FORENSIC_DEFERRED_DIVERGENCE', 'FORENSIC_MSCORE_FLAG', 'FORENSIC_MSCORE_GROWTH'}
             grade = packet['decision']['credibility']
             flagged = [i.code for i in issues if i.code in risk_codes and i.severity != 'P3']
             # Grade B allows one or two mild flags with an explanation. An M-Score breach or repeated high accruals needs C or D.
@@ -1015,7 +1023,14 @@ def run_checks(args) -> int:
             if args.report and (grade in {'C', 'D'} or grade == 'B' and mild):
                 report_text = simplified(load_text(args.report))
                 responses = {r['code']: r for r in packet.get('risk_responses', [])}
+                plain = report_text.replace('−', '-').replace('–', '-')
                 for issue in issues:
+                    if issue.code == 'FORENSIC_MSCORE_GROWTH':
+                        # The reader must see that the screen was tripped, whatever the grade.
+                        scores = re.findall(r'M(?: without growth)?=(-?\d+\.\d\d)', issue.detail)[:2]
+                        if not all(re.search(r'(?<![\d.-])' + re.escape(s) + r'(?!\d)', plain) for s in scores):
+                            issue.detail = 'The report must show both scores: ' + ', '.join(scores) + '. ' + issue.detail
+                            continue
                     response = responses.get(issue.code)
                     if (issue.code in risk_codes and response and response.get('interpretation') and
                         response.get('action_impact') and simplified(response['interpretation']) in report_text and

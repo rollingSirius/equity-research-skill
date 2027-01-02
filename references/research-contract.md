@@ -113,7 +113,7 @@ python scripts/check_research_output.py --report report.md --financials financia
 
 `--delivery` 不要求单独 assumptions 文件，packet 中的每种估值都会复算，DCF 的情景概率、证据强度、折现率和永续 g 也一并检查；单独调试仍可用 `--assumptions`。P0/P1/P2 阻止完整交付，P3 提供状态。URL 存在、哈希匹配和公式可复算都不证明事实真实或论证合理，仍须逐项阅读原文及反方审核，尤其核查人工 market_implied 和 not_applicable 理由。
 
-财务红旗本身不是报告生成错误。B/C/D 报告可增加 `risk_responses[]: {code, interpretation, action_impact}`，在正文逐字披露解释及动作影响后，把已处理的经济风险提示保留为 P3（仍显示原严重性）；只适用于应计/现金转换/应收/递延/M-Score 风险代码。B 级最多处理两类轻度红旗，高应计只能出现一次；M-Score 越限须评 C 或 D。错数、缺数据、零分母、口径错误和前视偏差不能用此机制豁免。
+财务红旗本身不是报告生成错误。B/C/D 报告可增加 `risk_responses[]: {code, interpretation, action_impact}`，在正文逐字披露解释及动作影响后，把已处理的经济风险提示保留为 P3（仍显示原严重性）；只适用于应计/现金转换/应收/递延/M-Score 风险代码。B 级最多处理两类轻度红旗，高应计只能出现一次；M-Score 越限须评 C 或 D；符合高增长例外时代码为 `FORENSIC_MSCORE_GROWTH`，算一类轻度红旗，正文须写出两个分数（两位小数）。错数、缺数据、零分母、口径错误和前视偏差不能用此机制豁免。
 
 PDF 使用宿主可用工具生成后：
 

@@ -36,6 +36,8 @@ M = −4.84 + 0.92·DSRI + 0.528·GMI + 0.404·AQI + 0.892·SGI
 
 Interpretation: **M > −1.78 → falls in the "possible manipulation" zone** (the original model's threshold). This is not a conviction; it moves the company to the list for "item-by-item manual review". It does not apply to financial stocks (different balance sheet structure); use the industry alternatives in section 6.
 
+**Fast-growth exception**: the sales growth term SGI raises the score by itself. A score over the limit may count as one mild red flag, with grade B as the highest grade, when all three hold: M ≤ −1.78 when recalculated with SGI set to 1; cash conversion ≥ 90% in the latest fiscal year; accruals ratio < 5%. The report must show the original score next to the score without growth, and say that the screen was tripped. These cutoffs are this handbook's judgment and have not been tested on history; a real accounting problem can also hide in fast growth, so sections 3–5 must still be checked item by item.
+
 ## 3. Revenue-recognition red flags
 
 - **DSO divergence**: receivables keep growing > revenue growth (DSO rising for 2 or more consecutive years) → channel stuffing / looser credit / early recognition.
@@ -76,7 +78,7 @@ Banks/insurers do not use accruals or the M-Score. Check instead: loan classific
 |---|---|---|
 | A | No red flags; cash conversion ≥ 90%; accruals < 5%; clean governance | No restriction |
 | B | 1–2 mild red flags (such as one year of high accruals) with a reasonable explanation | No restriction, but add to the monitoring indicators |
-| C | M-Score over the limit, persistent DSO/deferral divergence, recurring "non-recurring" items, or 1 serious governance red flag | **Action capped at "wait and see"**; chapter one of the report must carry a warning |
+| C | M-Score over the limit (except under the fast-growth exception in section 2), persistent DSO/deferral divergence, recurring "non-recurring" items, or 1 serious governance red flag | **Action capped at "wait and see"**; chapter one of the report must carry a warning |
 | D | Several serious red flags together / evidence suggesting fraud / modified audit opinion | **Avoid**; the valuation chapter becomes "valuation is meaningless until credibility is restored" |
 
 Write the grade and item-by-item evidence in the "earnings quality" section of chapter five; at grade C/D, offsetting it with "the valuation is cheap" is prohibited, because cheapness is the most common disguise for fraud.

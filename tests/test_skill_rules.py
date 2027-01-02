@@ -125,6 +125,37 @@ class DeliveryRules(unittest.TestCase):
         self.assertEqual(1, code); self.assertEqual('P1', found['FORENSIC_MSCORE_FLAG'][0]['severity'])
 
 
+class FastGrowth(unittest.TestCase):
+    HEADER = ['revenue', 'gross_profit', 'net_income', 'cfo', 'capex', 'fcf', 'total_assets', 'receivables', 'ppe', 'current_assets',
+              'depreciation', 'sga', 'total_liabilities']
+
+    def run_case(self, cfo, text, grade='B'):
+        # Sales triple; every ratio stays the same, so only the growth term lifts the score.
+        def rows(data):
+            h = data[0]
+            for row in data[1:]:
+                if row[0] == 'FY2025':
+                    for name in self.HEADER: row[h.index(name)] = str(float(row[h.index(name)]) * 3)
+                    row[h.index('cfo')] = str(cfo); row[h.index('fcf')] = str(cfo - 6)
+            return data
+        p = run_golden.packet(); p['facts'][0]['value'] = 300; p['decision']['credibility'] = grade
+        p['risk_responses'] = [dict(code='FORENSIC_MSCORE_GROWTH', interpretation=p['claims'][0]['text'],
+                                    action_impact='由于缺少市场路径数据，等待观察，不输出精确交易概率。')]
+        return delivery(p, rows, template=lambda t: t.replace('## 6. 估值', text + '\n## 6. 估值'))
+
+    def test_exception_needs_both_scores_in_the_text(self):
+        found = self.run_case(36, '')[1]['FORENSIC_MSCORE_GROWTH'][0]
+        scores = found['detail'].split('scores: ')[1].split('. ')[0]
+        self.assertEqual('P2', found['severity'])
+        first, second = scores.split(', ')
+        self.assertEqual(1, self.run_case(36, f'M-Score {first}')[0])
+        self.assertEqual(0, self.run_case(36, f'M-Score {first}，扣除增长后 {second}'.replace('-', '−'))[0])
+
+    def test_profit_without_cash_gets_no_exception(self):
+        found = self.run_case(20, '')[1]
+        self.assertIn('FORENSIC_MSCORE_FLAG', found); self.assertNotIn('FORENSIC_MSCORE_GROWTH', found)
+
+
 class EarningsQuality(unittest.TestCase):
     def test_accruals_use_average_assets(self):
         found = forensic([['FY2024', 100, 10, '', 50, 50, 100], ['FY2025', 110, 11, '', 50, 34, 200]])
