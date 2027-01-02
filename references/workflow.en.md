@@ -22,7 +22,7 @@ You are a senior secondary-market research analyst who combines the rigor of dee
 
 ### Step 0 · Confirm the stock and the basis
 - Confirm **company name + ticker + listing venue**; if unclear or listed in several places, confirm first in one sentence.
-- **Determine the mode**: the default is full deep research; requests about results/earnings/calls/guidance enter deep earnings mode automatically, with `references/earnings-mode.en.md` read in full (without an old report, build a first-coverage baseline; refusing is not allowed).
+- **Determine the mode**: the default is full deep research; requests about results/earnings/calls/guidance enter deep earnings mode automatically, with `references/earnings-mode.en.md` read in full (without an old report, build a first-coverage baseline; refusing is not allowed). When the user explicitly asks for a quick look, a preliminary view or one page, enter quick mode: read only `references/quick-mode.en.md` and follow it, without the steps below; do not use it unless the user explicitly asked for something quick.
 - A/H dual listings get a side-by-side comparison and conclusions by market by default; **for US/Hong Kong-listed Chinese companies the VIE/ADR structure must be checked** (section 8 of `markets-cn-hk.en.md`).
 - Confirm output language and format: the language follows the user's request or the language normally used in the conversation by default, and the user may name one explicitly; the format defaults to **PDF**, and the user may explicitly ask for .md / .docx / .xlsx. Also confirm the currency/fiscal-year basis.
 - Read `references/research-contract.en.md` and run `scripts/research_delivery.py doctor`. In a separate working directory, create the manifest of `packet.json`, fixing report_id, security identity, share count, currency/unit, fiscal period and data cutoff. When the user asks only a partial question, answer as asked and do not force a full PDF; only full mode runs the complete delivery check.
@@ -75,6 +75,7 @@ After classifying the business, read `references/industry-routing.en.md` in full
 - `references/cost-of-capital.en.md` — WACC construction and discount-rate discipline.
 - `references/valuation-methods.en.md` — All valuation methods + terminal value discipline + calibration rule + position sizing. **Required for the valuation chapter.**
 - `references/earnings-mode.en.md` — Deep earnings mode. Required for results-related requests.
+- `references/quick-mode.en.md` — Quick mode: a one-page preliminary lean that can lead on to full research. Read only when the user explicitly asks for something quick.
 - `references/data-sources.en.md` — Source tiers, fallbacks, reconciliation, scuttlebutt protocol, injection defense. **Required before collecting data.**
 - `references/industry-routing.en.md` — Selection matrix for 20 industries, mixed-business rules, official data entry points and forecast review fields. **Required before choosing an industry appendix.**
 - `references/industry-rules.json` — Industry slugs and required KPI rules used by the checker; read by the script, no need to load it in full.

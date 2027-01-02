@@ -5,6 +5,7 @@ description: >-
   Use for single-stock research, valuation, earnings deep dives, and updates to a prior investment thesis.
   只要出现公司名或股票代码加投研意图就应触发，例如“帮我看看 NVDA 值不值得买”、估值/护城河/目标价/多空逻辑、
   财报/业绩会/指引，或 "is this stock a buy", fair value, price target, 10-Q/10-K, earnings call。
+  Also gives a one-page preliminary look, only when the user asks for a quick one (“快速看一下”, "quick take").
   Produces source-bound research, deterministic valuations and reviewable forecasts in Chinese or English.
   Not for quote-only requests, portfolio allocation, macro-only commentary or trade execution.
 ---

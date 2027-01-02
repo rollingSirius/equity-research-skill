@@ -16,6 +16,8 @@ terminal_g, rate_check{},
 scenarios[], sensitivity{}, reverse{}, epv{}, eva{}, pvgo{}, montecarlo{},
 equity_bridge{}, range_low, range_high
 
+快速模式（references/quick-mode.md）只含 implied_growth{}，不含 scenarios[]：只反推现价隐含增速，不给公允价值。
+
 持股：非并表投资写入 equity_bridge.stakes，由脚本统一桥接到 DCF/EPV/EVA；不得再手工计入
 net_debt。分部估值（industry_valuation.py 的 sotp）使用同一份 equity_bridge。
 
@@ -56,6 +58,63 @@ def apply_bridge(cfg):
             cfg[name] = dict(block, net_debt=deduction)
     cfg['net_debt'] = deduction
     return cfg
+
+
+# Quick mode: what an implied_growth config may contain. Anything else belongs to a full valuation.
+IMPLIED_GROWTH_FIELDS = {'cash_flow_type', 'price', 'currency', 'price_currency', 'fx_to_reporting', 'shares', 'net_debt',
+                         'equity_bridge', 'wacc', 'terminal_g', 'implied_growth', 'rate_check'}
+
+
+def implied_growth(ev, base_revenue, margin, rate, g, years):
+    """The one yearly revenue growth rate, held for `years` before terminal growth g, that gives this enterprise value."""
+    def value(x):
+        flows = [base_revenue * margin * (1 + x) ** t / (1 + rate) ** t for t in range(1, years + 1)]
+        return sum(flows) + flows[-1] * (1 + g) / (rate - g)
+    low, high = -0.9, 1.0
+    if not value(low) < ev < value(high):
+        die(say('隐含增速不在 -90% 至 100% 之间，不能用这种方法', 'implied growth is outside -90% to 100%; this method does not fit'))
+    for _ in range(100):
+        mid = (low + high) / 2
+        low, high = (mid, high) if value(mid) < ev else (low, mid)
+    return (low + high) / 2
+
+
+def run_implied_growth(cfg):
+    """What the price implies at each rate and margin, with no fair value. Returns {(rate, margin): growth}."""
+    extra = set(cfg) - IMPLIED_GROWTH_FIELDS
+    if extra: die(f'implied_growth runs alone; remove {sorted(extra)}')
+    cfg = apply_bridge(cfg)
+    if need(cfg, 'cash_flow_type', 'top level') != 'FCFF': die('implied_growth requires FCFF')
+    price, block, g = reporting_price(cfg), cfg['implied_growth'], number(need(cfg, 'terminal_g', 'top level'), 'terminal_g', -0.999999)
+    shares = positive(need(cfg, 'shares', 'top level'), 'shares')
+    net_debt = number(need(cfg, 'net_debt', 'top level'), 'net_debt')
+    base = positive(block.get('base_revenue'), 'implied_growth.base_revenue')
+    margins = vector(block.get('fcf_margins'), 'implied_growth.fcf_margins')
+    for m in margins: positive(m, 'implied_growth.fcf_margins')
+    years = integer(block.get('years', 10), 'implied_growth.years', 1)
+    check = cfg.get('rate_check') or {}
+    rates = [positive(need(cfg, 'wacc', 'top level'), 'wacc')]
+    if check:
+        rates.append(positive(need(check, 'alternative', 'rate_check'), 'rate_check.alternative'))
+        if not isinstance(check.get('basis'), str) or not check['basis'].strip():
+            die('rate_check.basis must say where the alternative rate comes from and its currency')
+        if 'risk_free' in check and g > number(check['risk_free'], 'rate_check.risk_free'):
+            die('terminal_g must not exceed rate_check.risk_free')
+    for rate in rates:
+        if not g < rate < .5: die('discount rate must exceed terminal_g and stay below 50%')
+    ev = price * shares + net_debt
+    print(say(f"=== 现价隐含增速（不含公允价值） === 现价 {price:,.6g} {cfg['currency']} | EV {ev:,.1f} | 此后永续 g {g:.1%}",
+              f"=== Growth implied by the price (no fair value) === Price {price:,.6g} {cfg['currency']} | EV {ev:,.1f} | Terminal g afterwards {g:.1%}"))
+    if check: print(say(f"  对照折现率依据：{check['basis']}", f"  Basis of the alternative discount rate: {check['basis']}"))
+    result = {}
+    for rate in rates:
+        for m in margins:
+            x = result[rate, m] = implied_growth(ev, base, m, rate, g, years)
+            print(say(f"  折现率 {rate:.2%}，自由现金流率 {m:.1%} → 营收每年 {x:+.1%}",
+                      f"  Discount rate {rate:.2%}, FCF margin {m:.1%} → revenue {x:+.1%} a year"))
+    print(say(f"  ── 隐含营收增速区间：{min(result.values()):.1%} 至 {max(result.values()):.1%}（连续 {years} 年）",
+              f"  ── Implied revenue growth range: {min(result.values()):.1%} to {max(result.values()):.1%} (for {years} years)"))
+    return result
 
 
 def validate_config(cfg):
@@ -521,6 +580,9 @@ def run_rate_check(cfg, rate, price):
                   f"  ⚠ Terminal g {g:.2%} is above the same-currency risk-free rate {c['risk_free']:.2%}: lower g, or raise the risk-free rate too and recompute the discount rate"))
 
 def run(cfg):
+    if isinstance(cfg, dict) and 'implied_growth' in cfg:
+        run_implied_growth(cfg)
+        return {}
     cfg = validate_config(cfg)
     quote_price, fx = cfg.get('price'), 1.0
     if quote_price:

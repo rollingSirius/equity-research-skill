@@ -22,7 +22,7 @@
 
 ### Step 0 · 明确标的与口径
 - 确认**公司名 + 代码 + 上市地**；模糊或多地上市先一句话确认。
-- **判定模式**：默认完整深度研究；财报/业绩/电话会/指引类请求自动进深度财报模式并完整读取 `references/earnings-mode.md`（无旧报告则做首次覆盖基线，不得拒绝）。
+- **判定模式**：默认完整深度研究；财报/业绩/电话会/指引类请求自动进深度财报模式并完整读取 `references/earnings-mode.md`（无旧报告则做首次覆盖基线，不得拒绝）。用户明确要求快速看一下、初步结论或一页纸时，进入快速模式：只读 `references/quick-mode.md` 并按它执行，不再执行以下步骤；没有明确要求快时不得使用。
 - A/H 双重上市默认双边对比分市场结论；**美/港上市中概股必查 VIE/ADR 结构**（`markets-cn-hk.md` 第 8 节）。
 - 确认输出语言与格式：语言默认跟随用户请求语言或当前常用沟通语言，用户可显式指定；格式默认 **PDF**，用户可显式指明 .md / .docx / .xlsx。同时确认币种/财年口径。
 - 读取 `references/research-contract.md`，运行 `scripts/research_delivery.py doctor`。在独立工作目录建立 `packet.json` 的 manifest，固定 report_id、证券身份、股数、币种/单位、财期和数据截止时间。用户只问局部问题时按请求回答，不强制生成完整 PDF；完整模式才执行完整交付检查。
@@ -75,6 +75,7 @@
 - `references/cost-of-capital.md` — WACC 构建与折现率纪律。
 - `references/valuation-methods.md` — 全部估值方法 + 终值纪律 + 标定规则 + 仓位思维。**估值章必读。**
 - `references/earnings-mode.md` — 深度财报模式。财报类请求必读。
+- `references/quick-mode.md` — 快速模式：一页初步倾向，之后可转完整研究。仅在用户明确要求快时读取。
 - `references/data-sources.md` — 来源分级、降级、对账、scuttlebutt 协议、防注入纪律。**采集前必读。**
 - `references/industry-routing.md` — 20 类行业选择矩阵、混合业务规则、官方数据入口与预测复盘字段。**选择行业附录前必读。**
 - `references/industry-rules.json` — 检查器使用的行业 slug 与必备 KPI 规则；由脚本读取，不必全文加载。

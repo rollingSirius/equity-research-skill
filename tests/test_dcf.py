@@ -1,6 +1,7 @@
 import contextlib
 import importlib.util
 import io
+import json
 import os
 import re
 import sys
@@ -26,6 +27,55 @@ def moat_figures(text):
     single = re.search(r"EPV/净资产 = (-?[\d.]+)x", text).group(1)
     trend = re.findall(r"^    \S+: (-?[\d.]+)x", text, re.M)
     return single, trend
+
+
+class ImpliedGrowthTests(unittest.TestCase):
+    """Quick mode asks only what the price implies."""
+    def config(self, **overrides):
+        cfg = {"cash_flow_type": "FCFF", "price": 50.0, "currency": "USD", "price_currency": "USD", "shares": 2.0,
+               "net_debt": 8.0, "wacc": 0.085, "terminal_g": 0.03,
+               "implied_growth": {"base_revenue": 40.0, "fcf_margins": [0.125, 0.15], "years": 10}}
+        cfg.update(overrides)
+        return cfg
+
+    def test_price_built_from_known_growth_gives_that_growth_back(self):
+        for growth in (-0.05, 0.0, 0.07, 0.25):
+            # The forward model values the same path, so the two must agree.
+            path = {"name": "x", "prob": 1, "revenue": [40 * (1 + growth) ** t for t in range(1, 11)],
+                    "fcf_margin": [0.15] * 10, "fade_years": 0}
+            price = DCF.dcf_value(path, 0.085, 0.03, 2.0, 8.0)["per_share"]
+            self.assertAlmostEqual(growth, DCF.implied_growth(price * 2 + 8, 40.0, 0.15, 0.085, 0.03, 10), places=6)
+
+    def test_range_covers_both_rates_and_gives_no_value(self):
+        cfg = self.config(rate_check={"alternative": 0.10, "basis": "upper end"})
+        every = [DCF.implied_growth(108.0, 40.0, m, r, 0.03, 10) for r in (0.085, 0.10) for m in (0.125, 0.15)]
+        text = output_of(DCF.run, cfg)
+        self.assertIn(f"{min(every):.1%} 至 {max(every):.1%}（连续 10 年）", text)
+        for word in ("概率加权", "标定", "仓位"):
+            self.assertNotIn(word, text)
+
+    def test_quote_currency_is_converted(self):
+        cfg = self.config(price=25.0, price_currency="GBP", fx_to_reporting=2.0)
+        self.assertEqual(DCF.run_implied_growth(self.config()), DCF.run_implied_growth(cfg))
+
+    def test_example_in_both_quick_guides_runs(self):
+        blocks = []
+        for name in ("quick-mode.md", "quick-mode.en.md"):
+            with open(os.path.join(ROOT, "references", name), encoding="utf-8") as f:
+                blocks.append(re.search(r"```json\n(.*?)```", f.read(), re.S).group(1))
+        self.assertEqual(blocks[0], blocks[1])
+        self.assertIn("隐含营收增速区间", output_of(DCF.run, json.loads(blocks[0])))
+
+    def test_bad_inputs_are_refused(self):
+        bad = [{"range_low": 40, "range_high": 60}, {"scenarios": []}, {"cash_flow_type": "FCFE"}, {"net_debt": -200.0},
+               {"rate_check": {"alternative": 0.10, "basis": "x", "risk_free": 0.02}},
+               {"implied_growth": {"base_revenue": 40.0, "fcf_margins": [-0.1]}}]
+        for change in bad:
+            with self.subTest(change), self.assertRaises(ValueError): DCF.run(self.config(**change))
+
+    def test_full_report_checks_still_need_scenarios(self):
+        # The report checker and the packet check call validate_config.
+        with self.assertRaises(ValueError): DCF.validate_config(self.config())
 
 
 class MoatRatioTests(unittest.TestCase):
