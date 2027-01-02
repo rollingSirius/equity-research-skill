@@ -34,6 +34,8 @@ Three stages: explicit period of 5–10 years + growth fade of 3–6 years + per
 
 Key assumptions (must be listed; attach a percentile only with a sample): revenue path, cash-flow basis and margin path, matching cost of capital (see `cost-of-capital.en.md`), perpetual g, share dilution rate.
 
+**Align the start with the balance sheet**: the first forecast year starts the day after the latest balance sheet date. Cash flow from quarters already reported is in net cash, and putting it in the first year as well counts it twice; when valuing partway through a fiscal year, use the next 12 months, not the whole fiscal year. If the share count already reflects buybacks or issuance after that date, adjust net cash by the same amount. Deduct refundable customer deposits as debt when they are not counted in operating cash flow.
+
 **Terminal value discipline (three sanity checks)**:
 1. Implied exit P/FCF (output automatically by the script) ≤ mature peers' current multiple; anything above must be justified.
 2. Terminal value > 80% of total value → shows the explicit period is too short or the market is buying a distant story; say so.
@@ -150,7 +152,7 @@ When the input cannot support a credible range, honestly write "a reliable valua
 **Position sizing (`position` block, giving the action a magnitude)**:
 - Expected return `EV = Σ p_i × (V_i/P − 1)` (using the per-share value and probability of the three scenarios).
 - **Asymmetry = probability-weighted average upside within the upside scenarios ÷ probability-weighted average downside within the downside scenarios**; when one side does not exist, do not read it as a risk-free opportunity.
-- Kelly-lite reference position = ¼ × the Kelly fraction (calculated by the script with a two-point approximation), only an order of magnitude, capped at 15%, and **not an allocation recommendation**: the report only says "these odds support a small/medium/standard position".
+- Kelly-lite reference position = ¼ × the Kelly fraction (calculated by the script with a two-point approximation), only an order of magnitude, capped at 15%, and **not an allocation recommendation**: the report only says "these odds support a small/medium/standard position". When the action is not buy, do not quote this size; write "no new position".
 - Without a real return distribution, do not provide a loss probability P(loss); list the probability that model value is below the current price and the tolerable downside separately, and do not confuse the two.
 
 **Consistency requirement**: the label, action and direction of the expectations gap in chapters one and nine must match this rule reproducibly; `dcf.py` outputs a suggested label automatically when range_low/range_high are given, and `check_research_output.py` rechecks that the report text is consistent.

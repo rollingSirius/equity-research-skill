@@ -872,8 +872,8 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
                     add(issues, "P2", "FCF_DEFINITION_MISSING", say(f"{label} 的 FCF 含其他扣减项，但未在 fcf_definition 写明公司定义。",
                                                                     f"{label}: FCF includes other deductions, but fcf_definition does not give the company's definition."), f"fcf_other_deductions={other_v}", path)
             if not close_enough(expected, fcf_v):
-                hint = "" if other_v else say("；若公司定义另有扣减（如内容付款、租赁付款），填写 fcf_other_deductions 与 fcf_definition 后须能勾稽",
-                                              "; if the company's definition has other deductions (such as content or lease payments), fill in fcf_other_deductions and fcf_definition so that it reconciles")
+                hint = "" if other_v else say("；若公司定义另有扣减（如内容付款、租赁付款），填写 fcf_other_deductions 与 fcf_definition 后须能勾稽；若另有加项（如政府补助），此列填 CFO−Capex，公司口径写在正文",
+                                              "; if the company's definition has other deductions (such as content or lease payments), fill in fcf_other_deductions and fcf_definition so that it reconciles; if it adds items (such as government grants), enter CFO − capex here and give the company's figure in the text")
                 add(issues, "P1", "FCF_RECONCILIATION_MISMATCH", say(f"{label} 的 FCF 与 CFO/Capex 不一致{hint}。", f"{label}: FCF does not match CFO/Capex{hint}."), f"expected={expected}, provided={fcf_v}, cfo={cfo_v}, capex={capex_v}, other={other_v or 0}", path)
 
         net_income_v = row_num(row, net_income)

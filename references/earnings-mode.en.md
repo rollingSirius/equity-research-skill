@@ -106,6 +106,7 @@ Turn new information into auditable assumptions; do not stop at "positive/negati
 - With an old model, show a fair-value bridge: time roll-forward, net cash/share count, near-term forecasts, long-term growth/margins, WACC/terminal value and method weights.
 - Without an old model, build baseline forecasts from history and guidance, and state clearly which are assumptions and which are company guidance or market consensus.
 - All DCF/reverse DCF/scenario DCF/EPV calculations use `scripts/dcf.py` and JSON; run the sensitivity and three-scenario probability weighting.
+- Align the start of the cash flows and net cash as set out in section 2 of `valuation-methods.en.md`; cash flow from quarters already reported must not enter the forecast again.
 - Run at least two applicable valuation methods with independently justified inputs, plus a market-implied expectations check; forward and reverse DCF are not counted twice. Residual income, SOTP, NAV, DDM, rNPV and multiples use `scripts/industry_valuation.py`; see `research-contract.en.md` for the fields.
 - The three scenario probabilities must be updated with the strength of the evidence in the results. If the latest results already support the bull/bear scenario (for example, high growth with rising margins, accelerating orders/RPO, capex guidance peaking, or better-than-expected regulatory relief), that scenario must not still be treated as a tail unless counter-evidence is stated.
 - Map undervalued/fairly valued/overvalued and the action by section 9 of `valuation-methods.en.md`. A "beat" by itself must not override valuation discipline or a governance veto.
@@ -115,6 +116,8 @@ If key disclosure is insufficient to support a forecast, give conditional ranges
 ## 6. Nine-chapter output template
 
 Use the title `# Company (Ticker) FYxx Qx Earnings Deep Dive`. The subtitle states the publication date, data cutoff, coverage status and reporting currency; the next line declares `Industry appendix: <primary slug>[, <secondary slug>]`, and that appendix's required KPIs go in the tables of chapter three.
+
+The other guides use the chapter numbers of a full report. In earnings mode they map as follows: the verdict box, tearsheet, expectations-gap table and the three questions of the independent-view test go in chapter one; earnings-quality evidence and the credibility grade in chapter two; governance and capital allocation in chapter five; the forecast register in chapter six; the moat in chapter seven; valuation in chapter eight; the counter-case and the confidence self-assessment in chapter nine.
 
 ### 1. Conclusion First and Results Snapshot
 

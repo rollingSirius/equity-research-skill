@@ -550,8 +550,8 @@ def run_position(results, cfg):
         kelly = (p_up * b - p_dn * a) / (a * b)
         lite = max(0.0, min(kelly / 4, 0.15))
         size = say("标准", "standard") if lite >= 0.08 else (say("中", "medium") if lite >= 0.04 else (say("小", "small") if lite > 0 else say("零", "zero")))
-        print(say(f"  Kelly-lite（¼Kelly，上限15%）≈ {lite:.0%} → 该赔率结构支持 **{size}仓位**（量级参考，非配置建议）",
-                  f"  Kelly-lite (¼ Kelly, capped at 15%) ≈ {lite:.0%} → these odds support a **{size} position** (order of magnitude only, not an allocation recommendation)"))
+        print(say(f"  Kelly-lite（¼Kelly，上限15%）≈ {lite:.0%} → 该赔率结构支持 **{size}仓位**（量级参考，非配置建议；仅在动作为买入时引用）",
+                  f"  Kelly-lite (¼ Kelly, capped at 15%) ≈ {lite:.0%} → these odds support a **{size} position** (order of magnitude only, not an allocation recommendation; quote it only when the action is buy)"))
 
 # ---------- 主流程 ----------
 

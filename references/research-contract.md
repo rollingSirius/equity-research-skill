@@ -49,7 +49,7 @@ A/H 对比设置 `manifest.cross_listing_comparison: true`，增加 `listings[]`
 
 每行保留 `period,currency,unit,accounting_basis,period_end,available_at,source_url`；`available_at` 是该行数据在当时公开可得的时点。`period_end` 是实际财务期末，不用日历年假定替代非自然财年。选择一个明确的重述版本后再检查，不混用 restated 与原始数字；可选 `vintage` 记录统一数据快照。
 
-公司自定义的自由现金流另有扣减时（如内容付款、租赁付款），增加 `fcf_other_deductions`（金额合计）与 `fcf_definition`（定义原文或概述）。检查器按 `cfo − capex − 其他扣减` 勾稽，不符仍报 P1。租赁付款已从 FCF 扣除时，净债不再计入租赁负债。
+公司自定义的自由现金流另有扣减时（如内容付款、租赁付款），增加 `fcf_other_deductions`（金额合计）与 `fcf_definition`（定义原文或概述）。检查器按 `cfo − capex − 其他扣减` 勾稽，不符仍报 P1。若公司定义另有加项（如政府补助、资产出售款），CSV 的 `fcf` 仍填 `cfo − capex`，公司口径只在正文列示并写明差额。租赁付款已从 FCF 扣除时，净债不再计入租赁负债。
 
 数值列沿用检查器：revenue, gross_profit, net_income, cfo, capex, fcf, shares, eps, total_assets, receivables, ppe, current_assets, depreciation, sga, total_liabilities 等。统一数值单位，期末资产不能和期间平均股数混淆；禁止带金额单位的模糊字符串。
 
