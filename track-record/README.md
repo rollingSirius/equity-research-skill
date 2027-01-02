@@ -70,7 +70,7 @@ A share price inside or outside the range does not prove a valuation right or wr
 | NVIDIA, 12.1%; top of range at 10.5% | Fairly valued, wait and see | $134.85 | $103 to $143 | 2027-12-31 | Open | `nvda-value-range` |
 | Alphabet, 10.1% | Fairly valued, wait and see | $281.25 | $198 to $281 | 2027-12-31 | Open | `googl-value-range` |
 
-The Tencent report gave no date for checking its price. 2027-12-31 was chosen on entry, to match Costco. The report also called the next 1–3 months "neutral, with downside risk", but did not say how large a move still counts as neutral or give an end date. Setting a test afterwards would be unfair, so that call is not scored. The Costco, NVIDIA and Alphabet reports gave no short-term direction.
+The Tencent report gave no date for checking its price. 2027-12-31 was chosen on entry, to match Costco. The same date was chosen on entry for NVIDIA and Alphabet, whose reports gave none either. The report also called the next 1–3 months "neutral, with downside risk", but did not say how large a move still counts as neutral or give an end date. Setting a test afterwards would be unfair, so that call is not scored. The Costco, NVIDIA and Alphabet reports gave no short-term direction.
 
 ## Rules
 

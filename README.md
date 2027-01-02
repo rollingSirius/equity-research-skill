@@ -61,7 +61,7 @@ What to expect on a first run:
 | Alphabet (GOOGL) | Fairly valued, wait and see. Price $281.25, fair value range $198–$281, 2026-12-31 | [English](Example/EXAMPLE_GOOGL.en.pdf) / [中文](Example/EXAMPLE_GOOGL.pdf) | [English](Example/EXAMPLE_GOOGL.en.md) / [中文](Example/EXAMPLE_GOOGL.md) |
 | Tencent (0700.HK) | Fairly valued, wait and see. Price HK$350.60, fair value range HK$362–477 at a 7.5% discount rate and HK$293–311 at 10.7%, 2026-12-31 | [English](Example/EXAMPLE_TENCENT.en.pdf) | Not published |
 
-These reports show the format. They are not current views or investment advice. Two figures in the Tencent report come from a single secondary source that could not be confirmed. The report lists them on page one and marks them **Unconfirmed** where they appear. The Costco report marks one outside figure the same way; its valuation does not use it. The NVIDIA report marks governance details known only from press summaries, and the Alphabet report marks the share counts behind two equity stakes, which its valuation does use.
+These reports show the format. They are not current views or investment advice. Two figures in the Tencent report come from a single secondary source that could not be confirmed. The report lists them on page one and marks them **Unconfirmed** where they appear. The Costco report marks one outside figure the same way; its valuation does not use it. The NVIDIA report marks a press report about cancelled orders, which its valuation does not use. The Alphabet report marks the share counts behind two equity stakes, which its valuation does use.
 
 The Costco and Tencent forecasts are in the [public track record](track-record/README.md). Each has a check date, and the result will be posted whether right or wrong.
 

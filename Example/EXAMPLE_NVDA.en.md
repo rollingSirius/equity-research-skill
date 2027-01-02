@@ -6,7 +6,7 @@ Research mode: full deep-dive research. It replaces the sample dated 2026-07-17.
 
 Industry appendix: semiconductors
 
-> **⚠ The company says its own financial controls are not effective.** The latest quarterly filing was late and reports material weaknesses, and a board investigation is still open. NVIDIA says no published figures were misstated. Details of this come from press summaries, because that part of the filing could not be read. They are marked **[Unconfirmed]**.
+> **⚠ The company reports material weaknesses in its own financial controls.** Its latest quarterly filing was late, and a board investigation is still open. NVIDIA says the weaknesses did not misstate any published accounts. Section 4 has the details, from its filings.
 
 Credibility: C | Investment action: wait and see | Intrinsic value view: fairly valued | 1–3 month market trading direction: cannot be determined
 <!-- decision: C|wait|unavailable -->
@@ -44,7 +44,7 @@ Credibility: C | Investment action: wait and see | Intrinsic value view: fairly 
 | Key driver | Market-implied | My view | Base-rate percentile | Basis for disagreement | Validation signal and date |
 |---|---|---|---|---|---|
 | Revenue growth, 6 years from fiscal 2027 | 18% a year at a 32% cash margin; 14% at 38% | 14% a year for five years in the base case, 25% in the bull case | Not obtained: no comparable sample distribution | Customers' budgets are expected to grow about 46% in 2027, less than NVIDIA's 75% outlook | Customer budgets, by 2027-02-28 |
-| Free cash flow after stock compensation / revenue | 32–38% in steady state | 32% base, 38% bull | Not obtained | Trailing figure is 39%, at peak gross margin; gross margin is already guided down | Q4 gross margin, by 2027-03-31 |
+| Free cash flow after stock compensation / revenue | 32–38% in steady state | 32% base, 38% bull | Not obtained | Trailing figure is 39%, at a 74.9% gross margin; management guides to 72–73% for fiscal 2028 | Q4 gross margin, by 2027-03-31 |
 | Return on new capital | Not priced directly | 60% | Not obtained | Above 100% on the past year's figures, but those leave out equity stakes in customers | Annual report |
 | Growth share of price (PVGO) | 50% of the price | 43% of my probability-weighted value | Not applicable | With no growth, trailing operating earnings support $68 a share | Not applicable |
 | **Net gap direction** | **Slightly bearish** | My value is 13% below the price at a 12.1% discount rate and 6% above it at 10.5% | Not applicable | The gap is smaller than my margin of error | Q4 results, by 2027-03-31 |
@@ -61,9 +61,9 @@ Credibility: C | Investment action: wait and see | Intrinsic value view: fairly 
 
 **Against the shares:**
 
-1. Receivables rose 143% in a year against 103% for revenue. Some customers now get 90 days to a year to pay.
+1. Receivables rose 143% in a year against 103% for revenue. Some large customers now get [90 days to a year to pay](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101.txt).
 2. Supply and capacity commitments reached $390B. They become losses if demand falls.
-3. Management says financial controls were not effective, and several government agencies are investigating.
+3. Management reports material weaknesses in financial controls, and several government agencies are investigating.
 
 ### 1.4 What changed since the July sample
 
@@ -72,7 +72,7 @@ Credibility: C | Investment action: wait and see | Intrinsic value view: fairly 
 | Price | $201.55 | $134.85 | Down 33% |
 | Fair value range | $230–$280 | $103–$143 | Lower mainly because of the next two rows |
 | Discount rate | 9.5%, source not recorded | 12.1%, built from sourced inputs | The July base case at today's rate would be far lower |
-| Steady cash margin, base case | 44% | 32% | Gross margin is now guided down, and stock compensation is deducted |
+| Steady cash margin, base case | 44% | 32% | I assume lower gross margins over time, and stock compensation is deducted |
 | Fiscal 2027 revenue | $392.8B expected | About $423.7B | Business did better than the July sample assumed |
 | July upside signal: Q2 revenue above $95B with gross margin at 75% or more | Open | $96.2B and 74.98% | Revenue passed, margin missed by a hair, so not met |
 
@@ -92,7 +92,7 @@ Q3 fiscal 2027 revenue was 115.844 billion USD ([10-q](https://www.sec.gov/Archi
 
 Sources: [Q3 results](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm) and a [summary of the 10-Q](https://ikmholdings.com/articles/nvidia-q3-fiscal-2027-10q-deep-dive/).
 
-Customers, from the same summary: three direct customers were 14%, 11% and 11% of quarterly revenue. Direct customers can be system builders, so these are not always the final users. Customers based in China, including Hong Kong, were 9.5%. Guidance assumes no licensed data center sales to China.
+Customers, from the [10-Q](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101.txt): three direct customers were 14%, 11% and 11% of quarterly revenue. Direct customers can be system builders, so these are not always the final users. Customers based in China, including Hong Kong, were 9.5%. Guidance assumes no licensed data center sales to China.
 
 My view: what this company's current valuation depends on most is not this quarter's revenue, but whether over the next five years its customers can keep earning enough from AI to raise their budgets, and whether gross margin settles near 65–70% or falls further.
 
@@ -115,7 +115,7 @@ My view: what this company's current valuation depends on most is not this quart
 |---|---:|---|---|
 | Value-chain position | Chip and system designer without its own factories | Unchanged | Company filings |
 | Units / ASP split | Not disclosed | Not disclosed | Growth cannot be split into volume, price and mix, which lowers confidence |
-| Gross margin | 74.8% | 75.0% the quarter before; 71–72% guided for Q4 | 10-Q and [call](https://www.fool.com/earnings/call-transcripts/2026/11/18/nvidia-nvda-q3-2027-earnings-call-transcript/) |
+| Gross margin | 74.8% | 75.0% the quarter before; 71–72% guided for Q4, 72–73% for fiscal 2028 | 10-Q and [call](https://www.fool.com/earnings/call-transcripts/2026/11/18/nvidia-nvda-q3-2027-earnings-call-transcript/) |
 | Wafer cost and yield | Not disclosed | Not disclosed | Made by outside foundries |
 | Vera Rubin, first quarter of shipments | Nearly $20B | New | Call, 2026-11-17 |
 | Capital spending / depreciation, trailing | $10.1B / $4.2B | 2.4x | Calculated from releases. The split between maintenance capex and growth capex is not disclosed |
@@ -142,12 +142,12 @@ The cancellation report is from Reuters, as [retold by 24/7 Wall St.](https://24
 
 **Key takeaways:** Governance is the weakest part of this case. It went from a footnote to a limit on the action within two months.
 
-What is known, from summaries of the 10-Q filed on 2026-12-09 ([IKM](https://ikmholdings.com/articles/nvidia-q3-fiscal-2027-10q-deep-dive/), [StockTitan](https://www.stocktitan.net/articles/nvidia-files-delayed-10-q-december-2026), [Associated Press report](https://www.newstribune.com/news/2026/dec/10/nvidias-delayed-filing-shows-huang-forfeited-189m/)) **[Unconfirmed]**:
+What is known, from the company's [notice of late filing](https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm), the [10-Q filed on 2026-12-09](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101.txt) and the [board's statement of 2026-11-23](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm):
 
-- The board opened an investigation on 2026-11-08. It accepted the resignation of chief executive Jensen Huang on 2026-11-11, citing a lack of candor, and reinstated him on 2026-11-22. The investigation continues.
+- The board opened an investigation on 2026-11-08. It accepted the resignation of chief executive Jensen Huang on 2026-11-11, citing a lack of candor, and voted unanimously to reinstate him on 2026-11-22. It then said it was satisfied with his candor and ability to lead. The investigation continues.
 - Management found material weaknesses in financial controls, including the tone set by senior management. It says its earlier conclusions that controls were effective, and the auditor's report on them, should no longer be relied on.
-- The Securities and Exchange Commission, the Justice and Commerce departments and some states are making inquiries. NVIDIA says export fines are reasonably possible and could be material, and gives no estimate.
-- At least eight shareholder lawsuits are pending. None of these matters has been decided, and the company says no results were misstated.
+- The Securities and Exchange Commission, the Justice and Commerce departments and several state authorities are making inquiries. NVIDIA says export fines are reasonably possible and could be material, and gives no estimate.
+- The 10-Q lists eight new shareholder lawsuits filed between 2026-11-09 and 2026-12-08. None of these matters has been decided, and the company says the weaknesses did not misstate its published accounts.
 
 | Dimension | Record | Score | Basis |
 |---|---|---|---|
@@ -184,9 +184,9 @@ In fiscal 2026, net income was 120.067 billion USD ([fy26](https://nvidianews.nv
 | Accruals / average assets | 10.9% in fiscal 2026, 9.9% in 2025 | Red flag | Net income less operating cash flow. Above the 10% limit. On trailing figures it is 25.3% |
 | Cash conversion | 86% in fiscal 2026; 74% in Q3 fiscal 2027 | Falling | $42.6B went into receivables and $18.3B into inventory in nine months |
 | Beneish M-Score, fiscal 2026 | −1.16, limit −1.78 | Breached | Mostly 65% sales growth and a larger share of investments in assets |
-| Receivables vs. revenue, Q3 | +143% vs. +103%; 64 days, up from 53 | Red flag | Longer terms for some large customers |
+| Receivables vs. revenue, Q3 | +143% vs. +103%; 64 days, up from 53 | Red flag | The 10-Q cites longer payment terms on large agreements |
 | Capital spending / depreciation | 2.1x in fiscal 2026 | Watch | Explained by capacity growth |
-| Governance and audit | Controls not effective; earlier audit report on controls withdrawn from use | Serious red flag | Section 4 |
+| Governance and audit | Material weaknesses; earlier audit report on controls should not be relied on | Serious red flag | Section 4 |
 | **Credibility grade** | **C** | Action capped at wait and see | Several serious flags, no misstatement found |
 
 **Why C and not D.** The rule gives D for several serious flags together, evidence of fraud, or a modified audit opinion. The flags are serious and there are several. I stopped at C because cash keeps arriving, the growth in receivables and inventory is disclosed and explained, and the company says nothing was misstated. A restatement, or an adverse finding on the figures, would make it D, and D means avoid whatever the price.
@@ -254,6 +254,8 @@ NVIDIA's own beta is 2.32, which would give a higher rate and a lower value. The
 The weighted value is **$118**. Each fade lasts five years, terminal growth is 3.0%, and the implied exit multiple is 11.3 times free cash flow.
 
 The bull case has medium-high evidence: guidance, orders and a fast product launch. It stays at 25% because that evidence covers about a year, while the case needs five, and because customers have not yet announced their 2027 budgets. Consensus for the five largest US buyers is [about $1.2T in 2027](https://stockanalysis.com/news/big-tech-capex-2027-outspend-sp-500/), up from about $820B, or 46%.
+
+**My base case is below management's guidance on gross margin.** Management [expects](https://www.fool.com/earnings/call-transcripts/2026/11/18/nvidia-nvda-q3-2027-earnings-call-transcript/) 71–72% in Q4 to be the bottom, then 72–73% in fiscal 2028. My base case implies about 65–68%, because I expect custom chips and a slower market to cut prices in later years. Only the bull case assumes the guided level holds.
 
 **The value depends on the probabilities.** At 20% bear, 40% base and 40% bull it is $139 at 12.1%. At 40% bear, 40% base and 20% bull it is $106.
 
@@ -361,7 +363,7 @@ The label comes from the calibration rule. Very high uncertainty and grade C bot
 |---|---|---|---|---|
 | **Waiting was the mistake** | Revenue grows 75% as guided and the shares recover. This attacks the thesis directly | **Medium-high:** guidance was raised, and supply is the stated limit | Fiscal 2028 guidance of $740B or more | 2027-03-31 |
 | Customers pause | Lenders or shareholders stop funding AI sites, and $390B of commitments turns into write-downs | Medium: longer payment terms, guarantees for customers | Receivables and inventory growing faster than sales | 2027-05-31 |
-| Governance gets worse | An investigation finds a problem in the figures or a large export violation | Medium: controls not effective, several inquiries open | A restatement, a fine or an adverse audit opinion | 2027-03-31 |
+| Governance gets worse | An investigation finds a problem in the figures or a large export violation | Medium: material weaknesses in controls, several inquiries open | A restatement, a fine or an adverse audit opinion | 2027-03-31 |
 
 The first risk is medium-high, so it is written into the verdict box and keeps the bull case at 25% and not lower. It does not change the action, because the credibility rule would still prevent a purchase.
 
@@ -379,13 +381,13 @@ If gross margin, inventory, customer spending or any other core metric below cro
 | Five largest US buyers' 2027 plans | About $1.2T expected | Two of them cut their plans | Downside invalidation |
 | Gross margin | 74.8% | Below 70% in a quarter | Downside invalidation |
 | Receivables growth less revenue growth | +40 pts | Above +15 pts for two more quarters | Downside: sales are being financed |
-| Auditor's view on controls | Not effective, by management | Adverse opinion together with a restatement | Downside: grade falls to D |
+| Auditor's view on controls | Material weaknesses, per management | Adverse opinion together with a restatement | Downside: grade falls to D |
 
 ### 9.5 Confidence
 
 | Dimension | Score | Notes |
 |---|---|---|
-| Data completeness | Medium | Statements come from company filings. The controls and legal sections come from summaries. Share, units and customer inventory not obtained |
+| Data completeness | Medium | Statements, controls and legal facts come from company filings, but the 10-Q's own section on controls could not be read. Share, units and customer inventory not obtained |
 | Valuation convergence | Medium | Central values of $103 to $143, but scenarios run from $47 to $255 |
 | Clarity of the expectations gap | High | Testable within three months |
 | Earnings credibility | C | Close to D |
@@ -406,7 +408,8 @@ If gross margin, inventory, customer spending or any other core metric below cro
 | Fiscal 2025 and 2026 | [Results release](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026) | 2026-02-25 |
 | Fiscal 2023 and 2024 | [Results release](https://www.sec.gov/Archives/edgar/data/1045810/000104581024000028/q4fy24pr.htm) | 2024-02-21 |
 | Fiscal 2022 | [Results release](https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/q4fy22pr.htm) | 2022-02-16 |
-| Customers, commitments, guarantees, controls | 10-Q summaries: [IKM](https://ikmholdings.com/articles/nvidia-q3-fiscal-2027-10q-deep-dive/), [StockTitan](https://www.stocktitan.net/articles/nvidia-files-delayed-10-q-december-2026) | December 2026 |
+| Customers, payment terms, commitments, guarantees, legal matters | [10-Q, full text](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101.txt); summaries by [IKM](https://ikmholdings.com/articles/nvidia-q3-fiscal-2027-10q-deep-dive/) and [StockTitan](https://www.stocktitan.net/articles/nvidia-files-delayed-10-q-december-2026) | December 2026 |
+| Controls and board investigation | [Notice of late filing](https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000095/q3fy27nt10-q.htm) and [board statement](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm); background from the [Associated Press](https://www.newstribune.com/news/2026/dec/10/nvidias-delayed-filing-shows-huang-forfeited-189m/) | November and December 2026 |
 | Guidance | [Call transcript](https://www.fool.com/earnings/call-transcripts/2026/11/18/nvidia-nvda-q3-2027-earnings-call-transcript/) | 2026-11-17 |
 | Price history | [StockAnalysis](https://stockanalysis.com/stocks/nvda/history/) | To 2026-12-29, plus the 2026-12-31 close |
 

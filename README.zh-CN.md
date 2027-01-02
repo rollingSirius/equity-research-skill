@@ -61,7 +61,7 @@ git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/s
 | Alphabet（GOOGL） | 合理，观望。现价 $281.25，公允价值区间 $198–$281，2026-12-31 | [English](Example/EXAMPLE_GOOGL.en.pdf) / [中文](Example/EXAMPLE_GOOGL.pdf) | [English](Example/EXAMPLE_GOOGL.en.md) / [中文](Example/EXAMPLE_GOOGL.md) |
 | 腾讯（0700.HK） | 合理，观望。现价 HK$350.60，公允价值区间在 7.5% 折现率下为 HK$362–477，在 10.7% 下为 HK$293–311，2026-12-31 | [English](Example/EXAMPLE_TENCENT.en.pdf) | 未发布 |
 
-这些报告用于展示格式，不代表当前观点，也不构成投资建议。腾讯报告中有两个数字只来自同一个二手来源，未能核实；报告在首页列出，并在出现处标注 **Unconfirmed**。Costco 报告也以同样方式标注了一个外部数字，估值没有使用它。英伟达报告标注了只见于媒体摘要的治理细节；Alphabet 报告标注了两笔股权投资的股数，估值使用了这两个数字。
+这些报告用于展示格式，不代表当前观点，也不构成投资建议。腾讯报告中有两个数字只来自同一个二手来源，未能核实；报告在首页列出，并在出现处标注 **Unconfirmed**。Costco 报告也以同样方式标注了一个外部数字，估值没有使用它。英伟达报告标注了一则关于取消订单的媒体报道，估值没有使用它；Alphabet 报告标注了两笔股权投资的股数，估值使用了这两个数字。
 
 Costco 与腾讯报告中的预测已登记在[公开预测记录](track-record/README.zh-CN.md)。每条都有核对日期，到期后无论对错都会公布结果。
 
