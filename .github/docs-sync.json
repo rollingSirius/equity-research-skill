@@ -1,7 +1,7 @@
 {
   "README.zh-CN.md": {"zh": "ebb9b05bc6e1127fec4af1898e288050410e772e403c3021f3fb64f3cca48508", "en": "d3cbcc183cb459e895a474844f21848879da85c46494a5648616f5ab16ee5014"},
   "evals/README.zh-CN.md": {"zh": "cd3173d85e0857932f0ae485f54650708e83f141c7eeb147572c5e678f13bf0f", "en": "94d3b6f043635694f6c715790eb905fcb6d23bb84742003deebf5d674c3aa771"},
-  "track-record/README.zh-CN.md": {"zh": "721c950ed223f6ede33a6d791ab4a634125e3032d9944c7f0b56b4399700f7d6", "en": "2ab888e5c882f0e276898add3db1d07cfd0cec0d1d39d304b22cf8d1cea6558b"},
+  "track-record/README.zh-CN.md": {"zh": "d79fdaf2751bdd9dcdc3c2b98f0c0225e0bd97f7eac4d5188ac39fd59847c7f2", "en": "05afb8aaa28d23ffd29e04cf88c3ba3e85671390ad9eb5be1d81897a99ea51ea"},
   "references/base-rates.md": {"zh": "b00e021a77df067194ce377c085e4c7d83f8732b798bb68fa4869f8977523a0a", "en": "66995f54f99960dac63671c9d89f548634d57e4203604872a6fed3d2f262be6f"},
   "references/cost-of-capital.md": {"zh": "30ee814ed0a01296ec5af0a9fbf6d8624a3696fe608a2d6f78c04ccaad91ccf8", "en": "2379d0092724bd0a8442cef74ced09a953a9a8fa42fb9b12fd4fac80f2c6f5d1"},
   "references/data-sources.md": {"zh": "e030d221c20c8dca12ad23cfd63f7d521a0650d0f890b949c8d981aefb6c785b", "en": "d47c764c8a562ef153aa17ee3118e0b8ced282dafc56531b889b42432eeaeb98"},
@@ -15,7 +15,7 @@
   "references/quick-mode.md": {"zh": "5365930370c6973796672c9a13819157968ee7530f81ceb809a13a0f4d7e9944", "en": "cb762aa731aa9d7a4248146120ca667110426a9753268fc4724e984495f20b1f"},
   "references/report-template.md": {"zh": "4d398db9be7a60ea42aeac53a3419c39e8dac329f7a761705dd473de98d17fb0", "en": "4ca352efe50b73fe378d7e249934fb2d207ddc494d0a68f5a004b63e87d3b6df"},
   "references/research-contract.md": {"zh": "1fabcff7f3b0f26921c7ea532c171fcc219f6d4a026680ea13f98cdebda11cea", "en": "abd960c339bd0734811123e3eed9478d5803a7fbd6fd3a8ca27d7a9405987bc2"},
-  "references/valuation-methods.md": {"zh": "1f75beec3206fbda107bdb36bfa5a7e51e77b42f22abc85232bee79bf17d309b", "en": "5a60357e6f3f7b46360c5416f32bde38d3499485065ca82e0f684fbadf810b4a"},
+  "references/valuation-methods.md": {"zh": "ddd0dce3ec48e43b06fcfceaf353fe22ada735cefe281798667d7d61de237fa4", "en": "53f89462eaa59c54c2c19d1aa2702912aea5138ee1435fe89c6a7473c5dbbc51"},
   "references/workflow.md": {"zh": "02745716c22fa4de8a133a32350df50dc7b2894f03076a3ea4b4f0baf4aa1c7f", "en": "620b95c4dafdd5db932ce37a8469c2c62c5c07e1245ffd44a477e7657e5b23c1"},
   "industries/autos-ev.md": {"zh": "66f912dbfa10174896df4686233d6ffffae6f0603ecd6e98e8e2758cca4bd863", "en": "4fb0ddf6f87660694d30bc6602198081290dd7dc3e695ae844eadcad2301973d"},
   "industries/banks.md": {"zh": "8df77ecbf9a2bf1a4448bafd65107764058be6959e989477a0f3c56c6d38d18d", "en": "6bfa9053925d8fc25ff02bfcd4bb75d34a81947ac9a72cf0f8eea93cd8f2a864"},

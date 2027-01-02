@@ -72,6 +72,8 @@ A share price inside or outside the range does not prove a valuation right or wr
 
 The Tencent report gave no date for checking its price. 2027-12-31 was chosen on entry, to match Costco. The same date was chosen on entry for NVIDIA and Alphabet, whose reports gave none either. The Tencent report also called the next 1–3 months "neutral, with downside risk", but did not say how large a move still counts as neutral or give an end date. Setting a test afterwards would be unfair, so that call is not scored. The Costco, NVIDIA and Alphabet reports gave no short-term direction.
 
+**Known timing gap in these ranges.** The valuation guide now says forecasts must start where the balance sheet ends. These reports were written before that rule. Costco's discounted cash flow counts one reported quarter twice, and the other three leave out the cash flow of the quarter after their last balance sheet. By our estimate, correcting this moves the weighted cash flow values by less than 2% and changes no verdict. The ranges stay as published.
+
 ## Rules
 
 1. **Forecasts are not edited.** A changed view is recorded as a new forecast. The old one stays and is still checked.
