@@ -82,7 +82,7 @@ The evidence requirements of section 0 still apply: verify key financial numbers
 #### Usage limits (checked 2027-01-01; the official pages prevail)
 
 - **Scope**: the financial statement, earnings disclosure and consensus interfaces cover US stocks only.
-- **Free plan**: [10,000 requests per month, 100 requests per minute, 1 year of US stock price history, no commercial use](https://sosovalue.com/developer/pricing). The history available for financial statements is whatever the interface returns. Where it falls short of the baseline of 3 years and 8 quarters that earnings mode requires, fill the gap from SEC filings.
+- **Free plan**: [10,000 requests per month, 100 requests per minute, 1 year of US stock price history, no commercial use or redistribution](https://sosovalue.com/developer/pricing). The pricing page lists estimates but does not name ratings or price targets. The history available for financial statements is whatever the interface returns. Where it falls short of the baseline of 3 years and 8 quarters that earnings mode requires, fill the gap from SEC filings.
 - **Attribution**: when displaying its data, [credit SoSoValue and link to the developer homepage](https://sosovalue.com/developer/legal/attribution) near the data or in the footer.
 - **Sharing reports**: the [terms of service](https://sosovalue.com/developer/legal/terms) require prior written consent before its data or derived data is shared with third parties. When the user plans to publish or forward a report containing such data, remind them once.
 

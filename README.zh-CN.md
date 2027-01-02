@@ -48,7 +48,7 @@ git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/s
 | 数据缺失怎么办？ | 写"未获取到"——不猜测，也不凭记忆填补。 |
 | 能换输出格式吗？ | 在请求里说明即可：`.md`、`.docx` 或 `.xlsx`（估值 workbook）。 |
 | 必须装本地 Python 吗？ | 不必。脚本可以在 Agent 自带的代码环境里运行。 |
-| 需要数据账号吗？ | 不需要。技能使用公开来源和你已连接的数据源。研究美股时，也可以接入 [SoSoValue](https://sosovalue.com/developer)，获取分析师预期、目标价和历史 EPS。免费版无需绑卡，美股历史行情为 1 年，不可商用。见[接入方法与限制](references/data-sources.md#sosovalue-setup)。 |
+| 需要数据账号吗？ | 不需要。技能使用公开来源和你已连接的数据源。研究美股时，也可以接入 [SoSoValue](https://sosovalue.com/developer)，获取分析师预期、目标价和历史 EPS。免费版无需绑卡，美股历史行情为 1 年，不可商用或再分发。可查询的内容取决于你的方案和连接器。见[接入方法与限制](references/data-sources.md#sosovalue-setup)。 |
 
 ## 示例报告
 

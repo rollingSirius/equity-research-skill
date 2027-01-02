@@ -48,7 +48,7 @@ What to expect on a first run:
 | What if some data is missing? | It is written as "not obtained" — never guessed, never filled in from memory. |
 | Can I get another format? | Say so in the request: `.md`, `.docx`, or `.xlsx` (valuation workbook). |
 | Do I need local Python? | No. The scripts can run in the agent's own code environment. |
-| Do I need a data account? | No. The skill uses public sources and whatever you have connected. For US stocks you can also connect [SoSoValue](https://sosovalue.com/developer) for analyst forecasts, price targets and EPS history. Its free plan needs no card, covers 1 year of US price history and bars commercial use. See [setup and limits](references/data-sources.en.md#sosovalue-setup). |
+| Do I need a data account? | No. The skill uses public sources and whatever you have connected. For US stocks you can also connect [SoSoValue](https://sosovalue.com/developer) for analyst forecasts, price targets and EPS history. Its free plan needs no card, covers 1 year of US price history and bars commercial use and redistribution. What you can query depends on your plan and connector. See [setup and limits](references/data-sources.en.md#sosovalue-setup). |
 
 ## Sample reports
 
