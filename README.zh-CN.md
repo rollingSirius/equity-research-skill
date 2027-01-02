@@ -58,6 +58,8 @@ git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/s
 
 这些报告用于展示格式，不代表当前观点，也不构成投资建议。腾讯报告中有两个数字只来自同一个二手来源，未能核实；报告在首页列出，并在出现处标注 **Unconfirmed**。Costco 报告也以同样方式标注了一个外部数字，估值没有使用它。
 
+Costco 与腾讯报告中的预测已登记在[公开预测记录](track-record/README.zh-CN.md)。每条都有核对日期，到期后无论对错都会公布结果。
+
 ## 在其他工具中安装
 
 ### 最简单方法
@@ -315,6 +317,7 @@ equity-research-skill/
 │   ├── check_docs_sync.py          # 维护用：检查中英文指南是否一致
 │   └── check_research_output.py    # 财务/估值、语言与行业 KPI 检查器 + 财报质量核查
 ├── evals/                          # 六组离线流程及真实任务评测协议
+├── track-record/                   # 已发布的预测、核对日期与结果
 └── Example/
     ├── EXAMPLE_NVDA.md             # 英伟达示例产出，不参与技能执行
     ├── EXAMPLE_NVDA.en.md          # NVIDIA 英文示例产出，不参与技能执行

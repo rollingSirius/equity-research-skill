@@ -22,7 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = '.github/docs-sync.json'
 # (Chinese, English) where the names do not follow x.md / x.en.md.
-NAMED_PAIRS = [('README.zh-CN.md', 'README.md'), ('evals/README.zh-CN.md', 'evals/README.md')]
+NAMED_PAIRS = [('README.zh-CN.md', 'README.md'), ('evals/README.zh-CN.md', 'evals/README.md'),
+               ('track-record/README.zh-CN.md', 'track-record/README.md')]
 # Sample reports were written separately, so only "changed in one language" applies to them.
 LOOSE = ('Example/',)
 CJK = re.compile(r'[\u3400-\u9fff]')

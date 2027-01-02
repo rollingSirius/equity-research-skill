@@ -58,6 +58,8 @@ What to expect on a first run:
 
 These reports show the format. They are not current views or investment advice. Two figures in the Tencent report come from a single secondary source that could not be confirmed. The report lists them on page one and marks them **Unconfirmed** where they appear. The Costco report marks one outside figure the same way; its valuation does not use it.
 
+The Costco and Tencent forecasts are in the [public track record](track-record/README.md). Each has a check date, and the result will be posted whether right or wrong.
+
 ## Install in other tools
 
 ### Easiest method
@@ -315,6 +317,7 @@ equity-research-skill/
 │   ├── check_docs_sync.py          # For maintainers: checks that the Chinese and English guides match
 │   └── check_research_output.py    # Financial/valuation, language, and industry-KPI checker + earnings-quality review
 ├── evals/                          # Six offline workflows and real-task evaluation protocol
+├── track-record/                   # Published forecasts, check dates and results
 └── Example/
     ├── EXAMPLE_NVDA.md             # NVIDIA sample output, not part of skill execution
     ├── EXAMPLE_NVDA.en.md          # NVIDIA English sample output, not part of skill execution
