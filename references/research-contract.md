@@ -21,7 +21,7 @@ python scripts/research_delivery.py status --root work/ACME
 | 对象 | 必需字段 / 纪律 |
 |---|---|
 | manifest | report_id, ticker, listing, industry, language(zh/en), currency, unit, fiscal_year_end, accounting_basis, shares_basis, mode(full/earnings), coverage(initiation/update), price, price_currency, shares, price_timestamp, data_cutoff, published_at；可选 secondary_industries（多业务集团的次附录 slug，最多三个，其 KPI 一并检查）；可选 market_cap，用 price_currency 计，需等于 price×shares。currency 是报表币种；price_currency 与它不同时，另需 fx_to_reporting（每 1 单位股价币种折合多少报表币种）, fx_timestamp（7 天内）, fx_source_id。所有时间戳含时区。 |
-| sources[] | id, url, locator（文件/页/表）, published_at, retrieved_at；来源发布日期不能晚于数据截止时间。 |
+| sources[] | id, url, locator（文件/页/表）, published_at, retrieved_at；来源发布日期不能晚于数据截止时间；可选 name 是正文链接显示的名称，缺省时显示 id。 |
 | facts[] | id, metric, value（有限 JSON 数字）, period, unit, basis, source_id；对应财务 CSV 的金额事实必须增加 financial_column，以同财期核对数值、单位、口径和来源。不能用缺失值、估计值冒充事实。 |
 | claims[] | id, text, fact_ids[], rationale, invalidation；每个核心论点关联事实，论证与原始数据分开。 |
 | decision | credibility(A/B/C/D), action(buy/hold/wait/reduce/avoid), intrinsic_value, market_direction(up/neutral/down/unavailable), claim_ids[], upside_invalidation, downside_invalidation。C 禁止 buy；D 必须 avoid。 |
@@ -103,7 +103,7 @@ python scripts/industry_valuation.py --config industry-model.json
 
 报告沿用九章，二级标题编号 `## 1. ...` 至 `## 9. ...` 或中文一至九。不要保留空表；缺失项写原因与影响。
 
-正文中的关键数字用 `{{fact:fact-id}}`，估值结果用 `{{valuation:method}}`，第一章动作行用 `{{decision}}`。绑定后得到事实数值/单位/来源链接及统一动作。核心 claims.text 写入对应章节。
+正文中的关键数字用 `{{fact:fact-id}}`，估值结果用 `{{valuation:method}}`，第一章动作行用 `{{decision}}`。绑定后得到事实数值/单位/来源链接及统一动作。packet 中每条 fact 都必须在正文绑定一次；DCF 的 per_share 取 `dcf.py --json` 输出的 `weighted_per_share`。修改后重新绑定前，先删除旧的 report.md。核心 claims.text 写入对应章节。
 
 ```bash
 python scripts/report_contract.py --packet packet.json --template report.template.md --output report.md

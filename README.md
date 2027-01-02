@@ -79,9 +79,19 @@ git clone https://github.com/rollingSirius/equity-research-skill.git .claude/ski
 
 ### Claude Desktop / Cowork
 
-Zip this repo, or download a Release, and upload it under **Settings -> Capabilities -> Skills**.
+1. Download `equity-research-skill-<version>.zip` from the [latest Release](https://github.com/rollingSirius/equity-research-skill/releases/latest). Do not use GitHub's **Download ZIP**, because its folder name does not match the skill's name.
+2. Turn on code execution and file creation under **Settings -> Capabilities**.
+3. Upload the zip under **Customize -> Skills**, and check that the skill is switched on.
 
-### Codex / other agent tools
+### Codex
+
+```bash
+git clone https://github.com/rollingSirius/equity-research-skill.git ~/.agents/skills/equity-research
+```
+
+If the skill does not appear, restart Codex.
+
+### Other agent tools
 
 The skill itself is Markdown instructions, accompanied by reproducible scripts. Any agent that can read files can use it, and local Python is **not a prerequisite for installation**:
 
@@ -91,12 +101,15 @@ The skill itself is Markdown instructions, accompanied by reproducible scripts. 
 
 ### Check that the scripts run
 
-To confirm the scripts run in your environment before spending a full research pass:
+To confirm the scripts run in your environment before spending a full research pass (change the path to your install location):
 
 ```bash
+cd ~/.claude/skills/equity-research
 python3 scripts/dcf.py --demo --language en
 python3 scripts/check_research_output.py --demo --language en
 ```
+
+The second command reports 1 `FORENSIC_PERIOD_NOT_CHECKED` item. That is expected, because the sample data has only quarters.
 
 ## Usage
 
@@ -120,7 +133,7 @@ You can also invoke the skill explicitly:
 |---|---|
 | Claude Code | `/equity-research analyze NVDA`, or "use the equity-research skill to research TSLA." |
 | Claude Desktop / Cowork | "Use the equity-research skill to tell me whether AAPL is worth buying." |
-| Codex CLI | "Read `skills/equity-research/SKILL.md` first, then analyze NVDA following it." |
+| Codex CLI | `$equity-research analyze NVDA`, or pick it from `/skills`. |
 | Other agents | "Read `skills/equity-research/SKILL.md` and follow its workflow strictly, then research \<ticker\>." |
 
 When no output format is specified, the report is delivered as **PDF** by default; you can ask for `.md`, `.docx`, or `.xlsx` (valuation workbook) in the request. The report language defaults to the user's request language or the current working conversation language, and can be explicitly set, e.g. "write the report in English" or "用中文输出".

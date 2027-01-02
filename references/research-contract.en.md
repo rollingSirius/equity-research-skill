@@ -21,7 +21,7 @@ A checkpoint proves only that the hashes of the files listed in it have not chan
 | Object | Required fields / discipline |
 |---|---|
 | manifest | report_id, ticker, listing, industry, language(zh/en), currency, unit, fiscal_year_end, accounting_basis, shares_basis, mode(full/earnings), coverage(initiation/update), price, price_currency, shares, price_timestamp, data_cutoff, published_at; optional secondary_industries (secondary appendix slugs for a multi-business group, at most three, whose KPIs are checked too); optional market_cap in price_currency, which must equal price×shares. currency is the statement currency; when price_currency differs from it, also required: fx_to_reporting (how many units of statement currency per 1 unit of quote currency), fx_timestamp (within 7 days), fx_source_id. All timestamps include a time zone. |
-| sources[] | id, url, locator (document/page/table), published_at, retrieved_at; a source's publication date cannot be later than the data cutoff. |
+| sources[] | id, url, locator (document/page/table), published_at, retrieved_at; a source's publication date cannot be later than the data cutoff; the optional name is the link text shown in the report, and without it the id is shown. |
 | facts[] | id, metric, value (a finite JSON number), period, unit, basis, source_id; monetary facts that correspond to the financial CSV must add financial_column, so that value, unit, basis and source are checked for the same period. Missing or estimated values must not pose as facts. |
 | claims[] | id, text, fact_ids[], rationale, invalidation; each core claim links to facts, keeping argument and raw data apart. |
 | decision | credibility(A/B/C/D), action(buy/hold/wait/reduce/avoid), intrinsic_value, market_direction(up/neutral/down/unavailable), claim_ids[], upside_invalidation, downside_invalidation. C prohibits buy; D must be avoid. |
@@ -103,7 +103,7 @@ Public basis for the formulas: [Damodaran on cash flows and discount rates](http
 
 The report keeps nine chapters, with second-level headings numbered `## 1. ...` to `## 9. ...`. Do not keep empty tables; write the reason and impact for missing items.
 
-Use `{{fact:fact-id}}` for key numbers in the text, `{{valuation:method}}` for valuation results and `{{decision}}` for the action line in chapter one. Binding yields the fact value/unit/source link and one consistent action. Write the core claims.text in the relevant chapters.
+Use `{{fact:fact-id}}` for key numbers in the text, `{{valuation:method}}` for valuation results and `{{decision}}` for the action line in chapter one. Binding yields the fact value/unit/source link and one consistent action. Every fact in the packet must be bound in the text at least once; for a DCF, per_share is the `weighted_per_share` printed by `dcf.py --json`. Before binding again after an edit, delete the old report.md. Write the core claims.text in the relevant chapters.
 
 ```bash
 python scripts/report_contract.py --packet packet.json --template report.template.md --output report.md

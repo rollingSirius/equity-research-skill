@@ -2,6 +2,7 @@ import contextlib
 import copy
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,7 +13,7 @@ sys.path[:0] = [str(ROOT / 'scripts'), str(ROOT / 'evals')]
 import check_research_output as checker
 import dcf
 from market_path import analyze
-from report_contract import validate_packet, verdict_labels, valuation_display
+from report_contract import bind_report, fact_display, validate_packet, verdict_labels, valuation_display
 from run_golden import packet, write_case
 
 
@@ -89,7 +90,40 @@ class CurrencyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             p = self.hk_packet(); args = write_case(td, p)
             validate_packet(p, td, args.report)  # 20 HKD x 0.5 = 10 USD against a value of 10: fairly valued
-            self.assertIn('(20.0000 HKD/share)', valuation_display(p['valuations'][0], p['manifest']))
+            self.assertIn('20.0 HKD', valuation_display(p['valuations'][0], p['manifest']))
+
+    def test_bound_figures_keep_full_precision_and_readable_form(self):
+        sources = {'s1': {'url': 'https://example.com/10q', 'name': 'Form 10-Q'}, 's2': {'url': 'https://example.com/b'}}
+        fact = {'value': 1381986, 'unit': 'million CNY', 'source_id': 's1'}
+        self.assertEqual('1,381,986 million CNY ([Form 10-Q](https://example.com/10q))', fact_display(fact, sources))
+        self.assertTrue(fact_display(dict(fact, value=115844.55, source_id='s2'), sources)
+                        .startswith('115,844.55 million CNY ([s2]('))
+        m = {'currency': 'USD', 'price_currency': 'USD', 'language': 'en'}
+        for value, shown in ((111.6472, '111.6'), (5.234, '5.23'), (0.12345, '0.1235')):
+            self.assertEqual(f'DCF: {shown} USD per share', valuation_display({'method': 'dcf', 'per_share': value}, m))
+
+    def test_english_decision_line_reads_as_words(self):
+        p = packet(); p['manifest']['language'] = 'en'
+        line = bind_report('{{decision}}', p).split('\n')[0]
+        self.assertIn('Investment action: wait and see', line)
+        self.assertIn('trading direction: cannot be determined', line)
+
+    def test_binding_errors_say_what_to_fix(self):
+        p = packet(); p['valuations'][0]['per_share'] = 12
+        with self.assertRaisesRegex(ValueError, r'dcf per_share is 12, recomputed 10\.0000'): validate_packet(p, '.')
+        with tempfile.TemporaryDirectory() as td:
+            p = packet(); args = write_case(td, p)
+            p['facts'] += [dict(p['facts'][0], id=i, value=v) for i, v in (('f2', 7), ('f3', 8))]
+            with self.assertRaisesRegex(ValueError, 'f2, f3'): validate_packet(p, td, args.report)
+
+    def test_json_output_gives_the_weighted_value(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / 'c.json'
+            path.write_text(json.dumps(config(scenarios=[{'name': 'a', 'prob': .25, 'fcf': [100] * 5},
+                                                         {'name': 'b', 'prob': .75, 'fcf': [200] * 5}])))
+            out = subprocess.run([sys.executable, str(ROOT / 'scripts/dcf.py'), '--config', str(path), '--json'],
+                                 capture_output=True, text=True, check=True).stdout
+        self.assertAlmostEqual(175, json.loads(out)['weighted_per_share'])
 
     def test_packet_rejects_inconsistent_quote_data(self):
         edits = [lambda p: p['manifest'].pop('price_currency'),

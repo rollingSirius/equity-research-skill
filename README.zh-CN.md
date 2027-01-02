@@ -79,9 +79,19 @@ git clone https://github.com/rollingSirius/equity-research-skill.git .claude/ski
 
 ### Claude Desktop / Cowork
 
-把本仓库打包为 zip，或下载 Release，在 **Settings -> Capabilities -> Skills** 中上传。
+1. 从[最新 Release](https://github.com/rollingSirius/equity-research-skill/releases/latest) 下载 `equity-research-skill-<版本>.zip`。不要用 GitHub 的 **Download ZIP**，它的文件夹名和技能名不一致。
+2. 在 **Settings -> Capabilities** 中打开代码执行与文件创建。
+3. 在 **Customize -> Skills** 中上传这个 zip，并确认技能已打开。
 
-### Codex / 其他 Agent 工具
+### Codex
+
+```bash
+git clone https://github.com/rollingSirius/equity-research-skill.git ~/.agents/skills/equity-research
+```
+
+如果技能没有出现，重启 Codex。
+
+### 其他 Agent 工具
 
 本技能主体是 Markdown 指令，并附带可复算脚本。任何能读取文件的 Agent 都可以使用；本地 Python **不是安装前提**：
 
@@ -91,12 +101,15 @@ git clone https://github.com/rollingSirius/equity-research-skill.git .claude/ski
 
 ### 确认脚本能运行
 
-想在跑完整研究之前，先确认脚本在你的环境能跑通：
+想在跑完整研究之前，先确认脚本在你的环境能跑通（路径换成你的安装位置）：
 
 ```bash
+cd ~/.claude/skills/equity-research
 python3 scripts/dcf.py --demo --language zh
 python3 scripts/check_research_output.py --demo --language zh
 ```
+
+第二条命令会报告 1 项 `FORENSIC_PERIOD_NOT_CHECKED`，这是示例数据只有季度造成的，属于正常结果。
 
 ## 使用
 
@@ -120,7 +133,7 @@ python3 scripts/check_research_output.py --demo --language zh
 |---|---|
 | Claude Code | `/equity-research 分析 NVDA`，或"用 equity-research 技能研究 TSLA"。 |
 | Claude Desktop / Cowork | "用 equity-research 技能帮我看看 AAPL 值不值得买"。 |
-| Codex CLI | "先读 `skills/equity-research/SKILL.md`，再按它分析 NVDA"。 |
+| Codex CLI | `$equity-research 分析 NVDA`，或在 `/skills` 中选择。 |
 | 其他 Agent | "先读取 `skills/equity-research/SKILL.md` 并严格按其流程执行，然后研究 <股票>"。 |
 
 未指明输出格式时，报告默认以 **PDF** 交付；可在请求中指明 `.md`、`.docx` 或 `.xlsx`（估值 workbook）。报告语言默认跟随用户请求语言或当前常用沟通语言，也可显式指定“用中文输出”或“write the report in English”。

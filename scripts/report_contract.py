@@ -227,7 +227,8 @@ def validate_packet(packet, root, report=None):
         else:
             actual = calculate(dict(config, method=method))['per_share']
         number(v['per_share'], 'valuation.per_share')
-        if abs(actual-v['per_share']) > max(.01, abs(actual)*.001): raise ValueError('valuation result does not recompute')
+        if abs(actual-v['per_share']) > max(.01, abs(actual)*.001):
+            raise ValueError(f'valuation result does not recompute: {method} per_share is {v["per_share"]}, recomputed {actual:.4f}')
         required_text(v['independence_rationale'], 'independence_rationale')
     # FCFE has no bridge: it already is an equity flow, so it is not compared.
     operating = [v for v in methods if v['method'] in {'sotp', 'nav'}
@@ -338,8 +339,8 @@ def validate_packet(packet, root, report=None):
         text = Path(report).read_text(encoding='utf-8')
         for c in claims.values():
             if c['text'] not in text: raise ValueError(f'claim {c["id"]} not reflected in report')
-        for f in facts.values():
-            if fact_display(f, sources) not in text: raise ValueError(f'fact {f["id"]} not bound to report')
+        unbound = [f['id'] for f in facts.values() if fact_display(f, sources) not in text]
+        if unbound: raise ValueError('fact not bound to report: ' + ', '.join(unbound))
         for v in methods:
             if valuation_display(v, m) not in text: raise ValueError('valuation result not bound to report')
         if decision_display(d) not in text: raise ValueError('report decision differs from packet')
@@ -359,7 +360,9 @@ def validate_packet(packet, root, report=None):
 
 
 def fact_display(f, sources):
-    return f'{f["value"]:g} {f["unit"]} ([{f["source_id"]}]({sources[f["source_id"]]["url"]}))'
+    # Full precision: a rounded or scientific-notation figure would misquote the filing.
+    source = sources[f['source_id']]
+    return f'{f["value"]:,} {f["unit"]} ([{source.get("name") or f["source_id"]}]({source["url"]}))'
 
 
 ACTIONS = {'买入': 'buy', '分批买入': 'buy', '持有': 'hold', '观望': 'wait', '减持': 'reduce', '规避': 'avoid',
@@ -376,10 +379,25 @@ def decision_display(d):
     return f'<!-- decision: {d["credibility"]}|{d["action"]}|{d["market_direction"]} -->'
 
 
+METHOD_NAMES = {'dcf': ('DCF', 'DCF'), 'residual_income': ('剩余收益', 'Residual income'), 'ddm': ('DDM', 'DDM'),
+                'sotp': ('分部估值', 'Sum of the parts'), 'nav': ('NAV', 'NAV'), 'rnpv': ('rNPV', 'rNPV'),
+                'multiple': ('倍数法', 'Multiple')}
+
+
+def per_share_text(value):
+    """One decimal, and more only where a low per-share value would lose its meaning."""
+    return f'{value:,.{1 if abs(value) >= 10 else 2 if abs(value) >= 1 else 4}f}'
+
+
 def valuation_display(v, manifest):
-    text = f'{v["method"]}: {v["per_share"]:.4f} {manifest["currency"]}/share'
+    chinese = manifest['language'] == 'zh'
+    def amount(value, currency):
+        return f'每股 {per_share_text(value)} {currency}' if chinese else f'{per_share_text(value)} {currency} per share'
+    name = METHOD_NAMES.get(v['method'], (v['method'], v['method']))[0 if chinese else 1]
+    text = name + ('：' if chinese else ': ') + amount(v['per_share'], manifest['currency'])
     if manifest['price_currency'] != manifest['currency']:
-        text += f' ({v["per_share"] / reporting_fx(manifest):.4f} {manifest["price_currency"]}/share)'
+        converted = amount(v['per_share'] / reporting_fx(manifest), manifest['price_currency'])
+        text += f'（{converted}）' if chinese else f' ({converted})'
     return text
 
 
@@ -414,8 +432,10 @@ def bind_report(template, packet):
         summary = (f'财报可信度：{d["credibility"]}｜投资动作：{labels[d["action"]]}｜'
                    f'内在价值判断：{INTRINSIC_ZH[d["intrinsic_value"]]}｜未来 1–3 个月市场交易方向：{directions[d["market_direction"]]}')
     else:
-        summary = (f'Credibility: {d["credibility"]} | Investment action: {d["action"]} | '
-                   f'Intrinsic value view: {d["intrinsic_value"]} | 1–3 month market trading direction: {d["market_direction"]}')
+        actions = {'wait': 'wait and see'}
+        directions = {'up': 'upward bias', 'neutral': 'neutral', 'down': 'downward bias', 'unavailable': 'cannot be determined'}
+        summary = (f'Credibility: {d["credibility"]} | Investment action: {actions.get(d["action"], d["action"])} | '
+                   f'Intrinsic value view: {d["intrinsic_value"]} | 1–3 month market trading direction: {directions[d["market_direction"]]}')
     text = text.replace('{{decision}}', summary + '\n' + decision_display(d))
     if '{{listings}}' in text: text = text.replace('{{listings}}', listing_display(packet))
     if re.search(r'\{\{(?:fact:|valuation:|decision|listings)', text): raise ValueError('unresolved binding placeholder')
@@ -434,7 +454,7 @@ if __name__ == '__main__':
         if args.template:
             if not args.output: raise ValueError('--output required')
             output = Path(args.output)
-            if output.exists(): raise ValueError('output already exists')
+            if output.exists(): raise ValueError(f'{output} already exists; delete it first to bind the template again')
             rendered = bind_report(Path(args.template).read_text(encoding='utf-8'), p)
             output.write_text(rendered, encoding='utf-8')
             print(json.dumps({'report_sha256': hashlib.sha256(output.read_bytes()).hexdigest()}))

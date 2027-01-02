@@ -737,7 +737,8 @@ if __name__ == "__main__":
             log = io.StringIO()
             with contextlib.redirect_stdout(log):
                 result = run(cfg)
-            print(json.dumps({'scenarios': result, 'calculation_log': log.getvalue()}, ensure_ascii=False, allow_nan=False))
+            weighted = sum(s.get('prob', 0) * result[s['name']]['per_share'] for s in cfg.get('scenarios', [])) if result else None
+            print(json.dumps({'scenarios': result, 'weighted_per_share': weighted, 'calculation_log': log.getvalue()}, ensure_ascii=False, allow_nan=False))
         else:
             run(cfg)
     except (ValueError, KeyError, TypeError, OverflowError, OSError) as e:

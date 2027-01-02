@@ -11,8 +11,11 @@ In order: verdict box → tearsheet → expectations-gap table. Within 60 second
 **Verdict box** (a block quote, on the first screen after the title):
 
 > **Intrinsic value view: Undervalued** | **1–3 month market trading direction: Upward bias** | **Investment action: Buy in tranches**
+>
 > (Valuation label from the calibration rule | Earnings credibility A | Confidence: Medium-high)
+>
 > One-sentence thesis: The market prices X as Y, but evidence Z shows...
+>
 > Fair value range $L–$H (current price $P, implied upside +a% ~ +b%) | Upside invalidation: ... | Downside invalidation: ...
 
 **Tearsheet** (one-page table): price/market cap/52-week range/key multiples/moat/earnings credibility/Top1 catalyst/Top1 upside invalidation/Top1 downside invalidation, each row with source + timestamp.
