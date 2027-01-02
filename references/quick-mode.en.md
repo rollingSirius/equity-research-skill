@@ -41,7 +41,7 @@ Give the number and source for any sign that is present; where no data was found
 - **Equity REITs**: implied long-term growth in dividends per share = cost of equity − dividend yield. Compare it with recent growth in AFFO per share, and state the share of AFFO paid out as dividends.
 - **Other cases**: for negative free cash flow, pharma companies without profits, miners and oil and gas producers, companies at a cyclical peak or trough, and holding groups that one cash flow cannot describe, write "Cannot tell", give the reason and suggest full research. Do not force a formula just to reach a conclusion.
 
-Take the discount rate from section 2 of `cost-of-capital.en.md`, and compute once at each end of the range in the same currency. g must not exceed the risk-free rate in the same currency. Compute the formulas for banks, insurers and REITs with one line of code, not in your head, and put the inputs on the page.
+Take the discount rate from section 2 of `cost-of-capital.en.md`, and compute once at each end of the range in the same currency; for Hong Kong stocks and ADRs of mainland businesses, replace the high end with the upper end of the HKD/USD range converted to RMB by the inflation gap, because low onshore rates alone make "Leans cheap" too easy to reach. g must not exceed the risk-free rate in the same currency. Compute the formulas for banks, insurers and REITs with one line of code, not in your head, and put the inputs on the page.
 
 **2.5 Derive the lean by rule.** There are two reference values: what the company actually achieved over the last 3 years, and company guidance or consensus. Compare revenue growth for ordinary companies, ROE for banks and insurers, and growth in AFFO per share for REITs.
 
