@@ -32,6 +32,12 @@ Research NVDA for me
 
 **3. Wait for the report.** It is delivered as PDF by default.
 
+**Short on time?** Ask for a quick take. You get a one-page preliminary look at what the current price requires of the company, compared with what it has done recently, and can then continue to the full report. It gives no fair value and no buy or sell call.
+
+```text
+Give me a quick take on Adobe
+```
+
 What to expect on a first run:
 
 | Question | Answer |
@@ -282,6 +288,7 @@ equity-research-skill/
 ├── references/                     # Each guide has a Chinese version (x.md) and an English version (x.en.md)
 │   ├── workflow.md                 # Full workflow: discipline + six steps + self-check
 │   ├── report-template.md          # Nine-chapter report template and table skeletons
+│   ├── quick-mode.md               # Quick mode: a one-page preliminary look, only when asked for
 │   ├── earnings-mode.md            # Deep earnings mode: coverage routing, analysis protocol, model-change bridge, nine-chapter template
 │   ├── expectations-investing.md   # Expectations gap as the spine: reverse DCF, PVGO, gap table, independent-view test
 │   ├── forensic-accounting.md      # Earnings-quality review: accruals, M-Score, red flags, credibility grading

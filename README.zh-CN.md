@@ -32,6 +32,12 @@ git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/s
 
 **3. 等待报告。** 默认以 PDF 交付。
 
+**想先看个大概？** 说“快速看一下”，就会得到一页初步判断：现价要求公司做到什么，和它近期的实际表现相比是否苛刻。之后可以继续做完整研报。快速模式不给估值区间，也不给买卖建议。
+
+```text
+快速看一下 Adobe
+```
+
 首次使用值得先知道的几件事：
 
 | 问题 | 说明 |
@@ -282,6 +288,7 @@ equity-research-skill/
 ├── references/                     # 每份指南都有中文版（x.md）和英文版（x.en.md）
 │   ├── workflow.md                 # 完整工作流程：纪律 + 六步 + 自检
 │   ├── report-template.md          # 九章报告模板与表格骨架
+│   ├── quick-mode.md               # 快速模式：一页初步判断，仅在用户明确要求时使用
 │   ├── earnings-mode.md            # 深度财报模式：覆盖分流、财报分析协议、模型变动桥与九章模板
 │   ├── expectations-investing.md   # 预期差分析主线：反向 DCF、PVGO、预期差表、独立观点检验
 │   ├── forensic-accounting.md      # 财报质量核查：应计、M-Score、红旗与可信度分级
