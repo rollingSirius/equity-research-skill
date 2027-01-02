@@ -1,0 +1,43 @@
+name: Feedback
+description: Tell us what broke, what looks wrong or what is missing. Takes about a minute.
+title: "Feedback: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Please leave out API keys, account details and your own holdings, and check screenshots and attached reports for them too.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about?
+      options:
+        - Something broke or would not install
+        - A number, source or conclusion looks wrong
+        - Something is missing
+        - Something is confusing
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, or what would you like?
+      description: One or two sentences are enough. If you saw an error message, paste it here. If a number is wrong, say which one and where you found the right one.
+    validations:
+      required: true
+  - type: input
+    id: request
+    attributes:
+      label: What did you ask for?
+      description: Optional. The company and your request help us reproduce the problem.
+      placeholder: Research NVDA for me
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Where do you use the skill?
+      description: Optional.
+      options:
+        - Claude Code
+        - Claude app or Cowork
+        - Codex
+        - Another tool

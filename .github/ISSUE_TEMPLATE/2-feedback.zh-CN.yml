@@ -1,0 +1,43 @@
+name: 反馈（中文）
+description: 告诉我们哪里出错、哪里不对或缺少什么，大约一分钟填完。
+title: "反馈："
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **本页内容公开可见。** 请不要填写 API 密钥、账户信息或个人持仓，截图和附上的报告也请先检查一遍。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 属于哪一类？
+      options:
+        - 运行出错或装不上
+        - 数字、来源或结论不对
+        - 缺少某项内容或功能
+        - 看不懂或不好用
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 发生了什么，或者你希望有什么？
+      description: 一两句话就够。有报错信息请贴在这里；数字不对的话，请写明是哪个数字、正确的数字出自哪里。
+    validations:
+      required: true
+  - type: input
+    id: request
+    attributes:
+      label: 你当时的请求是什么？
+      description: 选填。写上公司和请求原文，方便我们重现问题。
+      placeholder: 帮我研究一下 NVDA
+  - type: dropdown
+    id: tool
+    attributes:
+      label: 你在哪里使用这个技能？
+      description: 选填。
+      options:
+        - Claude Code
+        - Claude 应用或 Cowork
+        - Codex
+        - 其他工具

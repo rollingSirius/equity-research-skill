@@ -50,6 +50,8 @@ git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/s
 | 必须装本地 Python 吗？ | 不必。脚本可以在 Agent 自带的代码环境里运行。 |
 | 需要数据账号吗？ | 不需要。技能使用公开来源和你已连接的数据源。研究美股时，也可以接入 [SoSoValue](https://sosovalue.com/developer)，获取分析师预期、目标价和历史 EPS。免费版无需绑卡，美股历史行情为 1 年，不可商用或再分发。可查询的内容取决于你的方案和连接器。见[接入方法与限制](references/data-sources.md#sosovalue-setup)。 |
 
+**遇到问题或缺少功能？** 填写[反馈表](https://github.com/rollingSirius/equity-research-skill/issues/new?template=2-feedback.zh-CN.yml)（[English](https://github.com/rollingSirius/equity-research-skill/issues/new?template=1-feedback.en.yml)）。大约一分钟填完，需要 GitHub 账号，内容公开可见。
+
 ## 示例报告
 
 | 公司 | 价格日期当天的结论 | PDF | Markdown |
