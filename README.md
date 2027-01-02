@@ -6,6 +6,8 @@
 
 Author: [@rollingSirius](https://x.com/rollingSirius)
 
+Sponsored by [SoSoValue Develop](https://sosovalue.com/developer)
+
 中文文档：[README.zh-CN.md](README.zh-CN.md)
 
 **Possibly the deepest AI equity-research skill.**
