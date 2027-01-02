@@ -71,7 +71,7 @@
 1. 在支持 Streamable HTTP 和 OAuth 的 AI 工具中添加 [SoSoValue 官方 MCP 连接器](https://github.com/sosovalue-open/.github/blob/main/mcp/README.md)，地址为 `https://mcp.sosovalue.com/mcp`。
 2. 在浏览器打开的 SoSoValue 授权页登录。如需 [API Key](https://sosovalue.com/developer/console/keys)，只在该页面填写，不要发到对话里或写进共享配置文件。
 3. 刷新工具列表，确认有所需的只读行情或财务工具。官方连接器页面没有列出是否包含预期和目标价工具，以实际工具列表为准。没有对应工具时，用第 4 步，或按上表选用其他来源。
-4. 也可以不用连接器，直接调用 API：用户在对话之外把密钥设为环境变量 `SOSO_API_KEY`，AI 用请求头 `x-soso-api-key` 访问 `https://openapi.sosovalue.com/openapi/v3`。只引用变量名，不打印、不保存密钥。运行环境须允许访问该域名。预期和目标价已用此方式实测，连接器登录后的工具尚未实测。
+4. 也可以不用连接器，直接调用 API：用户在对话之外把密钥设为环境变量 `SOSO_API_KEY`，AI 用请求头 `x-soso-api-key` 访问 `https://openapi.sosovalue.com/openapi/v3`。仅在该变量已设置时使用；未设置就改用其他来源，不索要密钥。只引用变量名。不打印、不保存密钥，不把它写进网址、文件、日志或报告；只发送到该域名，不跟随跳转到其他域名。运行环境须允许访问该域名。预期和目标价已用此方式实测，连接器登录后的工具尚未实测。
 
 #### 何时提及
 
