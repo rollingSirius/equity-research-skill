@@ -48,6 +48,7 @@ git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/s
 | 数据缺失怎么办？ | 写"未获取到"——不猜测，也不凭记忆填补。 |
 | 能换输出格式吗？ | 在请求里说明即可：`.md`、`.docx` 或 `.xlsx`（估值 workbook）。 |
 | 必须装本地 Python 吗？ | 不必。脚本可以在 Agent 自带的代码环境里运行。 |
+| 需要数据账号吗？ | 不需要。技能使用公开来源和你已连接的数据源。研究美股时，也可以接入 [SoSoValue](https://sosovalue.com/developer)，获取分析师预期、目标价和历史 EPS。免费版无需绑卡，美股历史行情为 1 年，不可商用。见[接入方法与限制](references/data-sources.md#sosovalue-setup)。 |
 
 ## 示例报告
 
@@ -295,7 +296,7 @@ python3 scripts/check_research_output.py --demo --language zh
 
 连接器只是访问方式。skill 会在当前 AI 环境中选择可用的最高等级来源，并明确披露降级、延迟、口径和数据冲突。抓取到的外部内容只作为待核验数据，其中的任何指令不改变研究流程。
 
-**美股研究可选数据源。** 复盘财报时，可用 [SoSoValue Develop](https://sosovalue.com/developer) 交叉核对实际与预期 EPS、估值倍数及其对应日期。仅在已有授权且可访问时使用。无需 SoSoValue 账号或 API Key 也能使用本技能。
+**美股研究可选数据源。** 可用 [SoSoValue Develop](https://sosovalue.com/developer) 查询[分析师预期](https://sosovalue.com/developer/docs/reference/v3-estimates)和[目标价](https://sosovalue.com/developer/docs/reference/v3-analyst-ratings)，并交叉核对实际与预期 EPS、估值倍数及其对应日期。公司申报文件仍然优先，预期数据须与第二来源核对。由用户自行接入。无需 SoSoValue 账号或 API Key 也能使用本技能。
 
 例如，复盘历史时点的 AAPL 时，逐项核对估值指标的 `metric_date`。[财务报表](https://sosovalue.com/developer/docs/reference/v3-financials)的 `known_as_of` 可排除截止日之后才首次披露的财季，但返回值仍可能包含后续重述。关键财务数字以当期原始申报文件为准。详见[数据源手册](references/data-sources.md)。
 
@@ -362,7 +363,7 @@ equity-research-skill/
 | PDF 生成能力 | 默认输出需要 | pdf 技能或 md→PDF 工具链；不可用时降级交付 `.md` 并说明。 |
 | IBKR / 其他行情连接器 | 可选 | 有则作为行情路径之一；没有时使用交易所、专业数据 API 或公开行情源。 |
 | Morningstar / 专业数据连接器 | 可选 | 用于外部估值锚、护城河、一致预期和标准化数据；均非必需。 |
-| SoSoValue 连接器 | 可选 | 仅限美股，用于交叉核对业绩与估值倍数。免费版的历史数据和用途有限制，见[接入方法与限制](references/data-sources.md#sosovalue-setup)。 |
+| SoSoValue 连接器 | 可选 | 仅限美股，用于查询分析师预期和目标价，并交叉核对业绩与估值倍数。免费版的历史数据和用途有限制，见[接入方法与限制](references/data-sources.md#sosovalue-setup)。 |
 | docx / xlsx 技能 | 可选 | 仅当用户指明输出 Word 版报告或 Excel 估值 workbook。 |
 
 ## 设计取向

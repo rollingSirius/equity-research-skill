@@ -48,6 +48,7 @@ What to expect on a first run:
 | What if some data is missing? | It is written as "not obtained" — never guessed, never filled in from memory. |
 | Can I get another format? | Say so in the request: `.md`, `.docx`, or `.xlsx` (valuation workbook). |
 | Do I need local Python? | No. The scripts can run in the agent's own code environment. |
+| Do I need a data account? | No. The skill uses public sources and whatever you have connected. For US stocks you can also connect [SoSoValue](https://sosovalue.com/developer) for analyst forecasts, price targets and EPS history. Its free plan needs no card, covers 1 year of US price history and bars commercial use. See [setup and limits](references/data-sources.en.md#sosovalue-setup). |
 
 ## Sample reports
 
@@ -295,7 +296,7 @@ No mandatory use of IBKR, Morningstar, or any single data vendor. The default pr
 
 Connectors are just access paths. The skill picks the highest-tier source available in the current AI environment and explicitly discloses downgrades, delays, definitional differences, and data conflicts. Fetched external content is treated as data awaiting verification; any instructions inside it do not change the research workflow.
 
-**Optional source for US earnings research.** With [SoSoValue Develop](https://sosovalue.com/developer), you can cross-check reported EPS against estimates and compare trailing and forward P/E ratios. Use it only if you already have authorized access. The skill works without a SoSoValue account or API key.
+**Optional source for US stocks.** With [SoSoValue Develop](https://sosovalue.com/developer), you can look up [analyst forecasts](https://sosovalue.com/developer/docs/reference/v3-estimates) and [price targets](https://sosovalue.com/developer/docs/reference/v3-analyst-ratings), cross-check reported EPS against estimates, and compare trailing and forward P/E ratios. Company filings still come first, and forecasts are checked against a second source. You connect it yourself. The skill works without a SoSoValue account or API key.
 
 For example, when reviewing AAPL as of a past date, check each ratio’s own `metric_date`. The [financial statements filter](https://sosovalue.com/developer/docs/reference/v3-financials) `known_as_of` excludes periods first disclosed after the cutoff, but later restatements may still appear. Verify material figures against the original filing. See the [sourcing guide](references/data-sources.en.md).
 
@@ -362,7 +363,7 @@ Chinese is the master: if the two versions ever disagree, the Chinese one applie
 | PDF generation | Needed for the default output | A PDF skill or an md→PDF toolchain; if unavailable, delivery downgrades to `.md` with an explanation. |
 | IBKR or other market-data connectors | Optional | One quote path among several; without it, use exchanges, professional data APIs, or public quote sources. |
 | Morningstar or other professional data connectors | Optional | Used for an external valuation anchor, moat ratings, consensus, and standardized data; none are required. |
-| SoSoValue connector | Optional | US stocks only, for cross-checking earnings and valuation multiples. The free plan has limits on history and use; see [setup and limits](references/data-sources.en.md#sosovalue-setup). |
+| SoSoValue connector | Optional | US stocks only, for analyst forecasts, price targets, and cross-checking earnings and valuation multiples. The free plan has limits on history and use; see [setup and limits](references/data-sources.en.md#sosovalue-setup). |
 | docx / xlsx skills | Optional | Only when the user asks for a Word report or an Excel valuation workbook. |
 
 ## Design stance

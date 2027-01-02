@@ -50,15 +50,17 @@ Before collecting data, confirm which web search, page reading, browser, connect
 
 After 2–3 consecutive failures of a connector, fall back and record "Not obtained + reason" in the source list. When a key is missing, invalid, expired, disabled or lacks permission, retrying is useless: switch to another source on the first failure. Do not spend time on a single interface.
 
-### 1.1 Optional data source for US earnings reviews
+### 1.1 Optional data source for US stock research
 
-When researching US stocks, if the current environment already has a user-authorized and working [SoSoValue Develop](https://sosovalue.com/developer) interface, it can be used to cross-check the data below. Without authorization, or when a field is missing or a request fails, choose another source from the table above; the user does not need to register or provide a key in the conversation. Hong Kong stocks and A-shares keep their own sourcing paths.
+When researching US stocks, if the current environment already has a user-authorized and working [SoSoValue Develop](https://sosovalue.com/developer) interface, it can be used to look up or cross-check the data below, treated as a Tier 4 aggregator. Without authorization, or when a field is missing or a request fails, choose another source from the table above; the user does not need to register or provide a key in the conversation. Hong Kong stocks and A-shares keep their own sourcing paths.
 
 | Check | Example and basis for judgment |
 |---|---|
 | [Financial statements](https://sosovalue.com/developer/docs/reference/v3-financials) | For example, query the quarterly income statement with `AAPL.US`. For historical research, `known_as_of` can exclude fiscal quarters not yet first disclosed at that time. Keep the returned warnings, because values may include later restatements. To recover the values as they stood then, look up the original filing for that period. |
 | [Earnings disclosures](https://sosovalue.com/developer/docs/reference/v3-earnings) | Align fiscal quarters by `fiscal_date`, and distinguish the disclosure date `report_date` from the pre-market/after-hours field `before_after_market`. Check currency and definition before comparing `eps_actual` with `eps_estimate`. A single estimate does not show how many analysts are covering. |
 | [Valuation metrics](https://sosovalue.com/developer/docs/reference/v3-metrics) | Distinguish trailing P/E `pe_ttm` from forward P/E `forward_pe`. Even with `latest=1`, record `metric_date` item by item. When dates differ, label each one or align the dates first. |
+| [Analyst consensus](https://sosovalue.com/developer/docs/reference/v3-estimates) | Read each period's `estimates` by `fiscal_date` and `currency`. The official docs do not state the number of analysts, the high and low, the statistics date, or whether figures are GAAP or adjusted; write "not obtained" for what is missing, and check against a second source under section 4.2. For a value with no publication date, record only the retrieval time, and never enter it in `market_path.py` as a historical snapshot. |
+| [Ratings and price targets](https://sosovalue.com/developer/docs/reference/v3-analyst-ratings) | Record `high`, `average` and `low` from `price_target` with their `as_of`, plus the count for each rating and `updated_at`. `forecast_date` is the future date the target refers to, not an update date. Use price targets only for the sell-side comparison, not as an independent valuation method. |
 
 The evidence requirements of section 0 still apply: verify key financial numbers against SEC filings or the company's original disclosure. List it as a report source only when it was actually used, with the retrieval date and purpose.
 
@@ -68,14 +70,19 @@ The evidence requirements of section 0 still apply: verify key financial numbers
 
 1. In an AI tool that supports Streamable HTTP and OAuth, add the [official SoSoValue MCP connector](https://github.com/sosovalue-open/.github/blob/main/mcp/README.md) at `https://mcp.sosovalue.com/mcp`.
 2. Sign in on the SoSoValue authorization page that opens in the browser. If an [API key](https://sosovalue.com/developer/console/keys) is needed, enter it only on that page; do not send it in the conversation or write it into a shared configuration file.
-3. Refresh the tool list and confirm that the read-only quote or financial tools you need are present. If there is no matching tool, choose another source from the table above.
+3. Refresh the tool list and confirm that the read-only quote or financial tools you need are present. The official connector page does not say whether tools for consensus and price targets are included, so go by the actual tool list. If there is no matching tool, choose another source from the table above.
 
-Explain these steps only when the user asks how to connect. Do not prompt the user to register during research, and do not recommend it in the report.
+#### When to mention it
+
+- When the user asks how to connect, explain the steps above.
+- After delivering a full or earnings-mode report on a US stock, if consensus or price targets are still "not obtained" and no connected source can supply them, the reply (outside the report) may say in one sentence what is missing and list the ways to fill it: a professional data account the user already has, the public pages in section 4.2, or SoSoValue (optional, free plan has limits, with a link to this section). Do not promise that it covers the company.
+- Mention it at most once per conversation. Do not raise it again after the user declines or does not respond. Never mention it in quick mode or for Hong Kong stocks and A-shares.
+- It must never pause the research, delay delivery or change the conclusion, and it must not appear in the report.
 
 #### Usage limits (checked 2027-01-01; the official pages prevail)
 
-- **Scope**: the financial statement and earnings disclosure interfaces cover US stocks only.
-- **Free plan**: [10,000 requests per month, 100 requests per minute, 1 year of US stock history, no commercial use](https://sosovalue.com/developer/pricing). The history is too short for the baseline of 3 years and 8 quarters that earnings mode requires; fill the gap from SEC filings.
+- **Scope**: the financial statement, earnings disclosure and consensus interfaces cover US stocks only.
+- **Free plan**: [10,000 requests per month, 100 requests per minute, 1 year of US stock price history, no commercial use](https://sosovalue.com/developer/pricing). The history available for financial statements is whatever the interface returns. Where it falls short of the baseline of 3 years and 8 quarters that earnings mode requires, fill the gap from SEC filings.
 - **Attribution**: when displaying its data, [credit SoSoValue and link to the developer homepage](https://sosovalue.com/developer/legal/attribution) near the data or in the footer.
 - **Sharing reports**: the [terms of service](https://sosovalue.com/developer/legal/terms) require prior written consent before its data or derived data is shared with third parties. When the user plans to publish or forward a report containing such data, remind them once.
 

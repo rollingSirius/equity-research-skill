@@ -50,15 +50,17 @@
 
 连接器连续失败 2–3 次后降级，并在来源清单记录“未获取到 + 原因”。密钥缺失、无效、过期、停用或无权限时，重试无效，第一次失败就改用其他来源。不要把时间耗在单一接口上。
 
-### 1.1 美股财报复盘的可选数据源
+### 1.1 美股研究的可选数据源
 
-研究美股时，若当前环境已有用户授权且可用的 [SoSoValue Develop](https://sosovalue.com/developer) 接口，可用它交叉核对以下数据。没有授权、字段缺失或请求失败时，按上表选用其他来源，无需用户注册或在对话中提供密钥。港股和 A 股沿用各自的取数路径。
+研究美股时，若当前环境已有用户授权且可用的 [SoSoValue Develop](https://sosovalue.com/developer) 接口，可用它查询或交叉核对以下数据，按 Tier 4 聚合来源处理。没有授权、字段缺失或请求失败时，按上表选用其他来源，无需用户注册或在对话中提供密钥。港股和 A 股沿用各自的取数路径。
 
 | 核查任务 | 示例与判断依据 |
 |---|---|
 | [财务报表](https://sosovalue.com/developer/docs/reference/v3-financials) | 例如用 `AAPL.US` 查询季度利润表。历史研究可用 `known_as_of` 排除当时尚未首次披露的财季。保留返回的警告，数值可能含后续重述。若要复原当时的数值，查当期原始申报文件。 |
 | [业绩披露](https://sosovalue.com/developer/docs/reference/v3-earnings) | 按 `fiscal_date` 对齐财季，区分披露日 `report_date` 和盘前盘后 `before_after_market`。先核对币种和口径，再比较 `eps_actual` 与 `eps_estimate`。单条预期值无法说明分析师覆盖人数。 |
 | [估值指标](https://sosovalue.com/developer/docs/reference/v3-metrics) | 区分滚动市盈率 `pe_ttm` 和预期市盈率 `forward_pe`。即使使用 `latest=1`，也逐项记录 `metric_date`。日期不同时，分别标注或先对齐日期。 |
+| [分析师一致预期](https://sosovalue.com/developer/docs/reference/v3-estimates) | 按 `fiscal_date` 和 `currency` 读取各期 `estimates`。官方文档未说明覆盖家数、高低值、统计日期以及 GAAP 或调整后口径，缺少的项目写“未获取到”，并按 4.2 节用第二来源核对。没有发布日期的数值只记抓取时间，不得当作历史快照填入 `market_path.py`。 |
+| [评级与目标价](https://sosovalue.com/developer/docs/reference/v3-analyst-ratings) | 记录 `price_target` 的 `high`、`average`、`low` 及其 `as_of`，以及各评级家数和 `updated_at`。`forecast_date` 是目标价对应的未来日期，不是更新日期。目标价只用于卖方观点对比，不作为独立估值方法。 |
 
 沿用第 0 节的证据要求，关键财务数字回到 SEC 申报文件或公司原始披露核验。仅在实际使用时列入报告来源，注明取数日期和用途。
 
@@ -68,14 +70,19 @@
 
 1. 在支持 Streamable HTTP 和 OAuth 的 AI 工具中添加 [SoSoValue 官方 MCP 连接器](https://github.com/sosovalue-open/.github/blob/main/mcp/README.md)，地址为 `https://mcp.sosovalue.com/mcp`。
 2. 在浏览器打开的 SoSoValue 授权页登录。如需 [API Key](https://sosovalue.com/developer/console/keys)，只在该页面填写，不要发到对话里或写进共享配置文件。
-3. 刷新工具列表，确认有所需的只读行情或财务工具。没有对应工具时，按上表选用其他来源。
+3. 刷新工具列表，确认有所需的只读行情或财务工具。官方连接器页面没有列出是否包含预期和目标价工具，以实际工具列表为准。没有对应工具时，按上表选用其他来源。
 
-仅在用户询问如何接入时说明以上步骤。研究过程中不主动提示注册，也不在报告中推荐。
+#### 何时提及
+
+- 用户询问如何接入时，说明以上步骤。
+- 美股完整报告或财报模式交付后，如果一致预期或目标价仍为“未获取到”，且当前没有已连接的来源能提供，可在回复中（报告之外）用一句话说明缺了什么，并列出可补充的途径：用户已有的专业数据账号、4.2 节的公开页面，或 SoSoValue（可选，免费版有限制，附本节链接）。不保证其覆盖该公司。
+- 同一对话最多提一次。用户拒绝或未回应后不再提。快速模式、港股和 A 股不提。
+- 不得因此暂停研究、推迟交付或改变结论，也不得写进报告。
 
 #### 使用限制（2027-01-01 查阅，以官方页面为准）
 
-- **范围**：财务报表、业绩披露接口仅覆盖美股。
-- **免费版**：[每月 10,000 次、每分钟 100 次请求，美股历史 1 年，不可商用](https://sosovalue.com/developer/pricing)。历史长度不足以建立财报模式要求的 3 年、8 个季度基线，缺口用 SEC 申报文件补齐。
+- **范围**：财务报表、业绩披露和一致预期接口仅覆盖美股。
+- **免费版**：[每月 10,000 次、每分钟 100 次请求，美股历史行情 1 年，不可商用](https://sosovalue.com/developer/pricing)。财务报表的可用历史以接口返回为准。不足财报模式要求的 3 年、8 个季度基线时，用 SEC 申报文件补齐。
 - **署名**：展示其数据时，在数据附近或页脚[注明 SoSoValue 并链接到开发者主页](https://sosovalue.com/developer/legal/attribution)。
 - **分享报告**：[服务条款](https://sosovalue.com/developer/legal/terms)要求，向第三方分享其数据或衍生数据须事先取得书面同意。用户打算公开或转发含此类数据的报告时，提醒一次。
 
