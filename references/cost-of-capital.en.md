@@ -12,7 +12,7 @@ Principle: the discount rate is an "opportunity cost", not a "tuning knob". **Wi
 
 ## 2. Reference anchors (only to test the result of section 1, not to replace it)
 
-**Fix the currency first, then compare levels.** The discount rate must be in the same currency as the cash flows; discount rates in different currencies cannot be compared directly. The table below is computed as `risk-free rate + β × ERP`; recompute it when rates or the ERP change, and do not reuse old values.
+**Fix the currency first, then compare levels.** The discount rate must be in the same currency as the cash flows; discount rates in different currencies cannot be compared directly. The table below is computed as `risk-free rate + β × ERP`; recompute it when rates or the ERP change, and do not reuse old values: when the parameters are more than 3 months old, or the day's 10-year government bond yield differs from the table by more than 0.3pp, recompute both ends with that day's yield and the latest ERP over the same β range, and state the new parameters and dates; this applies to quick mode too.
 
 | Market/type | Cost of equity reference | Currency | Calculation at the end of 2026 |
 |---|---|---|---|

@@ -24,9 +24,9 @@ python scripts/research_delivery.py status --root work/ACME
 | sources[] | id, url, locator（文件/页/表）, published_at, retrieved_at；来源发布日期不能晚于数据截止时间；可选 name 是正文链接显示的名称，缺省时显示 id。 |
 | facts[] | id, metric, value（有限 JSON 数字）, period, unit, basis, source_id；对应财务 CSV 的金额事实必须增加 financial_column，以同财期核对数值、单位、口径和来源。不能用缺失值、估计值冒充事实。 |
 | claims[] | id, text, fact_ids[], rationale, invalidation；每个核心论点关联事实，论证与原始数据分开。 |
-| decision | credibility(A/B/C/D), action(buy/hold/wait/reduce/avoid), intrinsic_value, market_direction(up/neutral/down/unavailable), claim_ids[], upside_invalidation, downside_invalidation。C 禁止 buy；D 必须 avoid。 |
+| decision | credibility(A/B/C/D), action(buy/hold/wait/reduce/avoid), intrinsic_value, market_direction(up/neutral/down/unavailable), claim_ids[], upside_invalidation, downside_invalidation。C 禁止 buy；D 必须 avoid；buy 须对应低估或显著低估的标签，A/H 逐个市场核对。 |
 | valuations[] | method, inputs, per_share, fact_ids[], independence_rationale；至少两个不同且适用的方法，脚本复算结果，输入 currency/unit/shares 与 manifest 一致。 |
-| value_range（可选） | low, high, rationale；缺省使用各方法每股值的最小/最大值。value_range 用报表币种。intrinsic_value 使用 significantly undervalued / undervalued / fairly valued / overvalued / significantly overvalued，由该区间与换算后的现价按标定规则核对；正文每一处内在价值判断都须与它一致。 |
+| value_range（可选） | low, high, rationale；缺省使用各方法每股值的最小/最大值；自定区间须与这一跨度有重叠。value_range 用报表币种。intrinsic_value 使用 significantly undervalued / undervalued / fairly valued / overvalued / significantly overvalued，由该区间与换算后的现价按标定规则核对；正文每一处内在价值判断都须与它一致。 |
 | market_implied | variable, value, rationale, source_id；解释从现价反推了什么。非 DCF 行业可反推 P/TBV、成功率、cap rate 等，不强制反向 DCF。该推导仍须人工核对。 |
 | checks[] | id, status, reason；id 至少含 accruals, cash_conversion, m_score, receivables, governance, coverage。status 只能 verified/not_checked/not_applicable；verified 需 source_ids，not_checked 需 impact。 |
 | market_path | 按 `market-path.md` 的输入对象；缺数据必须显式 unavailable，不能伪造概率。 |
@@ -53,7 +53,7 @@ A/H 对比设置 `manifest.cross_listing_comparison: true`，增加 `listings[]`
 
 数值列沿用检查器：revenue, gross_profit, net_income, cfo, capex, fcf, shares, eps, total_assets, receivables, ppe, current_assets, depreciation, sga, total_liabilities 等。统一数值单位，期末资产不能和期间平均股数混淆；禁止带金额单位的模糊字符串。
 
-同比按同频率、同财期上一年匹配；季度环比按前一季度匹配。重复、乱序、缺期单独提示，不用行号替代时间。完整首次覆盖要求 5 个财年及 8 个季度；财报首次覆盖要求 3 个财年及 8 个季度。新上市公司不足时写 `coverage_exception: {reason, impact}`，动作不能 buy；其他未核查项仍须披露，不能宣称已完成全部质量检查。
+同比按同频率、同财期上一年匹配；季度环比按前一季度匹配。重复、乱序、缺期单独提示，不用行号替代时间。完整首次覆盖要求 5 个财年及 8 个季度；财报首次覆盖要求 3 个财年及 8 个季度。只披露半年报和年报的公司（常见于港股）在 manifest 写 `interim_frequency: "half-year"`，用 4 个半年度（`2025H1`、`2025H2`；下半年由全年减上半年得出）代替 8 个季度。新上市公司不足时写 `coverage_exception: {reason, impact}`，动作不能 buy；其他未核查项仍须披露，不能宣称已完成全部质量检查。
 
 累计数转单季，只对明确指定的可加总流量做差分：
 
@@ -111,9 +111,9 @@ python scripts/report_contract.py --packet packet.json --template report.templat
 python scripts/check_research_output.py --report report.md --financials financials.csv --packet packet.json --industry saas --language zh --delivery
 ```
 
-`--delivery` 不要求单独 assumptions 文件，packet 中的每种估值都会复算；单独调试仍可用 `--assumptions`。P0/P1/P2 阻止完整交付，P3 提供状态。URL 存在、哈希匹配和公式可复算都不证明事实真实或论证合理，仍须逐项阅读原文及反方审核，尤其核查人工 market_implied 和 not_applicable 理由。
+`--delivery` 不要求单独 assumptions 文件，packet 中的每种估值都会复算，DCF 的情景概率、证据强度、折现率和永续 g 也一并检查；单独调试仍可用 `--assumptions`。P0/P1/P2 阻止完整交付，P3 提供状态。URL 存在、哈希匹配和公式可复算都不证明事实真实或论证合理，仍须逐项阅读原文及反方审核，尤其核查人工 market_implied 和 not_applicable 理由。
 
-财务红旗本身不是报告生成错误。C/D 报告可增加 `risk_responses[]: {code, interpretation, action_impact}`，在正文逐字披露解释及动作影响后，把已处理的经济风险提示保留为 P3（仍显示原严重性）；只适用于应计/现金转换/应收/递延/M-Score 风险代码。错数、缺数据、零分母、口径错误和前视偏差不能用此机制豁免。
+财务红旗本身不是报告生成错误。B/C/D 报告可增加 `risk_responses[]: {code, interpretation, action_impact}`，在正文逐字披露解释及动作影响后，把已处理的经济风险提示保留为 P3（仍显示原严重性）；只适用于应计/现金转换/应收/递延/M-Score 风险代码。B 级最多处理两类轻度红旗，高应计只能出现一次；M-Score 越限须评 C 或 D。错数、缺数据、零分母、口径错误和前视偏差不能用此机制豁免。
 
 PDF 使用宿主可用工具生成后：
 

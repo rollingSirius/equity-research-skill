@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 from financial_periods import period_key, previous, validate_periods, gaps
 from report_contract import tables, populated, report_problems, validate_packet, clause_labels, verdict_labels
-from research_common import read_json, timestamp, iso_date, source_url, reporting_price, say, show_label, using_language, argv_language
+from research_common import simplified, read_json, timestamp, iso_date, source_url, reporting_price, say, show_label, using_language, argv_language
 from dcf import validate_config
 from industry_valuation import calculate as industry_calculate
 
@@ -311,7 +311,8 @@ def load_csv(path: str) -> Tuple[List[Dict[str, str]], Dict[str, str]]:
     with open(path, "r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         rows = list(reader)
-    aliases = {norm_key(k): k for k in (reader.fieldnames or [])}
+        names = reader.fieldnames or []  # read while the file is open, or an empty file raises an unrelated error
+    aliases = {norm_key(k): k for k in names}
     return rows, aliases
 
 
@@ -334,7 +335,7 @@ def check_report(
     industries: Optional[Sequence[str]] = None,
     language: str = "auto",
 ) -> None:
-    text = load_text(path)
+    text = simplified(load_text(path))
     lower = text.lower()
 
     check_language_consistency(text, language, path, issues)
@@ -447,8 +448,8 @@ def check_report(
                 )
 
 
-def check_assumptions(path: str, issues: List[Issue]) -> Dict:
-    cfg = load_json(path)
+def check_assumptions(path: str, issues: List[Issue], cfg: Optional[Dict] = None) -> Dict:
+    cfg = load_json(path) if cfg is None else cfg
     try:
         if cfg.get('method', 'dcf') != 'dcf':
             industry_calculate(cfg)
@@ -478,6 +479,11 @@ def check_assumptions(path: str, issues: List[Issue]) -> Dict:
         if not -0.02 <= g <= 0.05:
             add(issues, "P2", "DCF_TERMINAL_G_UNUSUAL", say("永续增长率 g 超出常见区间，请确认长期名义增长锚。",
                                                             "Terminal growth g is outside the usual range; confirm the long-term nominal growth anchor."), f"g={pct(g)}", path)
+
+    risk_free = parse_number((cfg.get("rate_check") or {}).get("risk_free"))
+    if g is not None and risk_free is not None and g > risk_free:
+        add(issues, "P2", "DCF_TERMINAL_G_ABOVE_RISK_FREE", say("永续增长率 g 高于同币种无风险利率。", "Terminal growth g is above the same-currency risk-free rate."),
+            f"g={pct(g)}, risk_free={pct(risk_free)}", path)
 
     if shares is not None and shares <= 0:
         add(issues, "P0", "SHARES_NON_POSITIVE", say("股本必须为正数。", "Share count must be positive."), f"shares={shares}", path)
@@ -635,6 +641,71 @@ def growth_rate(cur, prev):
     return cur / prev - 1
 
 
+def consecutive_years(before, after, aliases) -> bool:
+    column = pick(aliases, ["period", "fiscal_period", "date", "财期", "期间"])
+    if not column: return False
+    return period_key(after[column])[1] - period_key(before[column])[1] == 1
+
+
+def check_interim_forensics(rows, keys, aliases, path, issues, severity) -> None:
+    """Latest quarter (or half-year) against a year earlier, and accruals and cash conversion over the last twelve months."""
+    table = dict(zip(keys, rows))
+    freq = 'Q' if any(k[0] == 'Q' for k in keys) else 'H'
+    size = {'Q': 4, 'H': 2}[freq]
+    interim = [k for k in keys if k[0] == freq]
+    if not interim:
+        add(issues, severity, 'FORENSIC_INTERIM_NOT_CHECKED', say('没有季度或半年度数据，最新一期的盈利质量未核查。',
+            'No quarterly or half-year rows, so the earnings quality of the latest period was not checked.'), file=path)
+        return
+    latest = interim[-1]
+    name = f'{latest[1]}{freq}{latest[2]}'
+    revenue = pick(aliases, ['revenue', 'sales', '收入', '营收'])
+    receivables = pick(aliases, ['receivables', 'accounts_receivable', '应收账款', '应收'])
+    deferred = pick(aliases, ['deferred_revenue', 'contract_liabilities', '递延收入', '合同负债'])
+    missing = []
+    prior = table.get(previous(latest, 'yoy'))
+    if prior is None:
+        missing.append(say('上年同期', 'the same period a year earlier'))
+    else:
+        now = table[latest]
+        sales = growth_rate(row_num(now, revenue), row_num(prior, revenue))
+        owed = growth_rate(row_num(now, receivables), row_num(prior, receivables))
+        advance = growth_rate(row_num(now, deferred), row_num(prior, deferred))
+        if sales is None or owed is None:
+            missing.append(say('营收或应收账款的同比', 'year-over-year revenue or receivables'))
+        elif owed - sales > 0.15:
+            add(issues, severity, 'FORENSIC_DSO_DIVERGENCE',
+                say(f'{name} 应收同比 {owed:.0%}，超过营收同比 {sales:.0%} 逾 15pp。',
+                    f'{name}: receivables grew {owed:.0%} year over year, more than 15pp above revenue growth of {sales:.0%}.'), '', path)
+        if sales is not None and advance is not None and sales > 0 and advance < 0:
+            add(issues, severity, 'FORENSIC_DEFERRED_DIVERGENCE',
+                say(f'{name} 营收同比增长 {sales:.0%}，递延收入同比变动 {advance:.0%}。',
+                    f'{name}: revenue grew {sales:.0%} year over year while deferred revenue changed {advance:.0%}.'), '', path)
+    slot = latest[1] * size + latest[2] - 1
+    window = [table.get((freq, i // size, i % size + 1)) for i in range(slot - size + 1, slot + 1)]
+    opening = table.get(previous(latest, 'yoy'))
+    columns = [pick(aliases, ['net_income', 'netincome', '净利润']),
+               pick(aliases, ['cfo', 'operating_cash_flow', 'cash_from_operations', '经营现金流'])]
+    assets = pick(aliases, ['total_assets', 'totalassets', '总资产'])
+    flows = [[row_num(row, c) if row else None for row in window] for c in columns]
+    if any(v is None for series in flows for v in series) or not row_num(table[latest], assets):
+        missing.append(say('最近 12 个月的净利润、经营现金流或总资产', 'net income, operating cash flow or total assets for the last twelve months'))
+    else:
+        profit, cash = (sum(series) for series in flows)
+        ending, begin = row_num(table[latest], assets), row_num(opening, assets) if opening else None
+        ratio = (profit - cash) / ((begin + ending) / 2 if begin else ending)
+        conversion = f'{cash / profit:.0%}' if profit > 0 else say('不适用', 'not applicable')
+        text = say(f'截至 {name} 的最近 12 个月：应计比率 {ratio:.1%}，现金转化率 {conversion}。',
+                   f'Last twelve months to {name}: accruals ratio {ratio:.1%}, cash conversion {conversion}.')
+        code = 'FORENSIC_HIGH_ACCRUALS' if ratio > .10 else 'FORENSIC_ELEVATED_ACCRUALS' if ratio > .05 else 'FORENSIC_INTERIM_INFO'
+        # At fiscal year-end the annual check has already judged the same twelve months.
+        already = latest[2] == size and ('FY', latest[1], 1) in table
+        add(issues, severity if ratio > .05 and not already else 'P3', code, text, '', path)
+    if missing:
+        add(issues, severity, 'FORENSIC_INTERIM_NOT_CHECKED',
+            say(f'{name} 的盈利质量未全部核查，缺少：', f'{name}: earnings quality not fully checked; missing: ') + say('；', '; ').join(missing), file=path)
+
+
 def check_forensics(rows, aliases, path, issues) -> None:
     """财报质量核查检查：应计质量 / 现金转化 / DSO与递延背离 / Beneish M-Score。
     列名要求见 references/forensic-accounting.md 第 7 节；缺列自动跳过对应项。"""
@@ -657,11 +728,14 @@ def check_forensics(rows, aliases, path, issues) -> None:
         label = row.get(pick(aliases, ["period", "fiscal_period", "date", "财期", "期间"]) or "", f"row {idx + 2}")
         ni_v, cfo_v, ta_v = row_num(row, ni), row_num(row, cfo), row_num(row, ta)
         if ni_v is not None and cfo_v is not None and ta_v not in (None, 0):
-            accr = (ni_v - cfo_v) / ta_v
+            # Average assets, as the guide defines it; the first year has no opening balance and uses year-end assets.
+            opening = row_num(rows[idx - 1], ta) if idx and consecutive_years(rows[idx - 1], row, aliases) else None
+            base = (opening + ta_v) / 2 if opening else ta_v
+            accr = (ni_v - cfo_v) / base
             if accr > 0.10:
                 add(issues, "P1", "FORENSIC_HIGH_ACCRUALS", say(f"{label} 总应计比率 {accr:.1%} > 10%，盈利质量红旗。",
                                                                 f"{label}: total accruals ratio {accr:.1%} > 10%, an earnings-quality red flag."),
-                    f"net_income={ni_v}, cfo={cfo_v}, total_assets={ta_v}", path)
+                    f"net_income={ni_v}, cfo={cfo_v}, {'average' if opening else 'year-end'}_total_assets={base:g}", path)
             elif accr > 0.05:
                 add(issues, "P2", "FORENSIC_ELEVATED_ACCRUALS", say(f"{label} 总应计比率 {accr:.1%} 偏高（5–10%）。", f"{label}: total accruals ratio {accr:.1%} is high (5–10%)."), "", path)
         if ni_v not in (None, 0) and cfo_v is not None and ni_v > 0:
@@ -727,7 +801,7 @@ def check_forensics(rows, aliases, path, issues) -> None:
                                                              "M-Score not_checked: the required columns exist but hold missing or zero values, so it cannot be calculated."), "", path)
 
 
-def check_financials(path: str, issues: List[Issue], industry: Optional[str] = None) -> None:
+def check_financials(path: str, issues: List[Issue], industry: Optional[str] = None, mode: Optional[str] = None) -> None:
     rows, aliases = load_csv(path)
     if not rows:
         add(issues, "P1", "FINANCIALS_EMPTY", say("财务 CSV 没有数据行。", "The financial CSV has no data rows."), file=path)
@@ -828,6 +902,11 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
     annual = [row for row, key in zip(rows, keys) if key[0] == 'FY']
     if industry in {'banks', 'insurance'}:
         add(issues, 'P3', 'FORENSIC_INDUSTRY_NOT_APPLICABLE', 'Industrial-company accrual/M-Score thresholds not applied to banks/insurance; packet must contain sourced industry checks.', file=path)
+    else:
+        # Earnings mode must look at the latest period; elsewhere the same result is information only.
+        check_interim_forensics(rows, keys, aliases, path, issues, 'P2' if mode == 'earnings' else 'P3')
+    if industry in {'banks', 'insurance'}:
+        pass
     elif len(annual) >= 2 and period_key(annual[-1][period])[1] - period_key(annual[-2][period])[1] == 1:
         check_forensics(annual, aliases, path, issues)
         groups = {
@@ -871,7 +950,7 @@ def run(args) -> int:
     language = args.language
     if language == 'auto' and args.report:
         try:
-            language = detect_report_language(load_text(args.report))
+            language = detect_report_language(simplified(load_text(args.report)))
         except (OSError, UnicodeError):
             language = None
     with using_language(language):
@@ -902,7 +981,8 @@ def run_checks(args) -> int:
         check_report(args.report, assumptions, issues, industries, args.language)
     if args.financials:
         requested = normalize_industry_args(industries)
-        check_financials(args.financials, issues, requested[0] if requested else None)
+        check_financials(args.financials, issues, requested[0] if requested else None,
+                         (packet or {}).get('manifest', {}).get('mode'))
         if assumptions and isinstance(assumptions.get("currency"), str):
             rows, aliases = load_csv(args.financials)
             column = pick(aliases, ["currency", "币种"])
@@ -915,6 +995,11 @@ def run_checks(args) -> int:
     if delivery and not all([packet_path, args.report, args.financials]):
         add(issues, 'P1', 'DELIVERY_INPUTS_MISSING', '--delivery requires --packet, --report and --financials')
     if packet_path and packet:
+        if not args.assumptions:
+            # The DCF that the report relies on gets the same checks as a separate assumptions file.
+            for valuation in packet.get('valuations') or []:
+                if isinstance(valuation, dict) and valuation.get('method') == 'dcf' and isinstance(valuation.get('inputs'), dict):
+                    check_assumptions(packet_path, issues, valuation['inputs'])
         try:
             status = validate_packet(packet, os.path.dirname(packet_path), args.report)
             if status['status'] == 'partial':
@@ -922,14 +1007,19 @@ def run_checks(args) -> int:
             # Economic warning flags may be reported after explicit adjudication, unlike data errors.
             risk_codes = {'FORENSIC_HIGH_ACCRUALS', 'FORENSIC_ELEVATED_ACCRUALS', 'FORENSIC_CASH_CONVERSION_DECLINING',
                           'FORENSIC_DSO_DIVERGENCE', 'FORENSIC_DEFERRED_DIVERGENCE', 'FORENSIC_MSCORE_FLAG'}
-            if args.report and packet['decision']['credibility'] in {'C', 'D'}:
-                report_text = load_text(args.report)
+            grade = packet['decision']['credibility']
+            flagged = [i.code for i in issues if i.code in risk_codes and i.severity != 'P3']
+            # Grade B allows one or two mild flags with an explanation. An M-Score breach or repeated high accruals needs C or D.
+            mild = ('FORENSIC_MSCORE_FLAG' not in flagged and flagged.count('FORENSIC_HIGH_ACCRUALS') <= 1
+                    and len({c.replace('HIGH', 'ELEVATED') for c in flagged}) <= 2)
+            if args.report and (grade in {'C', 'D'} or grade == 'B' and mild):
+                report_text = simplified(load_text(args.report))
                 responses = {r['code']: r for r in packet.get('risk_responses', [])}
                 for issue in issues:
                     response = responses.get(issue.code)
                     if (issue.code in risk_codes and response and response.get('interpretation') and
-                        response.get('action_impact') and response['interpretation'] in report_text and
-                        response['action_impact'] in report_text):
+                        response.get('action_impact') and simplified(response['interpretation']) in report_text and
+                        simplified(response['action_impact']) in report_text):
                         issue.detail = f'Disclosed risk, original severity {issue.severity}. ' + issue.detail
                         issue.severity = 'P3'
             if args.financials:
@@ -952,10 +1042,13 @@ def run_checks(args) -> int:
                 years, quarters = sum(k[0]=='FY' for k in keys), sum(k[0]=='Q' for k in keys)
                 initiation = packet['manifest']['coverage'] == 'initiation'
                 need_years = 5 if packet['manifest']['mode']=='full' else 3
-                if initiation and (years < need_years or quarters < 8):
+                # Many Hong Kong issuers publish half-year and annual results only: four half-years cover the same two years.
+                half_year = packet['manifest'].get('interim_frequency') == 'half-year'
+                interim_ok = sum(k[0]=='H' for k in keys) >= 4 if half_year and not quarters else quarters >= 8
+                if initiation and (years < need_years or not interim_ok):
                     waiver = packet.get('coverage_exception', {})
                     if not waiver.get('reason') or not waiver.get('impact') or packet['decision']['action']=='buy':
-                        add(issues, 'P1', 'COVERAGE_INSUFFICIENT', f'Require {need_years} FY and 8 quarters, or reason+impact and non-buy action')
+                        add(issues, 'P1', 'COVERAGE_INSUFFICIENT', f'Require {need_years} FY and 8 quarters (4 half-years with manifest.interim_frequency "half-year"), or reason+impact and non-buy action')
                 for row in rows:
                     for field in ('currency', 'unit', 'accounting_basis'):
                         if row.get(field) != packet['manifest'][field]:

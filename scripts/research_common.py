@@ -14,6 +14,34 @@ LABELS_EN = {'显著低估': 'significantly undervalued', '低估': 'undervalued
              '高估': 'overvalued', '显著高估': 'significantly overvalued'}
 
 
+# Traditional characters in the words the scripts look for, plus common ones (last line) that show a text is Traditional.
+# This is a lookup for those words, not a general converter.
+_TRADITIONAL = (
+    '並來倉個偽備傳債僅僞價億償儲內兩則創動務勢勵區單圍圓執報場塊壞壽實寫寬專對導屬帶幣庫廣強後徑從復惡應懸戲戶損'
+    '撥據攤數斷於時會條業構樂標樣機檢權歷毀氣決沒淨減測準滅潤濟為無營爲牀獲現環產異當療發監確碼礎礦種稱節範簡籤約'
+    '紅級終組結經綜維網線縱總繼續義聯聲腳臺與舊萬蓋藥處號虧術複覈見規視觀訂計討記設註評試認語說説調請論證譜議護讀'
+    '變負財貨買費賃資質賬趨車軟輸轉連週遊運過遞適選醫釋銀銷錄錨長開間閱閲閾險隱離雲電項須預頻題顯風餘驗體麼點'
+    '穩這們國問關學東頭愛話賣門馬給讓還邊進隨難雙雖雜嗎啟圖夠夾稅貿賺貴贏軍農銳鋼錢陽際陳陸靜響館龍優傑傷僱')
+_SIMPLIFIED = (
+    '并来仓个伪备传债仅伪价亿偿储内两则创动务势励区单围圆执报场块坏寿实写宽专对导属带币库广强后径从复恶应悬戏户损'
+    '拨据摊数断于时会条业构乐标样机检权历毁气决没净减测准灭润济为无营为床获现环产异当疗发监确码础矿种称节范简签约'
+    '红级终组结经综维网线纵总继续义联声脚台与旧万盖药处号亏术复核见规视观订计讨记设注评试认语说说调请论证谱议护读'
+    '变负财货买费赁资质账趋车软输转连周游运过递适选医释银销录锚长开间阅阅阈险隐离云电项须预频题显风余验体么点'
+    '稳这们国问关学东头爱话卖门马给让还边进随难双虽杂吗启图够夹税贸赚贵赢军农锐钢钱阳际陈陆静响馆龙优杰伤雇')
+_TO_SIMPLIFIED = str.maketrans(_TRADITIONAL, _SIMPLIFIED)
+_TO_TRADITIONAL = {ord(s): t for t, s in zip(_TRADITIONAL, _SIMPLIFIED) if t not in '僞爲牀羣説閲準週遊'}
+
+
+def simplified(text):
+    """Fold Traditional Chinese so that one set of Simplified words covers both scripts."""
+    return text.translate(_TO_SIMPLIFIED)
+
+
+def traditional(text):
+    """Traditional form of the fixed words the scripts write into a report."""
+    return text.translate(_TO_TRADITIONAL)
+
+
 def set_language(language):
     """Choose the message language. Anything other than 'en' means Chinese."""
     global _language

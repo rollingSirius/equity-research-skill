@@ -321,11 +321,11 @@ class ContractTests(unittest.TestCase):
                                         action_impact='由于缺少市场路径数据，等待观察，不输出精确交易概率。')]
             args = write_case(td, p)
             from unittest.mock import patch
-            def flag(path, issues, industry):
+            def flag(path, issues, industry, mode=None):
                 checker.add(issues, 'P1', 'FORENSIC_HIGH_ACCRUALS', 'Risk found')
             with patch.object(checker, 'check_financials', flag), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(0, checker.run(args))
-            def missing(path, issues, industry):
+            def missing(path, issues, industry, mode=None):
                 checker.add(issues, 'P2', 'FORENSIC_MSCORE_SKIPPED', 'not_checked')
             with patch.object(checker, 'check_financials', missing), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(1, checker.run(args))

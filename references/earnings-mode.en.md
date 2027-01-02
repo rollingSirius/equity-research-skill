@@ -33,7 +33,7 @@ Both coverage statuses must complete the following layers:
 - Compare management's guidance, wording, risk ordering and Q&A focus between this period and the last.
 - Carry the evidence through to long-term competitiveness, core thesis, forecasts, valuation and investment action.
 
-Continuing coverage looks back at least 4 quarters; first coverage looks back at least 3 full fiscal years and 8 quarters. If data is truly unavailable, shorten the window and explain the gap; never fill numbers from model memory. Financials, insurers, REITs and similar industries replace the general FCF metrics with their own key metrics, at the same depth.
+Continuing coverage looks back at least 5 quarters (including the year-ago quarter) and 2 full fiscal years, which the checker uses for year-over-year, last-twelve-month and annual measures; first coverage looks back at least 3 full fiscal years and 8 quarters. If data is truly unavailable, shorten the window and explain the gap; never fill numbers from model memory. Financials, insurers, REITs and similar industries replace the general FCF metrics with their own key metrics, at the same depth.
 
 ## 3. Source tiers and parallel collection
 
@@ -114,7 +114,7 @@ If key disclosure is insufficient to support a forecast, give conditional ranges
 
 ## 6. Nine-chapter output template
 
-Use the title `# Company (Ticker) FYxx Qx Earnings Deep Dive`. The subtitle states the publication date, data cutoff, coverage status and reporting currency.
+Use the title `# Company (Ticker) FYxx Qx Earnings Deep Dive`. The subtitle states the publication date, data cutoff, coverage status and reporting currency; the next line declares `Industry appendix: <primary slug>[, <secondary slug>]`, and that appendix's required KPIs go in the tables of chapter three.
 
 ### 1. Conclusion First and Results Snapshot
 
@@ -138,7 +138,7 @@ Show OCF, FCF, cash conversion, working capital, capex, net cash/debt, buybacks,
 
 ### 6. Guidance, the Call and Management Signals
 
-Show the bridge from old to new guidance, implied assumptions, wording changes, points contested in Q&A and management credibility. List the commitments to verify next period, and for each write the baseline, forecast range/direction, leading indicator, invalidation condition and specific validation date.
+Show the bridge from old to new guidance, implied assumptions, wording changes, points contested in Q&A and management credibility. In a table titled "Forecast register", list the commitments to verify next period, and for each write the baseline, forecast range/direction, leading indicator, invalidation condition and specific validation date.
 
 ### 7. Competition, Industry and Market Reaction
 
@@ -175,4 +175,4 @@ Confirm before delivery:
 
 ## 8. Earnings-quality review (added, mandatory)
 
-For every set of results, run the minimum check set in `forensic-accounting.en.md`: accruals ratio and cash conversion (this quarter + TTM), divergence of DSO/deferred revenue from revenue growth, whether Non-GAAP adjustments recur, and the quarter-over-quarter change in provision rates. Any deterioration goes in the main text of chapter two under "earnings quality", not in a note; the earnings-credibility grade is disclosed in the snapshot table of chapter one and its veto rules apply.
+For every set of results, run the minimum check set in `forensic-accounting.en.md`: accruals ratio and cash conversion (this quarter + TTM), divergence of DSO/deferred revenue from revenue growth, whether Non-GAAP adjustments recur, and the quarter-over-quarter change in provision rates. Any deterioration goes in the main text of chapter two under "earnings quality", not in a note; the earnings-credibility grade is disclosed in the snapshot table of chapter one and its veto rules apply. When the financial CSV has quarterly (or half-year) rows, the checker tests the latest period year over year and the last twelve months automatically; with missing data the report can only be delivered as partial.

@@ -7,7 +7,7 @@
       "appendix": "industries/saas.md",
       "aliases": ["saas", "software as a service", "订阅软件", "云软件"],
       "required_groups": [
-        {"label": "retention or contracted revenue", "terms": ["nrr", "net revenue retention", "净收入留存", "rpo", "crpo", "剩余履约义务"]},
+        {"label": "retention or contracted revenue", "terms": ["nrr", "net revenue retention", "净收入留存", "rpo", "crpo", "剩余履约义务", "净美元留存", "ndr"]},
         {"label": "growth efficiency", "terms": ["rule of 40", "magic number", "cac payback", "获客回收期", "sbc/收入", "sbc / revenue"]}
       ]
     },
@@ -15,16 +15,16 @@
       "name_zh": "半导体", "name_en": "Semiconductors", "appendix": "industries/semiconductors.md",
       "aliases": ["semiconductor", "semiconductors", "半导体", "芯片"],
       "required_groups": [
-        {"label": "cycle position", "terms": ["库存周期", "inventory cycle", "产能利用率", "capacity utilization", "bit growth"]},
-        {"label": "unit economics", "terms": ["asp", "yield", "良率", "wafer", "晶圆", "单位成本"]}
+        {"label": "cycle position", "terms": ["库存周期", "inventory cycle", "产能利用率", "capacity utilization", "bit growth", "inventory days", "days of inventory", "库存天数", "存货周转天数", "稼动率", "bit shipment"]},
+        {"label": "unit economics", "terms": ["asp", "yield", "良率", "wafer", "晶圆", "单位成本", "average selling price", "平均售价", "gross margin bridge", "毛利率桥"]}
       ]
     },
     "banks": {
       "name_zh": "银行", "name_en": "Banks", "appendix": "industries/banks.md",
       "aliases": ["bank", "banks", "银行"],
       "required_groups": [
-        {"label": "spread and funding", "terms": ["nim", "净息差", "deposit beta", "存款成本"]},
-        {"label": "asset quality and capital", "terms": ["信用成本", "credit cost", "stage 2", "cet1", "coverage ratio", "拨备覆盖率"]}
+        {"label": "spread and funding", "terms": ["nim", "净息差", "deposit beta", "存款成本", "net interest margin", "净利息收益率"]},
+        {"label": "asset quality and capital", "terms": ["信用成本", "credit cost", "stage 2", "cet1", "coverage ratio", "拨备覆盖率", "核心一级资本充足率", "不良率", "npl ratio"]}
       ]
     },
     "insurance": {
@@ -79,15 +79,15 @@
       "name_zh": "互联网/平台", "name_en": "Internet and platforms", "appendix": "industries/internet-platform.md",
       "aliases": ["internet platform", "platform", "互联网平台", "平台公司"],
       "required_groups": [
-        {"label": "activity and monetization", "terms": ["mau", "dau", "用户时长", "engagement", "ecpm", "arpu", "advertising", "广告", "monetization", "变现"]},
-        {"label": "segment or transaction economics", "terms": ["gmv", "take rate", "履约成本", "fulfillment cost", "单位经济", "unit economics", "tac", "traffic acquisition cost", "分部经营利润率", "segment operating margin", "sbc"]}
+        {"label": "activity and monetization", "terms": ["mau", "dau", "用户时长", "engagement", "ecpm", "arpu", "advertising", "广告", "monetization", "变现", "月活", "日活"]},
+        {"label": "segment or transaction economics", "terms": ["gmv", "take rate", "履约成本", "fulfillment cost", "单位经济", "unit economics", "tac", "traffic acquisition cost", "分部经营利润率", "segment operating margin", "sbc", "交易额", "变现率", "货币化率"]}
       ]
     },
     "payments-fintech": {
       "name_zh": "支付/金融科技", "name_en": "Payments and fintech", "appendix": "industries/payments-fintech.md",
       "aliases": ["payments", "fintech", "支付", "金融科技", "bnpl"],
       "required_groups": [
-        {"label": "payment volume and take rate", "terms": ["tpv", "payment volume", "支付量", "take rate", "净费率"]},
+        {"label": "payment volume and take rate", "terms": ["tpv", "payment volume", "支付量", "take rate", "净费率", "支付交易额"]},
         {"label": "credit or revenue quality", "terms": ["vintage", "损失率", "loss rate", "client incentives", "客户激励", "gross vs net"]}
       ]
     },
@@ -95,7 +95,7 @@
       "name_zh": "资本市场基础设施", "name_en": "Capital markets infrastructure", "appendix": "industries/capital-markets.md",
       "aliases": ["asset manager", "exchange", "broker", "rating agency", "资管", "交易所", "券商", "评级机构"],
       "required_groups": [
-        {"label": "activity and assets", "terms": ["aum", "净流入", "net flows", "交易量", "trading volume", "日均成交", "adv"]},
+        {"label": "activity and assets", "terms": ["aum", "净流入", "net flows", "交易量", "trading volume", "日均成交", "adv", "管理规模"]},
         {"label": "revenue quality and capital", "terms": ["fee rate", "费率", "market data", "市场数据", "净资本", "net capital", "利息敏感性"]}
       ]
     },
@@ -119,7 +119,7 @@
       "name_zh": "电信", "name_en": "Telecom", "appendix": "industries/telecom.md",
       "aliases": ["telecom", "telecommunications", "电信", "运营商"],
       "required_groups": [
-        {"label": "subscriber economics", "terms": ["arpu", "churn", "流失率", "净增用户", "net adds"]},
+        {"label": "subscriber economics", "terms": ["arpu", "churn", "流失率", "净增用户", "net adds", "离网率"]},
         {"label": "capital and distribution", "terms": ["capex/收入", "capex/revenue", "频谱", "spectrum", "股息覆盖", "dividend coverage"]}
       ]
     },
@@ -127,7 +127,7 @@
       "name_zh": "汽车/EV", "name_en": "Autos and EV", "appendix": "industries/autos-ev.md",
       "aliases": ["autos", "automotive", "ev", "汽车", "电动车", "新能源汽车"],
       "required_groups": [
-        {"label": "per-vehicle economics", "terms": ["单车毛利", "gross profit per vehicle", "asp", "单车成本", "cost per vehicle"]},
+        {"label": "per-vehicle economics", "terms": ["单车毛利", "gross profit per vehicle", "asp", "单车成本", "cost per vehicle", "单车均价"]},
         {"label": "breakeven and demand quality", "terms": ["盈亏平衡销量", "breakeven volume", "渠道库存", "channel inventory", "现金 runway", "cash runway"]}
       ]
     },
@@ -143,15 +143,15 @@
       "name_zh": "航空/运输", "name_en": "Airlines and transport", "appendix": "industries/transport.md",
       "aliases": ["airline", "transport", "shipping", "logistics", "航空", "运输", "航运", "物流"],
       "required_groups": [
-        {"label": "unit revenue and cost", "terms": ["rask", "cask", "单位收益", "单位成本", "tce", "单票收入"]},
-        {"label": "capacity and supply", "terms": ["客座率", "load factor", "运力", "capacity", "订单簿", "orderbook", "利用率"]}
+        {"label": "unit revenue and cost", "terms": ["rask", "cask", "单位收益", "单位成本", "tce", "单票收入", "客公里收益", "座公里收益"]},
+        {"label": "capacity and supply", "terms": ["客座率", "load factor", "运力", "capacity", "订单簿", "orderbook", "利用率", "客运力", "载客率"]}
       ]
     },
     "media-gaming": {
       "name_zh": "游戏/媒体/内容 IP", "name_en": "Gaming, media, and content IP", "appendix": "industries/media-gaming.md",
       "aliases": ["gaming", "media", "content ip", "游戏", "媒体", "影视", "内容"],
       "required_groups": [
-        {"label": "audience and monetization", "terms": ["mau", "dau", "付费率", "payer conversion", "arppu", "收视", "audience"]},
+        {"label": "audience and monetization", "terms": ["mau", "dau", "付费率", "payer conversion", "arppu", "收视", "audience", "月活", "日活"]},
         {"label": "content economics", "terms": ["内容摊销", "content amortization", "开发资本化", "development capitalization", "票房分账", "revenue share", "生命周期收入"]}
       ]
     },
@@ -159,8 +159,8 @@
       "name_zh": "硬件/消费电子/AI 服务器", "name_en": "Hardware, consumer electronics, and AI servers", "appendix": "industries/hardware.md",
       "aliases": ["hardware", "consumer electronics", "server", "硬件", "消费电子", "服务器"],
       "required_groups": [
-        {"label": "units and bill of materials", "terms": ["出货量", "shipments", "asp", "bom", "物料成本", "unit cost"]},
-        {"label": "inventory and concentration", "terms": ["库存周转", "inventory days", "渠道库存", "channel inventory", "客户集中", "customer concentration", "供应商集中"]}
+        {"label": "units and bill of materials", "terms": ["出货量", "shipments", "asp", "bom", "物料成本", "unit cost", "平均售价"]},
+        {"label": "inventory and concentration", "terms": ["库存周转", "inventory days", "渠道库存", "channel inventory", "客户集中", "customer concentration", "供应商集中", "库存天数", "存货周转天数", "days of inventory"]}
       ]
     }
   }

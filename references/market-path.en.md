@@ -6,6 +6,8 @@ Read after the valuation is complete and before writing the conclusion. The dire
 
 `market_path.py --input market.json` outputs JSON; the same object can also go in packet.market_path.
 
+**First check whether a direction is possible, then collect prices**: look first for a sourced catalyst in the next 90 days and for two consensus snapshots of different dates on the same basis. If either is missing, the direction can only be "cannot be determined", so there is no need to assemble the full daily series; state what is missing and take only the prices needed to explain the reaction to results or events.
+
 Top level: as_of (with time zone), ticker, benchmark, currency, adjustment (split_adjusted/total_return). Each prices[] row has timestamp, close, benchmark_close, volume; price_source is at the top level. At least 21 closing observations aligned on the same trading days allow 20-trading-day return and excess return; 61 observations allow 60 trading days. Total return with dividends and split-only adjustment must not be mixed; across markets, align trading days and currency first. currency is the quote currency; when consensus is given in the statement currency (for example, a Hong Kong stock priced in HKD with EPS in CNY), also fill in consensus_currency.
 
 events[]: id,name,date,announced_at,status(confirmed/tentative),source_url,market_expectation,upside_trigger,downside_trigger. For past events, the reaction from the last trading day before the event to the first trading day after it can be calculated (a conservative multi-day window that does not assume pre-market/after-hours timing); events in the next 90 days form the catalyst calendar.

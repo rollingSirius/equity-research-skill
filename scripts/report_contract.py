@@ -3,8 +3,9 @@ import argparse
 import hashlib
 import json
 import re
+from decimal import Decimal
 from pathlib import Path
-from research_common import number, positive, required_text, timestamp, iso_date, source_url, read_json, reporting_fx, currency_code, say, show_label, set_language
+from research_common import simplified, traditional, number, positive, required_text, timestamp, iso_date, source_url, read_json, reporting_fx, currency_code, say, show_label, set_language
 from industry_valuation import allowed_methods, calculate, compare_listings
 
 
@@ -246,9 +247,16 @@ def validate_packet(packet, root, report=None):
     low = number(chosen.get('low', min(v['per_share'] for v in methods)), 'value_range.low')
     high = number(chosen.get('high', max(v['per_share'] for v in methods)), 'value_range.high')
     if chosen: required_text(chosen.get('rationale'), 'value_range.rationale')
+    if low > high: raise ValueError('value_range.low exceeds value_range.high')
+    results = [v['per_share'] for v in methods]
+    if low > max(results) or high < min(results):
+        raise ValueError(f'value_range {low:g}-{high:g} contains none of the span of the method results {min(results):g}-{max(results):g}')
     expected_label = calibrate(price * fx, low, high)
     if INTRINSIC_ZH.get(d['intrinsic_value']) != expected_label:
         raise ValueError('intrinsic label differs from calibrated valuation range')
+    cheap = {'低估', '显著低估'}
+    if d['action'] == 'buy' and not packet.get('listings') and expected_label not in cheap:
+        raise ValueError(f'action buy needs an undervalued label; the calibrated label is {show_label(expected_label)}')
     listing_results = []
     if packet.get('listings'):
         listing_results = compare_listings(packet['listings'], methods[0]['per_share'])
@@ -263,6 +271,12 @@ def validate_packet(packet, root, report=None):
             if d['credibility']=='D' and listing['action']!='avoid': raise ValueError('D veto applies to every listing')
             if d['credibility']=='C' and listing['action']=='buy': raise ValueError('C veto applies to every listing')
             required_text(listing['action_reason'], 'listing.action_reason')
+        for listing, row in zip(packet['listings'], listing_results):
+            label = calibrate(row['price_per_underlying_reporting'], low, high)
+            if listing['action'] == 'buy' and label not in cheap:
+                raise ValueError(f'{listing["symbol"]}: action buy needs an undervalued label; at this price it is {show_label(label)}')
+        if d['action'] == 'buy' and all(listing['action'] != 'buy' for listing in packet['listings']):
+            raise ValueError('action buy needs at least one listing whose own action is buy')
     elif m.get('cross_listing_comparison'):
         raise ValueError('cross-listing comparison requires listing prices, FX, ratios and separate actions')
     implied = packet['market_implied']
@@ -336,17 +350,17 @@ def validate_packet(packet, root, report=None):
         due = {f['id'] for f in prior['forecasts'] if iso_date(f['review_date']) <= asof.date()}
         if not due <= reviews: raise ValueError('due prior forecasts lack review')
     if report is not None:
-        text = Path(report).read_text(encoding='utf-8')
+        text = simplified(Path(report).read_text(encoding='utf-8'))
         for c in claims.values():
-            if c['text'] not in text: raise ValueError(f'claim {c["id"]} not reflected in report')
-        unbound = [f['id'] for f in facts.values() if fact_display(f, sources) not in text]
+            if simplified(c['text']) not in text: raise ValueError(f'claim {c["id"]} not reflected in report')
+        unbound = [f['id'] for f in facts.values() if simplified(fact_display(f, sources, m['language'])) not in text]
         if unbound: raise ValueError('fact not bound to report: ' + ', '.join(unbound))
         for v in methods:
-            if valuation_display(v, m) not in text: raise ValueError('valuation result not bound to report')
+            if simplified(valuation_display(v, m)) not in text: raise ValueError('valuation result not bound to report')
         if decision_display(d) not in text: raise ValueError('report decision differs from packet')
-        if bind_report('{{decision}}', packet).split('\n')[0] not in text:
+        if simplified(bind_report('{{decision}}', packet)).split('\n')[0] not in text:
             raise ValueError('visible credibility/action differs from packet')
-        if listing_results and listing_display(packet) not in text:
+        if listing_results and simplified(listing_display(packet)) not in text:
             raise ValueError('listing comparison not bound to report')
         if any(v != [expected_label] for v in verdict_labels(text, qualified=bool(packet.get('listings')))):
             raise ValueError(f'a stated intrinsic value verdict differs from the calibrated label {show_label(expected_label)}')
@@ -359,10 +373,26 @@ def validate_packet(packet, root, report=None):
             'market': market, 'listings': listing_results}
 
 
-def fact_display(f, sources):
+CURRENCY_ZH = {'USD': '美元', 'CNY': '元人民币', 'HKD': '港元'}
+SCALE = {'thousand': 3, 'million': 6, 'billion': 9}
+
+
+def chinese_amount(value, unit):
+    """9.226 "billion USD" reads 92.26 亿美元 in Chinese. Only the decimal point moves, so no digit is lost."""
+    scale, _, currency = unit.partition(' ')
+    if scale not in SCALE or not re.fullmatch(r'[A-Z]{3}', currency): return None
+    amount = Decimal(str(value)).scaleb(SCALE[scale])
+    power, word = (8, '亿') if abs(amount) >= 10**8 else (4, '万') if abs(amount) >= 10**4 else (0, '')
+    digits = f'{amount.scaleb(-power):,f}'
+    if '.' in digits: digits = digits.rstrip('0').rstrip('.')
+    return f'{digits} {word}{CURRENCY_ZH.get(currency, " " + currency if word else currency)}'
+
+
+def fact_display(f, sources, language='en'):
     # Full precision: a rounded or scientific-notation figure would misquote the filing.
     source = sources[f['source_id']]
-    return f'{f["value"]:,} {f["unit"]} ([{source.get("name") or f["source_id"]}]({source["url"]}))'
+    shown = chinese_amount(f['value'], f['unit']) if language == 'zh' else None
+    return f'{shown or format(f["value"], ",") + " " + f["unit"]} ([{source.get("name") or f["source_id"]}]({source["url"]}))'
 
 
 ACTIONS = {'买入': 'buy', '分批买入': 'buy', '持有': 'hold', '观望': 'wait', '减持': 'reduce', '规避': 'avoid',
@@ -405,8 +435,21 @@ INTRINSIC_ZH = {'significantly undervalued': '显著低估', 'undervalued': '低
                 'overvalued': '高估', 'significantly overvalued': '显著高估'}
 
 
+ACTIONS_ZH = {'buy': '买入', 'hold': '持有', 'wait': '观望', 'reduce': '减持', 'avoid': '规避'}
+
+
 def listing_display(packet):
     rows = compare_listings(packet['listings'], packet['valuations'][0]['per_share'])
+    if packet['manifest']['language'] == 'zh':
+        lines = [f'| 上市地代码 | 币种 | 每股普通股现价（{packet["manifest"]["currency"]}） | 公允价值（当地币种） | 上行空间 | 动作 | 理由 |',
+                 '|---|---|---|---|---|---|---|']
+        for row, listing in zip(rows, packet['listings']):
+            reason = listing['action_reason'].replace('|', '\\|').replace('\n', ' ')
+            lines.append(f'| {row["symbol"]} | {row["currency"]} | {row["price_per_underlying_reporting"]:.4f} | '
+                         f'{row["fair_value_local"]:.4f} | {row["upside"]:.2%} | {ACTIONS_ZH[listing["action"]]} | {reason} |')
+        anchor = METHOD_NAMES.get(packet['valuations'][0]['method'], (packet['valuations'][0]['method'],))[0]
+        lines.append(f'第一个上市地相对第二个的溢价：{rows[0]["premium_to_second"]:.2%}。估值锚：{anchor}。')
+        return '\n'.join(lines)
     lines = ['| Listing | Currency | Price / underlying (' + packet['manifest']['currency'] + ') | Fair value (local) | Upside | Action | Reason |',
              '|---|---|---|---|---|---|---|']
     for row, listing in zip(rows, packet['listings']):
@@ -419,25 +462,30 @@ def listing_display(packet):
 
 
 def bind_report(template, packet):
+    # A report written in Traditional Chinese gets its bound words in Traditional Chinese too.
+    written = [template] + [c.get('text', '') for c in packet.get('claims', [])]
+    fixed = traditional if packet['manifest']['language'] == 'zh' and any(simplified(w) != w for w in written) else str
     sources = {s['id']: s for s in packet['sources']}
     facts = {f['id']: f for f in packet['facts']}
-    text = re.sub(r'\{\{fact:([\w.-]+)\}\}', lambda m: fact_display(facts[m[1]], sources), template)
+    def bound_fact(f):
+        amount, link = fact_display(f, sources, packet['manifest']['language']).split(' ([', 1)
+        return fixed(amount) + ' ([' + link  # the source's own name stays as written
+    text = re.sub(r'\{\{fact:([\w.-]+)\}\}', lambda m: bound_fact(facts[m[1]]), template)
     valuations = {v['method']: v for v in packet['valuations']}
-    text = re.sub(r'\{\{valuation:([\w.-]+)\}\}', lambda m: valuation_display(valuations[m[1]], packet['manifest']), text)
+    text = re.sub(r'\{\{valuation:([\w.-]+)\}\}', lambda m: fixed(valuation_display(valuations[m[1]], packet['manifest'])), text)
     if '{{fact:' in text: raise ValueError('unresolved fact placeholder')
     d = packet['decision']
-    labels = {'buy': '买入', 'hold': '持有', 'wait': '观望', 'reduce': '减持', 'avoid': '规避'}
     if packet['manifest']['language'] == 'zh':
         directions = {'up': '偏上', 'neutral': '中性', 'down': '偏下', 'unavailable': '无法判断'}
-        summary = (f'财报可信度：{d["credibility"]}｜投资动作：{labels[d["action"]]}｜'
+        summary = (f'财报可信度：{d["credibility"]}｜投资动作：{ACTIONS_ZH[d["action"]]}｜'
                    f'内在价值判断：{INTRINSIC_ZH[d["intrinsic_value"]]}｜未来 1–3 个月市场交易方向：{directions[d["market_direction"]]}')
     else:
         actions = {'wait': 'wait and see'}
         directions = {'up': 'upward bias', 'neutral': 'neutral', 'down': 'downward bias', 'unavailable': 'cannot be determined'}
         summary = (f'Credibility: {d["credibility"]} | Investment action: {actions.get(d["action"], d["action"])} | '
                    f'Intrinsic value view: {d["intrinsic_value"]} | 1–3 month market trading direction: {directions[d["market_direction"]]}')
-    text = text.replace('{{decision}}', summary + '\n' + decision_display(d))
-    if '{{listings}}' in text: text = text.replace('{{listings}}', listing_display(packet))
+    text = text.replace('{{decision}}', fixed(summary) + '\n' + decision_display(d))
+    if '{{listings}}' in text: text = text.replace('{{listings}}', fixed(listing_display(packet)))
     if re.search(r'\{\{(?:fact:|valuation:|decision|listings)', text): raise ValueError('unresolved binding placeholder')
     return text
 

@@ -6,7 +6,7 @@ Goal: deep does not mean hard to read. The readability of institutional research
 
 In order: verdict box → tearsheet → expectations-gap table. Within 60 seconds the reader should have everything needed for the decision.
 
-**Report language**: by default use the language of the user's request; if it is unclear, use the language the user and agent normally use in this conversation. When the user names a language, follow it. Titles, chapter names, missing-data markers, fact/judgment markers, disclaimers and chart notes must all use one language; an English report uses "My view", "Not obtained" and "Sources and timestamps".
+**Report language**: by default use the language of the user's request; if it is unclear, use the language the user and agent normally use in this conversation. When the user names a language, follow it. Titles, chapter names, missing-data markers, fact/judgment markers, disclaimers and chart notes must all use one language; an English report uses "My view", "Not obtained" and "Sources and timestamps". When a Chinese-speaking user writes in Traditional Chinese, the whole text and the packet's claims use Traditional; the checker accepts both scripts, and bound figures and conclusions switch to Traditional automatically.
 
 **Verdict box** (a block quote, on the first screen after the title):
 

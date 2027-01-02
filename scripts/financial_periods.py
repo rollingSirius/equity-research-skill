@@ -3,7 +3,7 @@ import argparse
 import csv
 import json
 import re
-import math
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 
@@ -67,13 +67,18 @@ def normalize_ytd(rows, flow_columns):
             raise ValueError(f'{row["period"]}: missing prior cumulative period')
         new = dict(row, period=f'{year}Q{quarter}')
         for col in flow_columns:
-            a = float(row[col])
-            b = float(prior[col]) if prior else 0.0
-            if not math.isfinite(a) or not math.isfinite(b):
+            # Decimal keeps 391.035 - 296.105 at 94.930; binary floats would print 94.93000000000001.
+            try:
+                a = Decimal(str(row[col]).strip())
+                b = Decimal(str(prior[col]).strip()) if prior else Decimal(0)
+            except InvalidOperation:
+                raise ValueError(f'{row["period"]}: {col} needs plain numbers in this period and the one before')
+            if not a.is_finite() or not b.is_finite():
                 raise ValueError(f'{col}: non-finite input')
-            new[col] = a-b
+            a, b, difference = float(a), float(b), float(a-b)
+            new[col] = difference
             bridge.append({'period': new['period'], 'field': col, 'current_ytd': a, 'previous_ytd': b,
-                           'value': a-b, 'source_periods': [row['period']] + ([prior['period']] if prior else [])})
+                           'value': difference, 'source_periods': [row['period']] + ([prior['period']] if prior else [])})
         output.append(new)
     return output, bridge
 
