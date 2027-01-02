@@ -49,10 +49,10 @@ Take the discount rate from section 2 of `cost-of-capital.en.md`, and compute on
 |---|---|
 | Cannot tell | Price, share count or cash flow data is missing, or it is one of the "other cases" in 2.4 |
 | Leans expensive | The low end of the implied range is above both reference values |
-| Leans cheap | The high end of the implied range is below both reference values, 2.3 shows no warning sign, and all three were checked; for ordinary companies the high end of implied revenue growth must also be ≤10% |
+| Leans cheap | The high end of the implied range is below both reference values, 2.3 shows no warning sign, and all three were checked; for ordinary companies the high end of implied revenue growth must also be ≤10%; for banks and insurers, ROE in the latest fiscal year must also not be lower than two years earlier |
 | No clear lean | Everything else |
 
-With only one reference value, "Leans cheap" and "Leans expensive" are not allowed; write "No clear lean" and say which value is missing. The 10% limit is this guide's judgment: high growth usually fades quickly, and fast recent growth does not show that it can last.
+With only one reference value, "Leans cheap" and "Leans expensive" are not allowed; write "No clear lean" and say which value is missing. The 10% limit is this guide's judgment: high growth usually fades quickly, and fast recent growth does not show that it can last. The ROE condition for banks and insurers is also judgment and has not been tested on history: the solve gives a long-run ROE, and when ROE is falling, the recent level overstates the long-run one. Compare the latest year and two years earlier on the same basis; when the figure for two years earlier is missing, or this condition is what fails, write "No clear lean" and say why.
 
 ## 3. Config for the solve
 
