@@ -4,11 +4,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/rollingSirius/equity-research-skill)](https://github.com/rollingSirius/equity-research-skill/commits/main)
 [![License](https://img.shields.io/github/license/rollingSirius/equity-research-skill)](LICENSE)
 
-作者：[@rollingSirius](https://x.com/rollingSirius)
-
-赞助方：[SoSoValue Develop](https://sosovalue.com/developer)
-
-英文文档：[README.md](README.md)
+作者：[@rollingSirius](https://x.com/rollingSirius) ｜ 赞助方：[SoSoValue Develop](https://sosovalue.com/developer) ｜ 英文文档：[README.md](README.md)
 
 **可能是最深度的 AI 投研报告 Skill。**
 

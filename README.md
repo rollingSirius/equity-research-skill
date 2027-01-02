@@ -4,11 +4,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/rollingSirius/equity-research-skill)](https://github.com/rollingSirius/equity-research-skill/commits/main)
 [![License](https://img.shields.io/github/license/rollingSirius/equity-research-skill)](LICENSE)
 
-Author: [@rollingSirius](https://x.com/rollingSirius)
-
-Sponsored by [SoSoValue Develop](https://sosovalue.com/developer)
-
-中文文档：[README.zh-CN.md](README.zh-CN.md)
+Author: [@rollingSirius](https://x.com/rollingSirius) ｜ Sponsored by [SoSoValue Develop](https://sosovalue.com/developer) ｜ 中文文档：[README.zh-CN.md](README.zh-CN.md)
 
 **Possibly the deepest AI equity-research skill.**
 
