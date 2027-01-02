@@ -80,8 +80,9 @@ git clone https://github.com/rollingSirius/equity-research-skill.git .claude/ski
 ### Claude Desktop / Cowork
 
 1. 从[最新 Release](https://github.com/rollingSirius/equity-research-skill/releases/latest) 下载 `equity-research-skill-<版本>.zip`。不要用 GitHub 的 **Download ZIP**，它的文件夹名和技能名不一致。
-2. 在 **Settings -> Capabilities** 中打开代码执行与文件创建。
-3. 在 **Customize -> Skills** 中上传这个 zip，并确认技能已打开。
+2. 在 **Settings -> Capabilities** 中打开 **Create and edit files**（旧版名称为 **Code execution and file creation**）。Team 和 Enterprise 版由管理员为整个组织控制。
+3. 在 **Plugins -> Add -> Upload plugin** 中上传这个 zip。如果侧边栏仍显示 **Customize**，改用 **Customize -> Skills -> + -> Create skill -> Upload a skill**。
+4. 确认技能已打开。菜单名称可能变化，以 [Claude 帮助页](https://support.claude.com/en/articles/12512180)为准。
 
 ### Codex
 

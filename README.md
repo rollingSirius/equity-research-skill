@@ -80,8 +80,9 @@ git clone https://github.com/rollingSirius/equity-research-skill.git .claude/ski
 ### Claude Desktop / Cowork
 
 1. Download `equity-research-skill-<version>.zip` from the [latest Release](https://github.com/rollingSirius/equity-research-skill/releases/latest). Do not use GitHub's **Download ZIP**, because its folder name does not match the skill's name.
-2. Turn on code execution and file creation under **Settings -> Capabilities**.
-3. Upload the zip under **Customize -> Skills**, and check that the skill is switched on.
+2. Under **Settings -> Capabilities**, turn on **Create and edit files** (older versions call it **Code execution and file creation**). On Team and Enterprise plans, an admin controls this for the organization.
+3. Upload the zip under **Plugins -> Add -> Upload plugin**. If your sidebar still shows **Customize**, use **Customize -> Skills -> + -> Create skill -> Upload a skill** instead.
+4. Check that the skill is switched on. Menu names change; [Claude's help page](https://support.claude.com/en/articles/12512180) has the current ones.
 
 ### Codex
 
