@@ -56,11 +56,11 @@
 
 | 核查任务 | 示例与判断依据 |
 |---|---|
-| [财务报表](https://sosovalue.com/developer/docs/reference/v3-financials) | 例如用 `AAPL.US` 查询季度利润表。历史研究可用 `known_as_of` 排除当时尚未首次披露的财季。保留返回的警告，数值可能含后续重述。若要复原当时的数值，查当期原始申报文件。 |
-| [业绩披露](https://sosovalue.com/developer/docs/reference/v3-earnings) | 按 `fiscal_date` 对齐财季，区分披露日 `report_date` 和盘前盘后 `before_after_market`。先核对币种和口径，再比较 `eps_actual` 与 `eps_estimate`。单条预期值无法说明分析师覆盖人数。 |
-| [估值指标](https://sosovalue.com/developer/docs/reference/v3-metrics) | 区分滚动市盈率 `pe_ttm` 和预期市盈率 `forward_pe`。即使使用 `latest=1`，也逐项记录 `metric_date`。日期不同时，分别标注或先对齐日期。 |
-| [分析师一致预期](https://sosovalue.com/developer/docs/reference/v3-estimates) | 按 `fiscal_date` 和 `currency` 读取各期 `estimates`。官方文档未说明覆盖家数、高低值、统计日期以及 GAAP 或调整后口径，缺少的项目写“未获取到”，并按 4.2 节用第二来源核对。没有发布日期的数值只记抓取时间，不得当作历史快照填入 `market_path.py`。 |
-| [评级与目标价](https://sosovalue.com/developer/docs/reference/v3-analyst-ratings) | 记录 `price_target` 的 `high`、`average`、`low` 及其 `as_of`，以及各评级家数和 `updated_at`。`forecast_date` 是目标价对应的未来日期，不是更新日期。目标价只用于卖方观点对比，不作为独立估值方法。 |
+| [财务报表](https://sosovalue.com/developer/docs/reference/v3-financials) | 例如用 `AAPL.US` 查询季度利润表。历史研究可用 `known_as_of` 排除当时尚未首次披露的财季。保留返回的警告，数值可能含后续重述。若要复原当时的数值，查当期原始申报文件。`currency` 可能标错：实测有 ADR 的报表金额是本币，却标为 `USD`。用于 ADR 前，先与申报文件核对币种和量级。 |
+| [业绩披露](https://sosovalue.com/developer/docs/reference/v3-earnings) | 按 `fiscal_date` 对齐财季，区分披露日 `report_date` 和盘前盘后 `before_after_market`。先核对币种和口径，再比较 `eps_actual` 与 `eps_estimate`。单条预期值无法说明分析师覆盖人数。同一财季可能出现两行，日期分别为月末和实际财季截止日；按 `report_date` 去重后再计数或求和。 |
+| [估值指标](https://sosovalue.com/developer/docs/reference/v3-metrics) | 区分滚动市盈率 `pe_ttm` 和预期市盈率 `forward_pe`。即使使用 `latest=1`，也逐项记录 `metric_date`。日期不同时，分别标注或先对齐日期。ADR 的每股收益和每股净资产可能是本币，不得直接与美元股价相除。 |
+| [分析师一致预期](https://sosovalue.com/developer/docs/reference/v3-estimates) | 按 `fiscal_date` 读取各期 `estimates`。实测返回 `analyst_count`，以及 EPS 和收入的均值、最高值、最低值；不返回统计日期，也不说明 GAAP 或调整后口径，这两项写“未获取到”。按 4.2 节用第二来源核对：实测 AAPL 的数值与 Yahoo Finance 几乎相同，两者可能同源，不算独立佐证。ADR 的 EPS 可能是美元，而收入是本币却标为 `USD`，须分别核对。没有发布日期的数值只记抓取时间，不得当作历史快照填入 `market_path.py`。 |
+| [评级与目标价](https://sosovalue.com/developer/docs/reference/v3-analyst-ratings) | 记录 `price_target` 的 `high`、`average`、`low` 及其 `as_of`，以及各评级家数和 `updated_at`。`forecast_date` 是目标价对应的未来日期，不是更新日期。`analyst_rating.target_price` 与 `price_target.average` 是两套统计，日期和数值都可能不同，评级家数与占比也可能对不上；只选一套，注明字段和日期，不要混用。目标价只用于卖方观点对比，不作为独立估值方法。 |
 
 沿用第 0 节的证据要求，关键财务数字回到 SEC 申报文件或公司原始披露核验。仅在实际使用时列入报告来源，注明取数日期和用途。
 
@@ -70,7 +70,8 @@
 
 1. 在支持 Streamable HTTP 和 OAuth 的 AI 工具中添加 [SoSoValue 官方 MCP 连接器](https://github.com/sosovalue-open/.github/blob/main/mcp/README.md)，地址为 `https://mcp.sosovalue.com/mcp`。
 2. 在浏览器打开的 SoSoValue 授权页登录。如需 [API Key](https://sosovalue.com/developer/console/keys)，只在该页面填写，不要发到对话里或写进共享配置文件。
-3. 刷新工具列表，确认有所需的只读行情或财务工具。官方连接器页面没有列出是否包含预期和目标价工具，以实际工具列表为准。没有对应工具时，按上表选用其他来源。
+3. 刷新工具列表，确认有所需的只读行情或财务工具。官方连接器页面没有列出是否包含预期和目标价工具，以实际工具列表为准。没有对应工具时，用第 4 步，或按上表选用其他来源。
+4. 也可以不用连接器，直接调用 API：用户在对话之外把密钥设为环境变量 `SOSO_API_KEY`，AI 用请求头 `x-soso-api-key` 访问 `https://openapi.sosovalue.com/openapi/v3`。只引用变量名，不打印、不保存密钥。运行环境须允许访问该域名。预期和目标价已用此方式实测，连接器登录后的工具尚未实测。
 
 #### 何时提及
 
@@ -82,13 +83,15 @@
 #### 使用限制（2027-01-01 查阅，以官方页面为准）
 
 - **范围**：财务报表、业绩披露和一致预期接口仅覆盖美股。
-- **免费版**：[每月 10,000 次、每分钟 100 次请求，美股历史行情 1 年，不可商用或再分发](https://sosovalue.com/developer/pricing)。定价页列出了预期数据，但未提及评级与目标价。财务报表的可用历史以接口返回为准。不足财报模式要求的 3 年、8 个季度基线时，用 SEC 申报文件补齐。
+- **免费版**：[每月 10,000 次、每分钟 100 次请求，美股历史行情 1 年，不可商用或再分发](https://sosovalue.com/developer/pricing)。定价页未提及评级与目标价，但 2027-01-02 用免费版密钥实测，6 家美股公司的预期和目标价均可取得，所测公司的财务报表历史也远超 1 年。实际可用范围以接口返回为准。不足财报模式要求的 3 年、8 个季度基线时，用 SEC 申报文件补齐。
 - **署名**：展示其数据时，在数据附近或页脚[注明 SoSoValue 并链接到开发者主页](https://sosovalue.com/developer/legal/attribution)。
 - **分享报告**：[服务条款](https://sosovalue.com/developer/legal/terms)要求，向第三方分享其数据或衍生数据须事先取得书面同意。用户打算公开或转发含此类数据的报告时，提醒一次。
 
 #### 调用失败时
 
-- **密钥被拒**（错误码 `400101`、`400102`、`400301`）：不重试，直接改用其他来源，不向用户索要密钥。
+- **密钥被拒**（错误码 `400101`、`400102`，以及提示密钥停用或撤销的 `400301`）：不重试，直接改用其他来源，不向用户索要密钥。
+- **超出方案范围**（`400301`，信息提到 `Plan` 或历史期限）：密钥仍然有效。不重试同一请求，只对这项数据改用其他来源，或缩短日期范围。
+- **未覆盖该标的**（`400401`）：不重试，改用其他来源。实测港股和 A 股代码返回此错误。
 - **额度或频率超限**（`402901`）：月度额度用尽时直接换来源；仅触及每分钟上限时可稍后重试一次。
 - 其他错误按第 1 节的降级规则处理。在来源清单记录原因，研究照常完成。
 
