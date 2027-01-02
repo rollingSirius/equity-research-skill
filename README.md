@@ -57,11 +57,11 @@ What to expect on a first run:
 | Company | Verdict on the price date | PDF | Markdown |
 |---|---|---|---|
 | Costco (COST) | Overvalued, reduce; new buyers stay out. Price $1,051.37, fair value range $419–$759, 2026-12-31 | [English](Example/EXAMPLE_COST.en.pdf) / [中文](Example/EXAMPLE_COST.pdf) | [English](Example/EXAMPLE_COST.en.md) / [中文](Example/EXAMPLE_COST.md) |
-| NVIDIA (NVDA) | Fairly valued, wait and see. Price $201.55, fair value range $230–$280, 2026-07-17 | [English](Example/EXAMPLE_NVDA.en.pdf) / [中文](Example/EXAMPLE_NVDA.pdf) | [English](Example/EXAMPLE_NVDA.en.md) / [中文](Example/EXAMPLE_NVDA.md) |
-| Alphabet (GOOGL) | Fairly valued, wait and see. Price $317.69, fair value range $220–$315, 2026-07-23 | [English](Example/EXAMPLE_GOOGL.en.pdf) / [中文](Example/EXAMPLE_GOOGL.pdf) | [English](Example/EXAMPLE_GOOGL.en.md) / [中文](Example/EXAMPLE_GOOGL.md) |
+| NVIDIA (NVDA) | Fairly valued, wait and see. Price $134.85, fair value range $103–$143, 2026-12-31 | [English](Example/EXAMPLE_NVDA.en.pdf) / [中文](Example/EXAMPLE_NVDA.pdf) | [English](Example/EXAMPLE_NVDA.en.md) / [中文](Example/EXAMPLE_NVDA.md) |
+| Alphabet (GOOGL) | Fairly valued, wait and see. Price $281.25, fair value range $198–$281, 2026-12-31 | [English](Example/EXAMPLE_GOOGL.en.pdf) / [中文](Example/EXAMPLE_GOOGL.pdf) | [English](Example/EXAMPLE_GOOGL.en.md) / [中文](Example/EXAMPLE_GOOGL.md) |
 | Tencent (0700.HK) | Fairly valued, wait and see. Price HK$350.60, fair value range HK$362–477 at a 7.5% discount rate and HK$293–311 at 10.7%, 2026-12-31 | [English](Example/EXAMPLE_TENCENT.en.pdf) | Not published |
 
-These reports show the format. They are not current views or investment advice. Two figures in the Tencent report come from a single secondary source that could not be confirmed. The report lists them on page one and marks them **Unconfirmed** where they appear. The Costco report marks one outside figure the same way; its valuation does not use it.
+These reports show the format. They are not current views or investment advice. Two figures in the Tencent report come from a single secondary source that could not be confirmed. The report lists them on page one and marks them **Unconfirmed** where they appear. The Costco report marks one outside figure the same way; its valuation does not use it. The NVIDIA report marks governance details known only from press summaries, and the Alphabet report marks the share counts behind two equity stakes, which its valuation does use.
 
 The Costco and Tencent forecasts are in the [public track record](track-record/README.md). Each has a check date, and the result will be posted whether right or wrong.
 
@@ -340,7 +340,7 @@ equity-research-skill/
 └── Example/
     ├── EXAMPLE_NVDA.md             # NVIDIA sample output, not part of skill execution
     ├── EXAMPLE_NVDA.en.md          # NVIDIA English sample output, not part of skill execution
-    ├── EXAMPLE_GOOGL.md            # Alphabet sample output (v2 full mode), not part of skill execution
+    ├── EXAMPLE_GOOGL.md            # Alphabet sample output, not part of skill execution
     ├── EXAMPLE_GOOGL.en.md         # Alphabet English sample output, not part of skill execution
     ├── EXAMPLE_COST.md             # Costco sample output (overvalued verdict), not part of skill execution
     ├── EXAMPLE_COST.en.md          # Costco English sample output, not part of skill execution
@@ -348,7 +348,7 @@ equity-research-skill/
     └── images/                     # Preview image used in this README
 ```
 
-[`Example/EXAMPLE_NVDA.md`](Example/EXAMPLE_NVDA.md) / [`Example/EXAMPLE_NVDA.en.md`](Example/EXAMPLE_NVDA.en.md), [`Example/EXAMPLE_COST.md`](Example/EXAMPLE_COST.md) / [`Example/EXAMPLE_COST.en.md`](Example/EXAMPLE_COST.en.md), and [`Example/EXAMPLE_GOOGL.md`](Example/EXAMPLE_GOOGL.md) / [`Example/EXAMPLE_GOOGL.en.md`](Example/EXAMPLE_GOOGL.en.md) (v2 full-mode examples with the expectations-gap table, earnings-quality review, valuation methods, and the counter-case) exist only to show what the final output looks like; `SKILL.md` never loads them automatically. The data sources used in the samples reflect the environment of that particular run and do not imply the same connectors are required to install or run the skill.
+[`Example/EXAMPLE_NVDA.md`](Example/EXAMPLE_NVDA.md) / [`Example/EXAMPLE_NVDA.en.md`](Example/EXAMPLE_NVDA.en.md), [`Example/EXAMPLE_COST.md`](Example/EXAMPLE_COST.md) / [`Example/EXAMPLE_COST.en.md`](Example/EXAMPLE_COST.en.md), and [`Example/EXAMPLE_GOOGL.md`](Example/EXAMPLE_GOOGL.md) / [`Example/EXAMPLE_GOOGL.en.md`](Example/EXAMPLE_GOOGL.en.md) (full-mode examples with the expectations-gap table, earnings-quality review, valuation methods, and the counter-case) exist only to show what the final output looks like; `SKILL.md` never loads them automatically. The data sources used in the samples reflect the environment of that particular run and do not imply the same connectors are required to install or run the skill.
 
 ## Languages
 

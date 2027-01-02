@@ -1,7 +1,7 @@
 {
-  "README.zh-CN.md": {"zh": "34c65e9fe0eed48d3102c0aa240b8a44b0a18e970b59d245dec431d690cbcf12", "en": "199c81fb0b344cf2f34b219bfa9d1a219813861be67c5aba142fc0a261308c2a"},
+  "README.zh-CN.md": {"zh": "2b01049c75c5cd26fd3632acfb523f79cbfa68010953ed2754d06ae034f30dbe", "en": "c4a58e0137d754c65521911097a2ed99c036b64bb35b9697ed050432d044bc0b"},
   "evals/README.zh-CN.md": {"zh": "cd3173d85e0857932f0ae485f54650708e83f141c7eeb147572c5e678f13bf0f", "en": "94d3b6f043635694f6c715790eb905fcb6d23bb84742003deebf5d674c3aa771"},
-  "track-record/README.zh-CN.md": {"zh": "0393b11c7c76838ba82da08bf9a8eea4f26b24b69fc29c93ba578083bc9b114f", "en": "0844d8962c36a8bcd893f31420c2877558a201d53a8606a238e9e74209e28438"},
+  "track-record/README.zh-CN.md": {"zh": "df3d5c25aa0353b93c3ea89c0031943bd58249b7b81aab7fe7e3d0db73fa23a4", "en": "72350d0d2d687a3353e5b33bd53bd9b2cab101c4ae76a49be28c5004e1e451b6"},
   "references/base-rates.md": {"zh": "b00e021a77df067194ce377c085e4c7d83f8732b798bb68fa4869f8977523a0a", "en": "66995f54f99960dac63671c9d89f548634d57e4203604872a6fed3d2f262be6f"},
   "references/cost-of-capital.md": {"zh": "30ee814ed0a01296ec5af0a9fbf6d8624a3696fe608a2d6f78c04ccaad91ccf8", "en": "2379d0092724bd0a8442cef74ced09a953a9a8fa42fb9b12fd4fac80f2c6f5d1"},
   "references/data-sources.md": {"zh": "e030d221c20c8dca12ad23cfd63f7d521a0650d0f890b949c8d981aefb6c785b", "en": "d47c764c8a562ef153aa17ee3118e0b8ced282dafc56531b889b42432eeaeb98"},
@@ -38,6 +38,6 @@
   "industries/transport.md": {"zh": "aa54a9b862684fffade6de2ef122a7b96d4ff5f8a0ffe1a8f354ddd2f06ab0e3", "en": "8c5d9c902399fee56a1c92f3b52ecbc778630d83768308f6f758d0d032ba6075"},
   "industries/utilities.md": {"zh": "8d7aa83422becbe38300ecb011cbfe4217a80285b84e936cf9837f589d82b5f1", "en": "842f32ad9527ce0dad966ba5c819ad0095e0d9fced294d2e0ecc5c8a0656cf0f"},
   "Example/EXAMPLE_COST.md": {"zh": "2621455898a38bba0620611f647c3ab3cc7b41167647ddd1cfce4c6676c7934c", "en": "7680ce841b8f8517e62cba58d5ccbc00f24aa078a41c85f52fe2e8af621dd2c4"},
-  "Example/EXAMPLE_GOOGL.md": {"zh": "9c3156b4e1dfff1f31a58259f2963ca50cb8d42794d6fffa01637edc71296b9e", "en": "0d7ac89093eb5722cf29134cb74630157f6c3cde5265faae5d739e765ecf14ed"},
-  "Example/EXAMPLE_NVDA.md": {"zh": "9dfa5d0eed0c28daeaac22a74b62d921c9b8a2330ae96440af1152ac1118ee29", "en": "cdc50457e4e04398401513d95d6f9d4ac3098a58f08669bee5e4ddd867a595c8"}
+  "Example/EXAMPLE_GOOGL.md": {"zh": "a6cc9e17777f848e3a54ee2f33ecc64e872d781d394c45eb741181427cdbd2fc", "en": "ac46096f587255f288bd625b3caa8ebe2786375299bf1a0bb170da008da28366"},
+  "Example/EXAMPLE_NVDA.md": {"zh": "e47fa4ae2ce21910d0bcb5db0b969b69371337bf0f29a4d50b514b1520cc6d8e", "en": "123ddd6eaa4330be4362ee7d90dd5911d1c39a6cc44ac1783240363d3093c9f1"}
 }

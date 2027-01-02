@@ -1,573 +1,424 @@
-# NVIDIA (NVDA) Equity Research Report
+# NVIDIA (NVDA / NASDAQ) Equity Research Report
 
-**Report date: 2026-07-17 | Data cutoff: 2026-07-17 13:16 BST | Exchange: NASDAQ | Reporting currency: USD**
+**Report date: 2027-01-02 | Data cutoff: 2027-01-02 | Price: 2026-12-31 US close | Reporting currency: USD (amounts in $B unless otherwise stated; per-share figures in $)**
+
+Research mode: full deep-dive research. It replaces the sample dated 2026-07-17.
+
 Industry appendix: semiconductors
 
-> This report separates facts from **my view**. Facts are cited with source and timestamp wherever possible. Model-based valuation is scenario analysis, not a deterministic result. This report is for research reference only and does not constitute personalized investment advice.
+> **⚠ The company says its own financial controls are not effective.** The latest quarterly filing was late and reports material weaknesses, and a board investigation is still open. NVIDIA says no published figures were misstated. Details of this come from press summaries, because that part of the filing could not be read. They are marked **[Unconfirmed]**.
 
-> **Revision note (2027-01-01):** This sample was rebuilt to the skill's current report rules. The price and the data cutoff are unchanged, and nothing disclosed after the cutoff is used. **The conclusion changed:** the earlier version said "moderately undervalued, staged buying." Under the calibration rule the price falls in the "fairly valued" band, including on the earlier $235-$285 range, and the earnings-quality review caps the action at wait and see.
+Credibility: C | Investment action: wait and see | Intrinsic value view: fairly valued | 1–3 month market trading direction: cannot be determined
+<!-- decision: C|wait|unavailable -->
 
----
-
-> **Intrinsic value view: Fairly valued, near the bottom of the range** | **1-3 month market trading direction: Range-bound with a slight upward bias** | **Action: Wait and see; existing holders can hold**
-> (Label from the calibration rule: fair value range [$230, $280] vs. current price $201.55 | Earnings credibility **C**, from a Beneish M-Score breach | Confidence: Medium-low)
-> **One-sentence thesis:** If revenue follows my base case for five years, about 30% a year, the price leaves almost no growth after that. My only difference from the market is how long growth lasts beyond year five, and that cannot be tested soon enough to justify a purchase.
-> **Why the three differ:** Value sits modestly above the price, but the market is most likely to trade delivery of the $91B Q2 guide and the Rubin start first. Strong evidence on demand supports a slight upward bias; it does not settle the long-run question.
-> **Upside invalidation:** Q2 revenue above $95B with gross margin at or above 75%. **Downside invalidation:** Data Center growth below 30% for two quarters, or gross margin below 70% for two quarters.
-> **Biggest risk to this conclusion:** AI infrastructure demand stays supply-constrained through 2028, and waiting costs more than it protects.
+> **Intrinsic value view: Fairly valued** | **1–3 month market trading direction: Cannot be determined** | **Investment action: Wait and see**
+> (Label from the pre-registered calibration rule | Earnings credibility **C** | Overall confidence **Medium-low**)
+> **One-sentence thesis:** At 8 times next year's expected earnings, the market is saying it does not trust those earnings to last, and nothing available today settles whether it is right.
+> **Fair value range $103–$143** (price $134.85, implied −23% to +6%).
+> **Upside invalidation:** fiscal 2028 revenue guidance of $740B or more with gross margin at or above 73%. **Downside invalidation:** two of the five largest US buyers cut 2027 capital spending plans, or quarterly gross margin falls below 70%.
+> **Biggest risk to this conclusion:** management's 75% growth outlook is simply right. My bull case, which starts from it, is worth $208.
 
 ## 1. Executive Summary
 
-**Key takeaways:** Exceptional business, demanding price. Probability-weighted value is $232 per share, 15% above the price, but the upside/downside ratio is only 0.7.
+**Key takeaways:** The business is growing faster than it was in July, and the shares are a third lower. Cash flow is real, but receivables, commitments and governance have all become worse.
 
-NVIDIA has evolved from a GPU chip designer into a data-center-scale AI infrastructure platform. It sells compute capacity through GPUs/CPUs, NVLink, InfiniBand/Ethernet networking, full systems, and the CUDA software stack. The scarce asset is no longer a single chip, but the ability to deliver usable AI compute in large-scale clusters.
+### 1.1 Tearsheet
 
 | Item | Value | Source / time |
-|---|---:|---|
-| Current price | **$201.55**, pre-market -2.82% | IBKR, 2026-07-17 13:16 BST |
-| Estimated market cap | **$4.88T** | Current price x 24.22B shares; share count from StockAnalysis / S&P Global, 2026-07-15 |
-| 52-week range | **$164.04-$236.54** | IBKR, 2026-07-17 |
-| YTD return | **+8.08%** | IBKR, 2026-07-17 |
-| Current valuation | TTM P/E about **30.6x**; P/S about **19.3x**; EV/EBITDA about **29.2x** | Recalculated from IBKR price and latest TTM data |
-| FY2027 consensus P/E | **about 22.4x** | $201.55 / FY2027 consensus EPS $8.98 |
-| Morningstar | Fair value **$280**; **4 stars**; **wide moat**; uncertainty "very high" | Morningstar, 2026-05-21 |
-| Comprehensive fair value | **$230-$280**, midpoint about **$255** | Weighted across four methods, Section 6 |
-| Share of price paid for growth (PVGO) | **71%** | `scripts/dcf.py`, Section 6 |
-| Moat | **Wide**; EPV / net assets 7.5x | Sections 3 and 6 |
-| Earnings credibility | **C** by rule: M-Score -1.16 is above the -1.78 threshold | Section 5 |
-| Top catalyst | Q2 FY2027 earnings, expected 2026-08-26 | Section 8 |
-| Top upside invalidation | Q2 revenue above $95B with gross margin at or above 75% | Section 9 |
-| Top downside invalidation | Data Center growth below 30% for two consecutive quarters | Section 9 |
-| One-line conclusion | **Fairly valued; wait and see, existing holders can hold** | My view |
+|---|---|---|
+| Price | $134.85 | [Motley Fool](https://www.fool.com/coverage/stock-market-today/2026/12/31/stock-market-today-dec-31-nvidia-ends-2026-down-amid-ai-chip-probe-fallout/) and [CoinGlass](https://www.coinglass.com/stocks/NVDA), 2026-12-31 close |
+| Market value / enterprise value | $3,247B / $3,226B | Calculated: 24.08B shares; net cash of $21.1B, before equity stakes |
+| 52-week range | $118.25–$243.37; price is 45% below the high | CoinGlass, 2026-12-31 |
+| Trailing revenue | $361.8B, +93% | Calculated from company releases, through 2026-10-25 |
+| P/E, trailing | 14.5x | [StockAnalysis](https://stockanalysis.com/stocks/nvda/), 2026-12-31 |
+| P/E on expected earnings | 14.0x fiscal 2027; 8.1x fiscal 2028 | Calculated on [consensus](https://www.tradingkey.com/analysis/stocks/us-stocks/262361239-nvidia-stock-outlook-into-2027-nvda-147-73-resistance-133-56-pivot-fiscal-2028-eps-16-62-ai-capex-doubts-chip-export-bill-december-25-2026-tradingkey) of $9.65 and $16.62, 2026-12-25 |
+| Free cash flow yield | 4.6%; 4.3% after stock compensation | Calculated on trailing free cash flow of $148.7B |
+| Moat | Wide; EPV / net assets 5.4x | Sections 3 and 6 |
+| Earnings credibility | C | Section 5 |
+| Top catalyst | Cloud companies' 2027 spending plans, late January to February 2027 | Expected from past timing |
+| Top upside invalidation | Fiscal 2028 revenue guidance of $740B or more, gross margin 73% | Section 9.4 |
+| Top downside invalidation | Two of the five largest US buyers cut 2027 plans | Section 9.4 |
 
-### Expectations Gap Table
+### 1.2 Expectations gap
 
-| Key driver | Market-implied (reverse DCF / consensus) | My expectation | Base-rate percentile | Basis for the difference | Validation signal and timing |
+| Key driver | Market-implied | My view | Base-rate percentile | Basis for disagreement | Validation signal and date |
 |---|---|---|---|---|---|
-| Revenue CAGR, 6 years from TTM $253.5B | 22-28%, depending on steady-state margin; 24% at a 42% margin | 27% base (to $1,041B in FY2032); 10% bear; 30% bull | Above the 90th percentile for both. Sustained growth at this scale is almost without precedent | None for the first five years, because the reverse DCF uses my base case cash flows for that period. The structural reason for accepting it is contracted supply and the company's stated $1T Blackwell and Rubin revenue visibility through calendar 2027 | Data Center growth each quarter |
-| Growth after year 5 | About flat in year 6 at a 42% margin, then 3% | 12% fading to 6% over five more years | Above the 80th percentile | This is the whole gap, and it cannot be observed before 2031 | Inference demand and customer-designed chip share |
-| Steady-state FCF margin | 42% gives the 24% CAGR above | 44% base, 34% bear, 46% bull | Near the company's own peak (TTM 47%) | Small; competition argues for a lower number | Gross margin each quarter |
-| ROIIC | Not directly priced | About 62%, FY2026 to TTM | Far above WACC of 9.5%; only 40-50% of top-quartile companies stay there after 10 years | One period only, so a weak estimate | Annual update |
-| PVGO | 71% of the price | - | Above the 50% level that requires scrutiny | Growth must come from hyperscale, neocloud, and sovereign AI budgets | Customer capex guidance |
-| **Net direction** | **Slightly positive, but not testable in the near term** | | | | |
+| Revenue growth, 6 years from fiscal 2027 | 18% a year at a 32% cash margin; 14% at 38% | 14% a year for five years in the base case, 25% in the bull case | Not obtained: no comparable sample distribution | Customers' budgets are expected to grow about 46% in 2027, less than NVIDIA's 75% outlook | Customer budgets, by 2027-02-28 |
+| Free cash flow after stock compensation / revenue | 32–38% in steady state | 32% base, 38% bull | Not obtained | Trailing figure is 39%, at peak gross margin; gross margin is already guided down | Q4 gross margin, by 2027-03-31 |
+| Return on new capital | Not priced directly | 60% | Not obtained | Above 100% on the past year's figures, but those leave out equity stakes in customers | Annual report |
+| Growth share of price (PVGO) | 50% of the price | 43% of my probability-weighted value | Not applicable | With no growth, trailing operating earnings support $68 a share | Not applicable |
+| **Net gap direction** | **Slightly bearish** | My value is 13% below the price at a 12.1% discount rate and 6% above it at 10.5% | Not applicable | The gap is smaller than my margin of error | Q4 results, by 2027-03-31 |
 
-Base rates are the approximate ranges in `references/base-rates.md`, not exact statistics.
+**What the market is most likely to trade first:** customers' 2027 spending plans, then news from the investigations. Either invalidation signal above would change this view.
 
-**Market trading variable:** the market is most likely to trade Q2 delivery against the $91B guide first, then Rubin timing.
+### 1.3 Core arguments
 
-### Core Bull Case
+**For the shares:**
 
-1. **Growth has not slowed yet.** Q1 FY2027 revenue was $81.6B, up 85% YoY; Data Center revenue was $75.2B, up 92%. Q2 guidance is $91B, about 11.5% above the prior quarter.
-2. **The moat is full-stack.** CUDA's developer ecosystem, GPUs, NVLink/NVSwitch, Spectrum-X/InfiniBand, and full systems reinforce each other. Competitors must overcome hardware, networking, software, and developer-migration barriers at the same time.
-3. **Cash generation and balance sheet strength are exceptional.** TTM FCF is about $119.1B. As of 2026-04-26, cash, cash equivalents, and marketable securities were about $80.6B, with debt carrying value of about $8.5B.
+1. Revenue rose 103% in Q3 fiscal 2027, and the company guides to $130B for Q4, plus or minus 3%.
+2. Management expects fiscal 2028 revenue to grow about 75%, up from 70% three months earlier.
+3. At 8.1 times expected fiscal 2028 earnings, the price already assumes a sharp slowdown after that.
 
-### Core Bear Case
+**Against the shares:**
 
-1. **Customer and end-demand capex are highly concentrated.** In Q1 FY2027, three direct customers accounted for 21%, 17%, and 16% of revenue, or 54% combined. If hyperscale AI capex slows, NVIDIA's earnings sensitivity will cut the other way.
-2. **Product cadence and supply-chain tolerance are low.** Delays in TSMC manufacturing, advanced packaging, HBM, networking, or liquid cooling could push out system revenue. Rumors in July 2026 about Rubin Ultra / Kyber delays were denied by the company, but execution risk remains something to verify.
-3. **The long-term profit pool will not belong only to NVIDIA.** AMD, Broadcom and customer-designed ASICs, Google TPU, Amazon Trainium, and other alternatives will continue competing for training and inference workloads. China revenue is structurally constrained by export controls.
+1. Receivables rose 143% in a year against 103% for revenue. Some customers now get 90 days to a year to pay.
+2. Supply and capacity commitments reached $390B. They become losses if demand falls.
+3. Management says financial controls were not effective, and several government agencies are investigating.
 
-**My view:** At $201.55, the market is paying for a five-year boom and little after it. That is a fair price for an outstanding company, not a bargain. Very high uncertainty, customer concentration, and the M-Score breach all argue against a new position now.
+### 1.4 What changed since the July sample
+
+| Item | July 2026 sample | Now | What it means |
+|---|---|---|---|
+| Price | $201.55 | $134.85 | Down 33% |
+| Fair value range | $230–$280 | $103–$143 | Lower mainly because of the next two rows |
+| Discount rate | 9.5%, source not recorded | 12.1%, built from sourced inputs | The July base case at today's rate would be far lower |
+| Steady cash margin, base case | 44% | 32% | Gross margin is now guided down, and stock compensation is deducted |
+| Fiscal 2027 revenue | $392.8B expected | About $423.7B | Business did better than the July sample assumed |
+| July upside signal: Q2 revenue above $95B with gross margin at 75% or more | Open | $96.2B and 74.98% | Revenue passed, margin missed by a hair, so not met |
+
+The July label was also "fairly valued", and the shares then fell by a third. That label did not warn of the fall.
 
 ## 2. Business Overview
 
-**Key takeaways:** Data Center is 92% of revenue. Hyperscale and other AI customers are now almost equal in size, which spreads demand, but three direct customers still make up 54% of revenue.
+**Key takeaways:** NVIDIA is now almost entirely a data center supplier. A few very large buyers, and a growing group of AI companies that borrow to buy, decide its revenue.
 
-### Business Model
+Q3 fiscal 2027 revenue was 115.844 billion USD ([10-q](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm)), more than half of the 215.938 billion USD ([fy26](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026)) earned in all of fiscal 2026.
 
-NVIDIA is a fabless semiconductor and systems platform company. Its main revenue sources are:
-
-- GPUs, CPUs, DPUs, networking chips, and full-system / rack-scale system sales;
-- AI Enterprise, CUDA-X, and other software and support services;
-- cloud services, licensing, and automotive software platforms.
-
-Hardware still accounts for the vast majority of revenue. Software and services strengthen lock-in, increase system value, and add stability. NVIDIA keeps design, software, and system architecture in-house, while relying on partners such as TSMC for manufacturing, packaging, and part of system assembly.
-
-### Latest Revenue Mix
-
-| Market platform | Q1 FY2027 revenue | Share | YoY growth | Notes |
+| Business line, Q3 fiscal 2027 | Revenue | Share | YoY | Notes |
 |---|---:|---:|---:|---|
-| Data Center | $75.246B | **92.2%** | +92% | Blackwell 300, InfiniBand, Spectrum-X, NVLink |
-| - Hyperscale | $37.869B | 46.4% | +115% | Public cloud and major internet companies |
-| - AI Clouds, Industrial & Enterprise | $37.377B | 45.8% | +74% | Neocloud, enterprise, industrial, sovereign AI |
-| Edge Computing | $6.369B | 7.8% | +29% | PC, workstations, gaming, autos, robotics, etc. |
-| **Total** | **$81.615B** | **100%** | **+85%** | As of 2026-04-26 |
+| Data Center | 107.6 | 92.9% | +110% | Hyperscale 60.1; AI clouds, industrial and enterprise 47.5 |
+| Edge Computing | 8.2 | 7.1% | +42% | PCs, cars, robots |
+| **Total** | **115.8** | **100%** | **+103%** | Quarter ended 2026-10-25 |
 
-Sources: [NVIDIA Q1 FY2027 earnings release](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2027/default.aspx) and [SEC 10-Q](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm), 2026-05-20.
+Sources: [Q3 results](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm) and a [summary of the 10-Q](https://ikmholdings.com/articles/nvidia-q3-fiscal-2027-10q-deep-dive/).
 
-### Customer and Value-Chain Position
+Customers, from the same summary: three direct customers were 14%, 11% and 11% of quarterly revenue. Direct customers can be system builders, so these are not always the final users. Customers based in China, including Hong Kong, were 9.5%. Guidance assumes no licensed data center sales to China.
 
-- **Upstream:** TSMC wafer manufacturing and advanced packaging, SK hynix / Micron / Samsung HBM, substrates, power, optical/copper interconnects, liquid cooling, and ODMs.
-- **NVIDIA:** chip architecture, system design, interconnects, software stack, and ecosystem orchestration. It is the center of value capture and standard setting.
-- **Downstream:** CSPs, consumer internet companies, AI model companies, neoclouds, sovereign AI, enterprises, and research institutions.
-- **Concentration:** Three direct customers accounted for 54% of Q1 FY2027 revenue. These direct customers may be ODMs, system integrators, or cloud providers, so they should not be mechanically equated with end demand, but concentration risk is real.
-
-### Value-Chain Position and Semiconductor KPIs
-
-NVIDIA is a fabless designer of accelerators, networking, and full systems.
-
-| KPI | Latest value | Change | Source and definition |
-|---|---:|---:|---|
-| Units / ASP split | Not disclosed | - | The company gives neither shipments nor average prices, so growth cannot be split into volume, price, and mix |
-| Data Center compute / networking revenue | $60.4B / $14.8B | Networking +199% YoY | [Q1 FY2027 CFO commentary](https://s201.q4cdn.com/141608511/files/doc_financials/2027/Q127/Q1FY27-CFO-Commentary.pdf), 2026-05-20 |
-| Share of AI accelerators | Not obtained | - | No source with a clear denominator was found |
-| Gross margin | 74.9% | Q2 guide 74.9% +/- 0.5pp | Same source. The year-earlier quarter carried a $4.5B H20 charge |
-| Wafer cost and yield | Not disclosed | - | Manufacturing is outsourced |
-| Capex / D&A, TTM | $6.6B / $3.2B | - | Calculated from the [10-Q](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm) and [FY2026 results](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026) |
-| Maintenance / growth capex split | Not obtained | - | The company does not disclose it. Customers' data-center capex matters far more to the case than NVIDIA's own |
-| Customer concentration | 21%, 17%, and 16% of revenue | Top three were 64% of receivables | 10-Q, as of 2026-04-26 |
-| China Data Center compute | No Hopper shipments; $4.6B a year earlier | Excluded from Q2 guidance | CFO commentary, 2026-05-20. I treat it as lost, not delayed |
-
-| Inventory and supply cycle | Level | Direction | Source |
-|---|---:|---|---|
-| Inventory cycle position | Expansion (restocking) | Raw materials building | My judgment from the rows below; customer stock is not visible |
-| Company inventory days | 115 | Flat; 114 the quarter before | Calculated: $25.8B / $20.5B quarterly cost of revenue x 91 days |
-| Finished goods | $9.2B of $25.8B | +5% QoQ; raw materials +75% QoQ | 10-Q. Raw materials rising faster than finished goods fits a build for Rubin, not unsold stock |
-| Customer / channel inventory | Not obtained | - | Main blind spot in judging the inventory cycle |
-| Supplier capacity utilization | Not obtained | - | Management expects to be supply-constrained through the life of Vera Rubin ([call](https://s201.q4cdn.com/141608511/files/doc_financials/2027/q1/NVDA-Q1-2027-Earnings-Call-20-May-2026-5_00-PM-ET.pdf)) |
-| Supply commitments | $119B | $95B due in the rest of FY2027 | 10-Q. A cushion while demand holds, a liability if it turns |
-
-My view: the evidence points to the expansion phase of the inventory cycle, with earnings well above any past average. FY2023 operating margin was 15.7%, against 64.0% now.
-
-| Product | Timing | Yield | Customer adoption | Risk |
-|---|---|---|---|---|
-| Vera Rubin | Production shipments from Q3 FY2027, ramping in Q4 | Not disclosed | System vendors and research institutions announced systems in June 2026 | Supply limits |
-| Rubin Ultra / Kyber | 2027 | Not disclosed | Not obtained | Delay rumors in July 2026, denied by the company |
+My view: what this company's current valuation depends on most is not this quarter's revenue, but whether over the next five years its customers can keep earning enough from AI to raise their budgets, and whether gross margin settles near 65–70% or falls further.
 
 ## 3. Business and Competitive Analysis
 
-**Key takeaways:** The moat is wide and shows up in returns: EPV is 7.5x net assets. The main long-run threat is customer-designed chips, not AMD.
-
-### Industry Opportunity and Growth Drivers
-
-NVIDIA management expects annual global AI infrastructure spending to reach $3T-$4T by 2030. This figure is management's long-term vision, not an independently verified TAM, and should be discounted. More verifiable near- and medium-term drivers include:
-
-1. Large-model training continues to move toward higher parameter counts, more modalities, and longer context windows.
-2. Inference is shifting from simple Q&A toward agentic AI, raising tokens and compute per task.
-3. Data-center networking, storage, CPU, DPU, power, and cooling expand along with GPU clusters.
-4. Sovereign AI, industrial, robotics, and automotive applications broaden the customer base beyond a small number of cloud giants.
-
-### Competitive Landscape
-
-- **AMD:** MI products keep narrowing the hardware gap and are price-competitive, but software, networking, and large-scale delivery ecosystem remain weaker than NVIDIA's.
-- **Customer-designed ASICs:** Google TPU, Amazon Trainium, and internal chips from Meta / Microsoft may be more cost-efficient on fixed workloads. This is the main long-term share-eroding force.
-- **Broadcom / Marvell:** Benefit from custom ASICs and networking as customers seek supplier diversification.
-- **Traditional CPU / edge vendors:** Compete for AI server host value, edge inference, and automotive workloads.
-
-### Moat Scorecard
+**Key takeaways:** The moat is real. The open questions are how long the spending cycle lasts and how much of it goes to custom chips.
 
 | Moat source | Present? | Strength | Basis |
 |---|---|---|---|
-| Intangible assets | Yes | Strong | CUDA, compilers, libraries, system architecture, patents, and brand |
-| Switching costs | Yes | Strong | Code, models, operations tooling, talent, and cluster architectures are costly to migrate |
-| Network effects | Partial | Medium-strong | Developers, cloud services, software libraries, and hardware supply reinforce each other |
-| Cost advantage | Partial | Medium | Scale spreads R&D and improves procurement, but manufacturing is outsourced and not structurally lowest-cost |
-| Scale economies | Yes | Strong | Product cadence, supply lock-in, system validation, and channel reach |
-| **Overall view** | **Yes** | **Wide** | Consistent with Morningstar's "Wide Moat" |
+| Intangible assets | Yes | Strong | CUDA software, libraries and system design |
+| Switching costs | Yes | Strong | Code, tools and staff are built around its platform |
+| Network effects | Partly | Medium | More developers bring more software; large buyers write their own |
+| Cost advantage | Partly | Medium | A custom chip can be cheaper for one large buyer's fixed task |
+| Scale | Yes | Strong | $390B of supply commitments locks in memory and packaging |
+| **Overall** | **Yes** | **Wide** | EPV is 5.4x net assets, which agrees with this view |
 
-### Key Invalidation Points
+**Value-chain position and key figures**
 
-- Data Center growth falls below 30% YoY quickly, and the decline is not only a base effect.
-- Gross margin falls below 70% for two consecutive quarters while inventory and purchase commitments rise.
-- Software ecosystems outside CUDA or customer-designed chips materially reduce NVIDIA share in mainstream inference.
-- Vera Rubin / Rubin Ultra is delayed by more than one product-cycle phase.
-- AI cloud customer financing worsens, causing order cancellations, slower collections, or channel inventory build.
+| Metric | Latest value | Change | Source and definition |
+|---|---:|---|---|
+| Value-chain position | Chip and system designer without its own factories | Unchanged | Company filings |
+| Units / ASP split | Not disclosed | Not disclosed | Growth cannot be split into volume, price and mix, which lowers confidence |
+| Gross margin | 74.8% | 75.0% the quarter before; 71–72% guided for Q4 | 10-Q and [call](https://www.fool.com/earnings/call-transcripts/2026/11/18/nvidia-nvda-q3-2027-earnings-call-transcript/) |
+| Wafer cost and yield | Not disclosed | Not disclosed | Made by outside foundries |
+| Vera Rubin, first quarter of shipments | Nearly $20B | New | Call, 2026-11-17 |
+| Capital spending / depreciation, trailing | $10.1B / $4.2B | 2.4x | Calculated from releases. The split between maintenance capex and growth capex is not disclosed |
+| Market share of AI chips | Not obtained | Not obtained | No source with a clear denominator was read |
+
+**Inventory and supply cycle**
+
+| Layer | Current level | Direction | Source |
+|---|---:|---|---|
+| Inventory cycle position | Expansion | Late rather than early, in my view | My judgment from the rows below |
+| Company inventory | $39.7B, 124 days of cost | +26% in one quarter | 10-Q; days calculated on 91 days |
+| Of which finished goods | $6.2B | −10% in one quarter | 10-Q summary. This looks like stock for the next product, not unsold goods |
+| Customer and channel inventory | Not obtained | Not obtained | Main blind spot. One report says some distributors saw more cancellations **[Unconfirmed]** |
+| Supply and capacity commitments | $390B | $279B the quarter before | 10-Q |
+| Foundry utilization | Not obtained | Management says demand exceeds supply | Call |
+
+The cancellation report is from Reuters, as [retold by 24/7 Wall St.](https://247wallst.com/investing/2026/12/30/nvidia-stock-is-still-down-25-in-2026-and-now-its-distributors-are-seeing-cancellations/) It rests on one unnamed executive and gives no amounts.
+
+**Competition.** Broadcom reported [$22.3B of AI chip revenue](https://www.tikr.com/blog/broadcom-says-xpus-are-rapidly-gaining-share-from-gpus-amd-has-the-most-to-lose) in its latest quarter, up 245%. About three quarters came from custom chips. That is faster growth than NVIDIA's 110% in data centers, from a much smaller base.
+
+**Export rules.** A US law in force from 2027-01-01 bars licenses for advanced AI chips to China ([CBS News](https://www.cbsnews.com/news/trump-chip-law-export-controls-modernization-act/)). NVIDIA's guidance already leaves those sales out. The same law adds rules on remote access and raises penalties.
 
 ## 4. Management, Governance, and Capital Allocation
 
-**Key takeaways:** Founder-led, stable, and well aligned. Capital allocation scores well, but buybacks are now large at a high point in earnings.
+**Key takeaways:** Governance is the weakest part of this case. It went from a footnote to a limit on the action within two months.
 
-### Core Management Team
+What is known, from summaries of the 10-Q filed on 2026-12-09 ([IKM](https://ikmholdings.com/articles/nvidia-q3-fiscal-2027-10q-deep-dive/), [StockTitan](https://www.stocktitan.net/articles/nvidia-files-delayed-10-q-december-2026), [Associated Press report](https://www.newstribune.com/news/2026/dec/10/nvidias-delayed-filing-shows-huang-forfeited-189m/)) **[Unconfirmed]**:
 
-Jensen Huang has served as CEO and director since founding the company in 1993. His technical judgment, product cadence, and organizational culture provide unusual continuity. CFO Colette Kress has served since 2013, and operations leader Ajay Puri since 2009. The core team is stable.
-
-### Ownership and Incentives
-
-- As of 2026-03-23, Jensen Huang beneficially owned about **870.6M shares**, or **3.58%**.
-- **96% of FY2026 CEO target pay was tied to company performance**. The economic incentive from founder ownership is far larger than annual cash compensation.
-- FY2026 CEO total compensation was about $36.3M, small relative to the value of his shareholding.
-
-Source: [NVIDIA 2026 DEF 14A](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000036/nvda-20260512.htm), 2026-05-12.
-
-### Capital Allocation
-
-- In Q1 FY2027, NVIDIA repurchased 108.3M shares for $20.2B, at an average price of about $184.6.
-- On 2026-05-18, the board authorized an additional $80B buyback.
-- Quarterly dividend was raised from $0.01 to $0.25, implying about 0.50% annual yield at the current price.
-- Morningstar explicitly rates capital allocation as **Exemplary**. This is confirmed in its [2025-11-20 report](https://invest.firstrade.com/ms/equity_reports/sr/2025/0P000003RE_20251119_RT.pdf); the 2026-03-18 report used originally could not be re-opened.
-
-**My view:** R&D and supply-chain reinvestment come first, buybacks second, and dividends remain symbolic. The positive is that buybacks have more than offset equity-compensation dilution, with current share count down about 1.1% YoY to 24.22B. The risk is that large buybacks could consume cash near a cycle peak, but current net cash and FCF are sufficient.
-
-**Capital allocation scorecard:**
+- The board opened an investigation on 2026-11-08. It accepted the resignation of chief executive Jensen Huang on 2026-11-11, citing a lack of candor, and reinstated him on 2026-11-22. The investigation continues.
+- Management found material weaknesses in financial controls, including the tone set by senior management. It says its earlier conclusions that controls were effective, and the auditor's report on them, should no longer be relied on.
+- The Securities and Exchange Commission, the Justice and Commerce departments and some states are making inquiries. NVIDIA says export fines are reasonably possible and could be material, and gives no estimate.
+- At least eight shareholder lawsuits are pending. None of these matters has been decided, and the company says no results were misstated.
 
 | Dimension | Record | Score | Basis |
 |---|---|---|---|
-| Buybacks | $20.2B in Q1 FY2027 at about $184.6 | Good | Below this report's range, but made on peak earnings |
-| M&A | Goodwill $20.9B at 2026-04-26 | Watch | Return on acquisitions not obtained |
-| Reinvestment | ROIIC about 62%, FY2026 to TTM | Excellent | Same basis as Section 6 |
-| Dividends | $0.25 per quarter | Medium | Covered many times by FCF |
-| Dilution | SBC 2.4% of revenue; share count down about 1.1% YoY | Good | Buybacks exceed issuance |
-| **Overall** | | **Good** | |
-
-### Governance Red Flags
-
-- Founder-CEO dominance creates key-person risk.
-- The CEO's children are employed by the company. The proxy discloses this and says they do not report directly to the CEO, but related-party governance should be monitored.
-- Q1 FY2027 stock-based compensation was $1.93B, about 2.4% of revenue. The absolute amount is rising quickly, but buybacks currently cover it.
+| Buybacks | $61.2B in nine months; Q3 average prices of $213–$226 | Poor on price | My range tops out at $143 |
+| M&A | Hugging Face agreed at about $11.9B | Not rated | Not completed |
+| Reinvestment | $109.7B of equity stakes, many in customers | Poor | Gains and sales depend on the same customers |
+| Dividends | $0.25 a quarter | Good | Takes about 16% of trailing free cash flow at the current rate |
+| Dilution | Stock compensation 2% of revenue; diluted shares down 1.2% in a year | Good | 24,186M against 24,483M |
+| **Overall** | **Outstanding operator, weak oversight** | **Medium to poor** | The governance veto applies |
 
 ## 5. Financial Analysis and Earnings Quality
 
-**Key takeaways:** Growth and margins are exceptional and net cash is large. Earnings credibility is C under the skill's preset rule because the M-Score is above its threshold. I found no evidence of manipulation, but the rule still limits the action.
+**Key takeaways:** Cash flow is very large but trails profit by a wide margin. Credibility is C, and this was a close call against D.
 
-### Five-Year Trend
-
-Amounts in $B; margins and ROIC are GAAP / standardized.
-
-| Metric | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | TTM to 2026-04 |
+| Metric ($B) | FY2022 | FY2023 | FY2024 | FY2025 | FY2026 | Trailing |
 |---|---:|---:|---:|---:|---:|---:|
-| Revenue | 26.9 | 27.0 | 60.9 | 130.5 | 215.9 | 253.5 |
-| Revenue growth | 61.4% | 0.2% | 125.9% | 114.2% | 65.5% | 70.7% |
-| Gross margin | 64.9% | 56.9% | 72.7% | 75.0% | 71.1% | 74.2% |
-| Operating margin | 37.3% | 15.7% | 54.1% | 62.4% | 60.4% | 64.0% |
-| Free cash flow | 8.1 | 3.8 | 27.0 | 60.9 | 96.7 | 119.1 |
-| ROIC | 65.6% | 23.4% | 119.7% | 191.2% | 145.8% | 117.4% |
+| Revenue | 26.9 | 27.0 | 60.9 | 130.5 | 215.9 | 361.8 |
+| Revenue growth | +61% | +0% | +126% | +114% | +65% | +93% |
+| Gross margin | 64.9% | 56.9% | 72.7% | 75.0% | 71.1% | 74.9% |
+| Operating margin | 37.3% | 15.7% | 54.1% | 62.4% | 60.4% | 66.1% |
+| Net income | 9.8 | 4.4 | 29.8 | 72.9 | 120.1 | 226.3 |
+| Operating cash flow | 9.1 | 5.6 | 28.1 | 64.1 | 102.7 | 158.9 |
+| Free cash flow | 8.1 | 3.8 | 27.0 | 60.9 | 96.7 | 148.7 |
+| Operating cash flow / net income | 93% | 129% | 94% | 88% | 86% | 70% |
 
-Sources: FY2026/FY2025/FY2024 primarily from [SEC FY2026 10-K](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm); five-year and TTM series cross-checked with [StockAnalysis/Fiscal.ai](https://stockanalysis.com/stocks/nvda/financials/) and its [cash-flow statement](https://stockanalysis.com/stocks/nvda/financials/cash-flow-statement/), updated through 2026-05-20. FY2026 FCF = operating cash flow $102.718B minus capex and related intangible purchases $6.042B.
+Sources: company releases, listed in Appendix A. The fiscal years end in late January. Trailing means the four quarters to 2026-10-25.
 
-### Latest Quarter and Earnings Quality
+In fiscal 2026, net income was 120.067 billion USD ([fy26](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026)) and operating cash flow 102.718 billion USD ([fy26](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026)). In Q3 fiscal 2027, net income was 65.287 billion USD ([10-q](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm)) and operating cash flow 48.254 billion USD ([10-q](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm)). Receivables stood at 81.033 billion USD ([10-q](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm)).
 
-Q1 FY2027:
+**Profit includes investment gains.** Gains on equity stakes were $25.5B before tax in the first nine months. The valuation uses operating profit and cash flow, so these gains are left out.
 
-- Revenue $81.615B, gross margin 74.9%, operating income $53.536B.
-- GAAP net income $58.321B, GAAP EPS $2.39.
-- Non-GAAP net income $45.548B, EPS $1.87.
-- Operating cash flow $50.344B.
-
-**Important reconciliation:** "Other income, net" was about $15.929B this quarter, mainly from mark-to-market gains on equity securities. This made GAAP net income higher than operating income. Therefore TTM GAAP P/E of about 30.6x appears low but should not be fully treated as sustainable operating earnings. Relative valuation should rely more on adjusted EPS, future EPS, and FCF.
-
-### Earnings Quality Review
-
-Calculated with `scripts/check_research_output.py --financials` on FY2025 and FY2026 figures from the [FY2026 results](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026).
-
-| Check | Result | Assessment | Evidence |
+| Quality check | Result | Verdict | Evidence |
 |---|---|---|---|
-| Beneish M-Score, FY2026 | **-1.16**, above the -1.78 threshold | **Breach** | DSRI 1.01, GMI 1.06, AQI 1.52, SGI 1.65, DEPI 1.06, SGAI 0.79, TATA 0.084, LVGI 0.83 |
-| Accruals / ending total assets | FY2025 7.9%, FY2026 8.4%, TTM 13.1% | **Red flag** on TTM | Net income $159.6B vs. operating cash flow $125.6B, TTM. Equity gains, receivables, and inventory explain much of the gap |
-| Cash conversion (CFO / net income) | FY2025 88%, FY2026 86%, TTM 79% | Warning | Falling, and now below 80%. Against operating profit after tax it is 93% |
-| Revenue recognition | DSO 45 days, down from 51 | Pass | Helped by collection timing; management expects the mid-50s in Q2 |
-| Expense capitalization | Capex 2.0x D&A, TTM | Pass, monitor | Small against revenue |
-| Governance / audit | CEO's children are employed by the company, disclosed | Pass, monitor | 2026 proxy statement. A full search for auditor or regulator issues was not obtained |
-| **Credibility grade** | **C** | | The rule assigns C when the M-Score is breached |
+| Accruals / average assets | 10.9% in fiscal 2026, 9.9% in 2025 | Red flag | Net income less operating cash flow. Above the 10% limit. On trailing figures it is 25.3% |
+| Cash conversion | 86% in fiscal 2026; 74% in Q3 fiscal 2027 | Falling | $42.6B went into receivables and $18.3B into inventory in nine months |
+| Beneish M-Score, fiscal 2026 | −1.16, limit −1.78 | Breached | Mostly 65% sales growth and a larger share of investments in assets |
+| Receivables vs. revenue, Q3 | +143% vs. +103%; 64 days, up from 53 | Red flag | Longer terms for some large customers |
+| Capital spending / depreciation | 2.1x in fiscal 2026 | Watch | Explained by capacity growth |
+| Governance and audit | Controls not effective; earlier audit report on controls withdrawn from use | Serious red flag | Section 4 |
+| **Credibility grade** | **C** | Action capped at wait and see | Several serious flags, no misstatement found |
 
-**My view:** This is probably a false alarm. The main drivers are 65% revenue growth, accruals, and a jump in long-term assets other than property, such as investments and goodwill. But the score would still be -1.74, just over the threshold, with no revenue growth at all, so growth alone does not explain it. The rule is therefore applied as written: **the action can be no higher than wait and see.** The grade should be reviewed with the FY2027 annual report.
+**Why C and not D.** The rule gives D for several serious flags together, evidence of fraud, or a modified audit opinion. The flags are serious and there are several. I stopped at C because cash keeps arriving, the growth in receivables and inventory is disclosed and explained, and the company says nothing was misstated. A restatement, or an adverse finding on the figures, would make it D, and D means avoid whatever the price.
 
-### Balance Sheet
+- The M-Score breach comes mainly from very fast sales growth and rising investments, not from one manipulated line.
+- The breach supports grade C and rules out a purchase.
+- Accruals are high because receivables and inventory grew with sales.
+- High accruals support grade C and keep the action at wait and see.
 
-As of 2026-04-26:
+**Peers.** The dates differ, so this is context and not a valuation method.
 
-| Item | Value |
-|---|---:|
-| Cash and cash equivalents | $13.237B |
-| Marketable debt securities | $37.098B |
-| Marketable equity securities | $30.237B |
-| Debt carrying value | $8.470B |
-| Traditional net cash: cash + debt securities - debt | about $41.9B |
-| Net financial assets including marketable equity securities | about $72.1B |
+| Company | Forward P/E | Trailing P/E | Operating margin | Date |
+|---|---:|---:|---:|---|
+| **NVIDIA** | 8.1x to 14.0x | 14.5x | 66.1% | 2026-12-31 |
+| [Broadcom](https://stockanalysis.com/stocks/avgo/statistics/) | 19.6x | 41.6x | 51.7% | 2026-12-31 |
+| [AMD](https://stockanalysis.com/stocks/amd/statistics/) | 31.9x | 104.3x | 17.8% | 2026-12-24 |
+| [TSMC](https://stockanalysis.com/stocks/tsm/statistics/) | 16.7x | 23.6x | 58.0% | 2026-12-24 |
 
-The company has no meaningful leverage pressure. However, $30.2B of marketable equity securities will introduce volatility into net income and book value.
-
-### Peer Comparison
-
-Metrics are as of around 2026-07-15. Fiscal-year definitions differ and the table is for cross-sectional reference only.
-
-| Company | TTM gross margin | Operating margin | ROIC | TTM P/E | Forward P/E | EV/EBITDA |
-|---|---:|---:|---:|---:|---:|---:|
-| **NVIDIA** | **74.2%** | **64.0%** | **about 117%** | **about 30.6x** | **about 20-22x** | **about 29x** |
-| Broadcom | 76.3% | 44.2% | 24.2% | 64.8x | 24.7x | 45.4x |
-| AMD | 53.1% | 11.8% | 7.8% | 176.5x | 60.3x | 115.0x |
-| TSMC | Not obtained in the same snapshot | Not obtained in the same snapshot | about 53% | 32.9x | 22.4x | 21.2x |
-
-Sources: [NVIDIA](https://stockanalysis.com/stocks/nvda/statistics/), [Broadcom](https://stockanalysis.com/stocks/avgo/statistics/), [AMD](https://stockanalysis.com/stocks/amd/statistics/), [TSMC](https://stockanalysis.com/stocks/tsm/statistics/), S&P Global Market Intelligence, 2026-07-15. NVIDIA multiples recalculated using the IBKR price on 2026-07-17.
+Three peers is fewer than the five to ten the industry guide asks for.
 
 ## 6. Valuation
 
-**Key takeaways:** If the first five years match my base case, the price implies almost no growth after them. Methods that allow for growth give $216-$293; methods that allow for little or none give $42-$115. The gap shows how much of the value depends on growth lasting. The range is **$230-$280**.
+**Key takeaways:** Two methods give $103 and $118. A lower discount rate lifts the cash flow model to $143. The price sits inside that range.
 
-All DCF, EPV, and EVA figures were calculated with `scripts/dcf.py`. WACC is 9.5% throughout, kept from the original report; its component build-up was not recorded. Normalized NOPAT is $134.7B: TTM operating income of $162.3B taxed at 17%, the middle of the company's 16-18% guidance for FY2027.
+All calculations were run with `scripts/dcf.py` and `scripts/industry_valuation.py`. The inputs and the rule for the range were written down before this version was first run, and were not changed afterwards. An earlier trial on the same day used the same revenue and margin paths, so its result was already known.
 
-### Reverse DCF and PVGO: What the Price Assumes
+DCF: 117.7 USD per share
 
-Inputs: WACC 9.5%, terminal growth 3%, and FCF of $165B, $224B, $286B, $345B, and $398B over five years, which is the base case path.
+Multiple: 103.4 USD per share
 
-- The price implies **steady-state FCF of about $388B a year**, against TTM FCF of $119B.
-- At a 42% FCF margin this needs revenue of $924B, a **24% CAGR from TTM revenue** over the six years to the first steady-state year. At 34% it needs $1,141B (28%), and at 46% it needs $843B (22%). My base case already reaches $929B in year five.
-- **Base rate:** this is above the 90th percentile. Fewer than about 3% of companies growing above 20% keep that pace for ten years, and large companies do so even less often.
-- **PVGO:** the no-growth value is $5.56 / 9.5% = $59 per share. **71% of the price, $143, pays for growth that has not happened yet.**
-- Summary: **the market is not pricing a chip company at the top of its cycle. It is pricing five more years of AI infrastructure build-out, then a plateau.**
+### 6.1 Discount rate
 
-The biggest valuation variable is not next quarter's revenue. It is the 2028-2031 AI infrastructure growth rate and NVIDIA's steady-state margin. All results below should be read as ranges.
+| Component | Value | Source |
+|---|---:|---|
+| Risk-free rate | 5.21% | [10-year Treasury, 2026-12-31](https://www.advisorperspectives.com/dshort/updates/2026/12/31/treasury-yields-snapshot-december-31-2026) |
+| Beta | 1.51 | [Damodaran, semiconductors](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html), January 2026: 1.50 before debt |
+| Equity risk premium | 4.62% | [Damodaran, 2026-12-01](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/home.htm) |
+| Cost of equity | 12.2% | Calculated |
+| **Discount rate used** | **12.1%** | Debt is about 1% of capital |
 
-### Method 1: Relative Valuation
+NVIDIA's own beta is 2.32, which would give a higher rate and a lower value. The comparison rate is 10.5%, the low end of the handbook range for volatile growth companies. It is 1.6 points lower, so both results are shown: **$118 at 12.1% and $143 at 10.5%**. The label is the same at both rates.
 
-Market consensus for FY2027 is revenue of about $392.8B and EPS of $8.98. Considering:
+### 6.2 What the price assumes
 
-- FY2027 revenue is still expected to grow more than 80%;
-- margins, ROIC, and balance sheet are materially better than key peers;
-- growth will decelerate from a high base, and customer concentration plus export restrictions deserve a discount;
+- The price needs about $360B a year of free cash flow after stock compensation in year six. The trailing figure is about $141B.
+- At a 32% cash margin that takes $1.1T of revenue, or 18% growth a year from fiscal 2027. At 38% it takes $0.95T, or 14%.
+- With no growth, trailing operating earnings of $8.24 support $68 a share. So 50% of the price pays for growth that has not happened yet, and a handful of cloud and AI companies have to pay for it.
+- Turned around, the price equals my weighted cash flows at a discount rate of 10.9%.
 
-my justified FY2027 P/E range is **24-30x**, implying **$216-$269/share**. That implies **+7% to +34%** upside from the current price.
+**The market is not pricing another boom. It is pricing a boom that ends without a crash.**
 
-### Method 2: 10-Year DCF, Base Case
+### 6.3 Scenario DCF
 
-**Model assumptions:**
-
-- FY2027 revenue $392.8B, equal to market consensus.
-- FY2028-FY2036 revenue growth: 35%, 27%, 20%, 15%, 12%, 10%, 8%, 7%, 6%.
-- Revenue reaches $929B in FY2031 and $1,403B in FY2036. This is above the 90th base-rate percentile and is the most fragile assumption in the report.
-- FCF margin gradually moves from 42% in FY2027 to 44%.
-- Base WACC 9.5%, terminal growth 3.0%.
-- Net cash $41.9B (cash plus debt securities minus debt); share count 24.22B. The earlier version used $40.4B, which changes the result by less than $0.1 per share.
-- Unrealized gains on marketable equity securities are not capitalized separately to avoid double counting.
-
-Base DCF value is **$261/share**.
-
-#### WACC x Terminal Growth Sensitivity (per share, USD)
-
-| WACC \ g | 2.0% | 3.0% | 4.0% |
+| Item | Bear: spending pause | Base: growth, then plateau | Bull: guidance met, growth continues |
 |---|---:|---:|---:|
-| 8.5% | 280 | 315 | 364 |
-| 9.5% | 238 | **261** | 293 |
-| 10.5% | 206 | 222 | 243 |
+| Probability (my judgment) | 30% | 45% | 25% |
+| Evidence today | Medium | Medium | Medium-high |
+| Revenue, fiscal 2028 to 2032 | 520, 400, 320, 350, 380 | 640, 720, 720, 760, 810 | 740, 960, 1,100, 1,210, 1,300 |
+| Free cash flow after stock compensation / revenue | 33% to 25%, low 22% | 38% to 32% | 41% to 38% |
+| Gross margin behind it (not modelled separately) | About 55–60% | About 65–68% | About 72–73% |
+| Terminal share of value | 41% | 43% | 46% |
+| **Value per share at 12.1%** | **$47** | **$115** | **$208** |
+| Value per share at 10.5% | $55 | $138 | $255 |
 
-The range at a 9.5% WACC is **$238-$293**. The extreme sensitivity range is $206-$364, showing that long-term assumptions matter a great deal.
+The weighted value is **$118**. Each fade lasts five years, terminal growth is 3.0%, and the implied exit multiple is 11.3 times free cash flow.
 
-#### Near-Term Growth Offset x Steady-State FCF Margin
+The bull case has medium-high evidence: guidance, orders and a fast product launch. It stays at 25% because that evidence covers about a year, while the case needs five, and because customers have not yet announced their 2027 budgets. Consensus for the five largest US buyers is [about $1.2T in 2027](https://stockanalysis.com/news/big-tech-capex-2027-outspend-sp-500/), up from about $820B, or 46%.
 
-"Growth offset" means FY2028-FY2031 revenue growth is shifted up or down by 5 percentage points versus the base case. WACC 9.5%, g 3%.
+**The value depends on the probabilities.** At 20% bear, 40% base and 40% bull it is $139 at 12.1%. At 40% bear, 40% base and 20% bull it is $106.
 
-| Growth offset \ Steady-state FCF margin | 42% | 44% | 46% |
+**Base case per share; bold cells are above the price:**
+
+| Discount rate \ terminal growth | 2.0% | 3.0% | 4.0% |
 |---|---:|---:|---:|
-| -5 pct | 216 | 225 | 233 |
-| Base | 251 | **261** | 271 |
-| +5 pct | 291 | 302 | 314 |
+| 11.1% | $119 | $128 | **$139** |
+| 12.1% | $108 | $115 | $123 |
+| 13.1% | $98 | $104 | $110 |
 
-### Probability-Weighted Scenarios
+### 6.4 Through-cycle multiple
 
-| Scenario | Probability | Key assumptions | Value per share | vs. $201.55 | Current evidence strength |
-|---|---:|---|---:|---:|---|
-| Bear | 25% | AI spending pauses: FY2028 +15%, FY2029 -15%, FY2030 flat, then 8% fading to 4%. FCF margin falls to 34% | **$93** | -54% | Medium: 54% of revenue from three customers; $119B of supply commitments; rising use of customer-designed chips |
-| Base | 50% | Method 2 path; FCF margin 42% to 44% | **$261** | +30% | Medium: matches FY2027 consensus, but the long tail is unproven |
-| Bull | 25% | Growth 5 points higher in FY2028-FY2031; FCF margin reaches 46% | **$314** | +56% | Medium-high: Data Center +92%; guide of $91B; supply-constrained |
-| **Weighted** | | | **$232** | **+15%** | |
+Today's 66% operating margin is a peak. The average of the last five fiscal years is 46.0%. On fiscal 2027 revenue of $423.7B, taxed at 17%, that gives $161.7B of normal after-tax operating profit. The current margin is 44% higher than that average.
 
-Bull stays at 25% despite medium-high evidence because that evidence covers the next four to six quarters, while the scenario needs ten years. At 40% Bear / 40% Base / 20% Bull the weighted value is $204, about equal to the price, so **the apparent upside depends on the probabilities**.
+I apply **14.8 times**, the midpoint of two numbers. The formula for a company growing 5% for good, at a 60% return on new capital and a 12.1% discount rate, gives 12.9 times. TSMC, the cheapest of the three peers, trades at 16.7 times. The result is **$103**, and $91 to $116 at the two ends.
 
-Terminal checks: implied exit P/FCF is 15.8x in all three cases, and terminal value is 55-64% of the total, below the 80% warning level. Terminal growth of 3% is below long-run nominal GDP growth.
+### 6.5 Equity stakes and guarantees
 
-### EPV / Three-Factor Value
+Both methods add net cash of $21.1B and equity stakes of $109.7B after haircuts of 20% (listed) and 40% (private). The stakes are worth $3.10 a share after haircuts, $4.56 with none, and nothing if they fail with their customers.
 
-- EPV: $134.7B / 9.5% plus net cash of $41.9B = $1,460B, or **$60 per share**.
-- **Moat check:** EPV is **7.5x** net assets of $195.5B, which supports the wide-moat view. No multi-year trend is shown, because profits have grown too fast for it to be informative.
-- With 5% growth and a 62% ROIIC, the growth-adjusted value is **$115 per share**. The price is well above it, so it pays for growth far beyond 5%.
+Guarantees of up to $118.0B for customers' sites are not deducted. A loss on a tenth of them would cost about $0.49 a share.
 
-### EVA / Residual Income
+### 6.6 Valuation summary
 
-Invested capital is about $115B, derived from the 117% ROIC in Section 5. With the excess return fading to zero over 15 years and no NOPAT growth, value is **$42 per share**. This is a floor, not a central estimate.
-
-Consistency check: reinvestment rate 29% x ROIIC 62% = about 18% self-funded growth. The base case grows faster than that through FY2030, so it needs returns on new capital to stay above 62% or reinvestment to rise. ROIIC here compares FY2026 with TTM: NOPAT up $24.0B on invested capital up about $38.8B.
-
-### Method 3: Mid-Cycle Earnings
-
-Market consensus for FY2028 EPS is about $12.79. To avoid simply making high-growth-period earnings permanent, I use a **20-25x mid-cycle P/E**, giving 2028 value of $256-$320. Discounted back about 1.5 years at 9.5%, current value is about **$223-$279**.
-
-The risk in this method is that the FY2028 consensus itself may change materially with AI capex and product cadence.
-
-### Method 4: Morningstar Anchor
-
-Morningstar raised its fair value estimate from $260 to **$280** on 2026-05-21 and rates NVIDIA 4 stars, wide moat, with very high uncertainty. Relative to $201.55, that implies about **+39%** upside.
-
-**Data conflict note:** Morningstar's dynamic quote page search snippets showed clearly anomalous figures such as $791 / $968, likely due to parsing or split-adjustment issues. This report uses the dated analyst article from 2026-05-21 with explicit fair value of $280, not the dynamic-page anomaly.
-
-Source: [Morningstar 2026-05-21 analysis](https://global.morningstar.com/en-gb/stocks/nvidia-earnings-massive-ai-adoption-remains-track-shares-undervalued).
-
-### Valuation Summary
-
-| Method | Fair value range | Implied upside vs. $201.55 | Weight | Notes |
-|---|---:|---:|---:|---|
-| FY2027 relative valuation | $216-$269 | +7% to +34% | 30% | 24-30x x EPS $8.98 |
-| Scenario DCF | $232-$293 | +15% to +45% | 35% | Low end is the weighted value; high end is the base case at g 4% |
-| FY2028 mid-cycle earnings | $223-$279 | +11% to +38% | 20% | 20-25x, discounted 1.5 years |
-| Morningstar | $280 | +39% | 15% | 2026-05-21 |
-| EPV / growth-adjusted | $60-$115 | -70% to -43% | Floor only | Little or no growth |
-| EVA | about $42 | -79% | Floor only | Excess return fades over 15 years |
-| **Comprehensive view** | **$230-$280** | **+14% to +39%** | **100%** | Weighted low $233 and high $281, rounded |
+| Method | Value per share | vs. price | Weight | Key assumption |
+|---|---:|---:|---|---|
+| Reverse DCF and PVGO | Tests the price | Not applicable | Framework | 14–18% growth for six years |
+| Scenario DCF at 12.1% | $47–$208, weighted $118 | −13% | High | Scenario probabilities |
+| Scenario DCF at 10.5% | $55–$255, weighted $143 | +6% | Cross-check | Discount rate |
+| Through-cycle multiple | $91–$116, point $103 | −23% | Medium | 46% operating margin |
+| EPV, no growth | $59 | −56% | Floor only | 46% operating margin |
+| Morningstar fair value | $250 | +85% | Reference only | [Note after 2026-11-23](https://www.morningstar.com/stocks/nvidia-ceo-saga-probably-ends-with-jensen-huangs-reinstatement); very high uncertainty |
+| **Fair value range** | **$103–$143** | **−23% to +6%** | **Conclusion** | Lowest to highest of the three central values |
 
 ```text
-$ per share               50   100  150  200  250  300
-EVA                      |                           42
-EPV / growth-adjusted      ######                    60-115
-Relative valuation                        #####      216-269
-Scenario DCF                                ######   232-293
-Mid-cycle earnings                         ######    223-279
-Morningstar                                      |   280
-Comprehensive range                         #####    230-280
-Current price                            ^ 201.55
+Per share $           50       100     150     200      250
+EPV                     | 59
+Through-cycle                ▓▓▓▓▓ 91—116 (center 103)
+DCF 12.1%             ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ 47—208 (center 118)
+DCF 10.5%              ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ 55—255 (center 143)
+Morningstar                                             | 250
+Fair range                     [──────] 103—143
+Price                               ▼ 134.85
 ```
 
-**Calibration:** 0.85 x $230 = $195.5, and $201.55 is above it, so the label is **Fairly valued**. The label becomes "undervalued" below about $195. The earlier $235-$285 range gives the same label, with a cut-off at $199.75.
+**Calibration:** the fair zone runs from 0.85 × $103 = $88 to 1.15 × $143 = $164, so the label is **fairly valued**. Using only the 12.1% results, the top of the zone would be $135.3, and the price would still just fit.
 
 ## 7. Analyst View Summary
 
-**Key takeaways:** The sell side is more optimistic. The average target is about 51% above the price and 19% above my midpoint.
+**Key takeaways:** Analysts are far more bullish than this report. The whole difference is how long the boom lasts.
 
-| Item | Value | Source / time |
-|---|---:|---|
-| Buy / strong buy / hold / sell | 48 / 2 / 3 / 0 | MarketBeat, 2026-07-17; not re-confirmed |
-| Target price range | $218-$500 | MarketBeat, 2026-07-17; not re-confirmed |
-| Average target price | $304.26 | MarketBeat, 2026-07-17 |
-| Median target price | Not obtained | - |
-| Another source | 61 analysts, average $301.62 | StockAnalysis / S&P Global, 2026-07-15 |
+| Item | Consensus | This report | Source / time |
+|---|---|---|---|
+| Ratings: buy / hold / sell | 51 / 12 / 2 | Wait and see | [StockAnalysis](https://stockanalysis.com/stocks/nvda/forecast/), 2026-12-21 |
+| Price target | $233 average, $135–$360 | $103–$143 | Same page. Average $232 on 2026-12-31 |
+| Fiscal 2027 revenue | $423.2B | $423.7B | [TradingKey](https://www.tradingkey.com/analysis/stocks/us-stocks/262361239-nvidia-stock-outlook-into-2027-nvda-147-73-resistance-133-56-pivot-fiscal-2028-eps-16-62-ai-capex-doubts-chip-export-bill-december-25-2026-tradingkey), citing S&P Global, 2026-12-25 |
+| Fiscal 2028 revenue | $726.9B | $640B base, $740B bull | Same |
+| Recent changes | BofA to $180 from $280; Wells Fargo to $200 from $250 | Not applicable | StockAnalysis, 2026-12-15 and 2026-12-17 |
 
-Sources: [MarketBeat](https://www.marketbeat.com/stocks/NASDAQ/NVDA/forecast/) and [StockAnalysis](https://stockanalysis.com/stocks/nvda/statistics/).
-
-**Definition reconciliation:** The two platforms use different analyst counts, 53 vs. 61, but average target prices are close, about $302-$304, so the direction is consistent. Sell-side targets usually reflect 12-month growth realization and should not be treated as intrinsic value.
-
-**My difference from the market:** The sell-side average target is about 19% above my comprehensive midpoint. My midpoint is lower because:
-
-1. I am more conservative on growth deceleration after FY2028.
-2. I do not treat Q1 FY2027 equity-investment gains as core earnings.
-3. I apply a larger discount for customer concentration, export restrictions, and long-term erosion from customer-designed ASICs.
+**Where I differ:** consensus has NVIDIA's revenue growing 72% in a year when its largest customers' budgets are expected to grow about 46%. That can happen if other buyers grow faster or its share of each budget rises. I would rather see the budgets first.
 
 ## 8. Recent News and Catalysts
 
-**Key takeaways:** Q2 earnings are the next real test. Rubin timing is the second.
+**Key takeaways:** Three weeks in January and February decide most of this case, when the largest buyers publish their plans.
 
-| Timing | Event | Bull / bear | Impact logic |
-|---|---|---|---|
-| 2026-05-20 | Q1 FY2027 revenue $81.6B; Q2 guidance $91B | Bullish | Growth accelerated even on a high base and excluded China data-center compute revenue |
-| 2026-05/06 | Vera Rubin entered production ramp | Bullish | Extends annual product cadence and lifts value across GPU, CPU, networking, and full systems |
-| 2026-06-22 | Multiple system vendors and research institutions announced Vera Rubin systems | Bullish | Customer validation and ecosystem expansion |
-| 2026-07-06 to 07-15 | Rumors of Rubin Ultra / Kyber delays; company said roadmap intact and Rubin is in production | Two-way | Need to distinguish 2026 Rubin from 2027 Rubin Ultra rack systems; the latter still needs verification |
-| Expected 2026-08-26 | Q2 FY2027 earnings, not yet officially confirmed by the company | Two-way | Watch delivery of $91B guidance, Q3 guidance, gross margin, and Rubin orders |
-| 2026 H2 | Vera Rubin cloud instances and full-system deployment | Bullish | On-time delivery would validate product cadence and supply-chain execution |
+- **2026-11-17:** Q3 revenue of $115.8B, Q4 guidance of $130B and about 75% growth expected in fiscal 2028. Q4 has an extra week.
+- **2026-11-11 to 2026-11-22:** the chief executive resigned and was reinstated. The shares fell to $125.53 on 2026-11-20 and closed at $165.05 the next trading day.
+- **2026-12-22:** a rating agency cut NVIDIA to AA- from AA, as [reported by 24/7 Wall St.](https://247wallst.com/investing/2026/12/30/nvidia-stock-is-still-down-25-in-2026-and-now-its-distributors-are-seeing-cancellations/)
+- **2026-12-28:** Singapore charged the cloud company Megaspeed over servers containing NVIDIA hardware ([report](https://cryptobriefing.com/nvidia-ends-2026-down-singapore-chip-probe/)).
 
-Sources: [NVIDIA Q1 FY2027](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2027/default.aspx), [Vera Rubin production announcement](https://nvidianews.nvidia.com/news/vera-rubin-full-production-agentic-ai-factory), [Vera Rubin scientific systems](https://nvidianews.nvidia.com/news/nvidia-vera-rubin-delivers-world-class-supercomputers-for-science), [Rubin delay coverage and company response](https://www.tomshardware.com/tech-industry/artificial-intelligence/nvidias-huang-vows-to-deliver-giant-amounts-of-vera-rubin-company-says-that-our-roadmap-is-intact), [expected earnings date](https://www.benzinga.com/quote/NVDA/earnings).
+**Direction over the next 1–3 months: cannot be determined.** Dated consensus snapshots from one provider were not obtained, so the path calculation was not run. The shares closed at $216.00 on 26 October and $134.85 on 31 December, down 38%.
 
-### Forecast Register
+| Date | Event | Bull / bear | Logic | Status |
+|---|---|---|---|---|
+| Late January to February 2027 | Cloud companies' 2027 budgets | Two-way | Sets fiscal 2028 demand | Expected from past timing |
+| Late February 2027 | Q4 fiscal 2027 results | Two-way | Tests whether gross margin has reached bottom | Date not announced |
+| March 2027 | Annual report and audit of controls | Bearish lean | The auditor must give a view on controls | Date not announced |
+| Undated | Board and government investigations | Bearish lean | Could bring fines or another change of leadership | Ongoing |
 
-These forecasts were recorded in the 2027-01-01 revision, using only information available at the 2026-07-17 cutoff. They illustrate the format and are not a track record: results after the cutoff were not used and are not scored here. Ranges are my view unless marked as guidance.
+### 8.1 Forecast register
 
-| Forecast | Baseline / data cutoff | Range or direction | Validation date | Leading indicators and thresholds | Upside / downside invalidation | Status |
+Recorded on 2027-01-02, before any of these results. Ranges are my view.
+
+| Forecast | Baseline | Range | Validation date | Leading indicators | Upside / downside invalidation | Status |
 |---|---|---|---|---|---|---|
-| Q2 FY2027 revenue | $81.6B in Q1; guide $91B +/- 2% | $91B to $95B | Q2 earnings, expected 2026-08-26 | Supplier sales; customer capex | Up: above $95B. Down: below $89.2B, the low end of guidance | Open at cutoff |
-| Gross margin, Q2 and Q3 FY2027 | 74.9% in Q1 | 74% to 76% | Q3 earnings, about 2026-11-30 | Rubin start-up costs; inventory provisions | Up: above 76%. Down: below 70% for two quarters | Open at cutoff |
-| DSO, Q2 FY2027 | 45 days in Q1 | 50 to 58 days; management expects the mid-50s | Q2 earnings, expected 2026-08-26 | Receivables growth vs. revenue | Up: below 50. Down: above 60 | Open at cutoff |
-| Data Center growth through Q4 FY2027 | +92% YoY in Q1 | Above +50% YoY each quarter | Q4 earnings, about 2027-02-28 | Hyperscale capex guides; Rubin shipments | Up: above +92%. Down: below +30% for two quarters | Open at cutoff |
-| P/E on FY2027 consensus EPS | 22.4x | 19x to 26x | 2026-10-17 | EPS revisions | Up: above 26x. Down: below 19x | Open at cutoff |
+| Q4 fiscal 2027 revenue | $115.8B in Q3; guide $130B | $128B to $137B | 2027-03-31 | Cloud budgets | Above $139B / below $126B | Open |
+| Q4 fiscal 2027 GAAP gross margin | 74.8% in Q3; guide 71–72% | 71.0% to 72.5% | 2027-03-31 | Memory prices | Above 73.5% / below 70.0% | Open |
+| Q1 fiscal 2028 revenue guidance, midpoint | $130B guide for Q4 | $134B to $150B | 2027-03-31 | One week fewer than Q4 | Above $155B / below $128B | Open |
+| Fiscal 2028 revenue | About $423.7B in fiscal 2027 | $580B to $700B | 2028-03-31 | Customer budgets; receivables | Above $740B / below $520B | Open |
 
 ## 9. Investment Conclusion, Counter-Case, and Position Sizing
 
-**Key takeaways:** Fairly valued; wait and see. A better price or a better credibility grade would each improve the case, and a new purchase needs both.
-
 ### 9.1 Conclusion
 
-**Intrinsic value view: Fairly valued, near the bottom of the range. 1-3 month market trading direction: Range-bound with a slight upward bias. Action: Wait and see; existing holders can hold without adding.**
+**Intrinsic value view: Fairly valued** | **1–3 month market trading direction: Cannot be determined** | **Investment action: Wait and see**
 
-The action follows from three rules: the label is "fairly valued," Morningstar rates uncertainty "very high," and credibility grade C allows nothing above wait and see.
+The label comes from the calibration rule. Very high uncertainty and grade C both cap the action at the same place, so a lower price alone would not change it.
 
-**If this were cash today, would I buy?** No. I would review the decision if the price falls below $195 and the earnings-quality grade improves to B, or if the upside invalidation is triggered. A lower price alone is not enough while the grade is C.
+**If this were cash today, would I buy it? No.** I would look again after the largest buyers publish their 2027 budgets and the auditor reports on controls. Both are due by the end of March.
 
-**Independent-view test:**
+### 9.2 Counter-case: how this call fails within a year
 
-1. *Largest difference from consensus:* I expect growth to slow more after FY2028.
-2. *Why the market may be wrong:* it may be extending a supply-constrained period too far.
-3. *Earliest sign that I am wrong:* Q2 earnings, expected 2026-08-26, through the Q3 guide and Rubin orders.
-
-### 9.2 Counter-Case: Three Ways This Call Fails Within a Year
-
-| Failure | Mechanism | Current evidence strength | Monitoring signal | Timing |
+| Failure scenario | Mechanism | Evidence today | Monitoring signal | Date of disproof |
 |---|---|---|---|---|
-| **Waiting misses the rise** (attacks the core thesis) | Demand stays above supply, estimates rise, and the price follows earnings | **Medium-high**: +85% revenue growth, $91B guide, supply-constrained. This is why the trading direction has an upward bias and Bull is 25% | Q2 revenue; Q3 guide | 2026-08-26 |
-| The M-Score is a false alarm | The grade blocks a purchase for a reason that later proves empty | Medium: DSO fell and the growth is real | Accruals; cash conversion back above 90% | FY2027 annual report |
-| Holding was wrong: AI spending pauses | Three customers cut orders while $119B of supply is committed | Medium: no sign in reported numbers | Hyperscale capex guides; inventory days above 130 | Each quarter |
+| **Waiting was the mistake** | Revenue grows 75% as guided and the shares recover. This attacks the thesis directly | **Medium-high:** guidance was raised, and supply is the stated limit | Fiscal 2028 guidance of $740B or more | 2027-03-31 |
+| Customers pause | Lenders or shareholders stop funding AI sites, and $390B of commitments turns into write-downs | Medium: longer payment terms, guarantees for customers | Receivables and inventory growing faster than sales | 2027-05-31 |
+| Governance gets worse | An investigation finds a problem in the figures or a large export violation | Medium: controls not effective, several inquiries open | A restatement, a fine or an adverse audit opinion | 2027-03-31 |
 
-### 9.3 Position Sizing
+The first risk is medium-high, so it is written into the verdict box and keeps the bull case at 25% and not lower. It does not change the action, because the credibility rule would still prevent a purchase.
 
-Probability-weighted expected return is **+15%**. The average upside of the Base and Bull scenarios is +38% and the Bear downside is -54%, an **upside/downside ratio of 0.7**, below the 1.5 needed to open a position. In the scenario set, the probability that value is below the price is 25%. Monte Carlo was not run, so no fuller loss distribution is given. The Kelly-lite formula alone would allow its 15% cap, but the ratio and grade C override it: **no new position**. This is a guide to scale, not an allocation recommendation.
+### 9.3 Position sizing
 
-### 9.4 Monitoring Indicators
+The probability-weighted value is **13% below the price** at 12.1%. The upside/downside ratio is 1.6, and the Kelly-lite size is **0**. These odds support **no new position**. This is the gap between value and price, not a forecast of the share price, and no probability of loss is given.
 
-| Indicator | Current level | Threshold / signal | Meaning |
+### 9.4 Monitoring checklist
+
+If gross margin, inventory, customer spending or any other core metric below crosses its threshold, I will change my long-term assumptions.
+
+| Indicator | Now | Threshold | Meaning |
 |---|---:|---|---|
-| Data Center growth | Q1 FY2027 +92% YoY | Below +30% for two consecutive quarters without a base-effect explanation | Risk that AI capex or share has peaked |
-| Gross margin | 74.9% | Below 70% for two consecutive quarters | Product mix, supply cost, or competition worsening |
-| ACIE growth and share | +74%; 45.8% of revenue | Growth stays above Hyperscale | Customer diversification and lower hyperscaler concentration |
-| Inventory / receivables vs. revenue | Inventory $25.8B; receivables $40.7B | Growth materially above revenue, worsening DSO | Channel buildup or collection risk |
-| Rubin / Rubin Ultra cadence | Rubin production ramp | Key cloud deployments or rack deliveries delayed by more than two quarters | Product-cycle and competitive-position risk |
-| Valuation | About 22.4x FY2027 EPS | >30x while consensus stops rising | Worse risk/reward; <20x with stable fundamentals becomes more attractive |
+| Fiscal 2028 revenue guidance | About 75% growth | $740B or more, with gross margin at 73% | Upside invalidation |
+| Five largest US buyers' 2027 plans | About $1.2T expected | Two of them cut their plans | Downside invalidation |
+| Gross margin | 74.8% | Below 70% in a quarter | Downside invalidation |
+| Receivables growth less revenue growth | +40 pts | Above +15 pts for two more quarters | Downside: sales are being financed |
+| Auditor's view on controls | Not effective, by management | Adverse opinion together with a restatement | Downside: grade falls to D |
 
-Upside invalidation: Q2 revenue above $95B with gross margin at or above 75%. Downside invalidation: either of the first two thresholds above.
+### 9.5 Confidence
 
-### 9.5 Confidence Scorecard
-
-| Dimension | Score | Explanation |
+| Dimension | Score | Notes |
 |---|---|---|
-| Data completeness | Medium | Filings cover the financials. Units, prices, share, and channel inventory are missing |
-| Valuation convergence | Low | $42 to $314 across methods and scenarios |
-| Expectations-gap clarity | Low | The gap is growth after year five, which cannot be tested soon |
-| Earnings credibility | C | M-Score breach, probably a false alarm |
-| **Overall confidence** | **Medium-low** | Firm on "not a clear bargain," less so on exact value |
+| Data completeness | Medium | Statements come from company filings. The controls and legal sections come from summaries. Share, units and customer inventory not obtained |
+| Valuation convergence | Medium | Central values of $103 to $143, but scenarios run from $47 to $255 |
+| Clarity of the expectations gap | High | Testable within three months |
+| Earnings credibility | C | Close to D |
+| **Overall confidence** | **Medium-low** | High that waiting costs little before March; low on the value itself |
+
+**Independent-view test.** My largest disagreement: fiscal 2028 revenue nearer $640B than $727B. Why it exists: consensus follows company guidance, which depends on budgets customers have not announced. Earliest sign I am wrong: the cloud companies' results, by the end of February 2027.
 
 ---
 
 ## Appendix
 
-### Sources and Timestamps
+### A. Sources and timestamps
 
 | Data item | Source | Time |
 |---|---|---|
-| Real-time price, 52-week high/low, YTD, historical price | Interactive Brokers | 2026-07-17 13:16 BST |
-| Q1 FY2027 financials and guidance | [NVIDIA IR](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2027/default.aspx) | 2026-05-20 |
-| Q1 FY2027 10-Q, customer concentration, balance sheet | [SEC](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm) | As of 2026-04-26 |
-| FY2026 10-K, annual financials | [SEC](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm) | As of 2026-01-25 |
-| Ownership, executive compensation, governance | [SEC 2026 Proxy](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000036/nvda-20260512.htm) | 2026-05-12 |
-| Morningstar fair value / moat | [Morningstar](https://global.morningstar.com/en-gb/stocks/nvidia-earnings-massive-ai-adoption-remains-track-shares-undervalued) | 2026-05-21 |
-| TTM financials, share count, peer multiples | [StockAnalysis / S&P Global](https://stockanalysis.com/stocks/nvda/statistics/) | Around 2026-07-15 |
-| Sell-side consensus | [MarketBeat](https://www.marketbeat.com/stocks/NASDAQ/NVDA/forecast/) | 2026-07-17 |
-| DSO, supply commitments, China, Q2 outlook, tax guidance | [Q1 FY2027 CFO commentary](https://s201.q4cdn.com/141608511/files/doc_financials/2027/Q127/Q1FY27-CFO-Commentary.pdf) | 2026-05-20 |
-| Supply limits, Rubin timing, $1T visibility | [Q1 FY2027 earnings call](https://s201.q4cdn.com/141608511/files/doc_financials/2027/q1/NVDA-Q1-2027-Earnings-Call-20-May-2026-5_00-PM-ET.pdf) | 2026-05-20 |
-| FY2025 and FY2026 statements for the M-Score | [NVIDIA Q4 FY2026 results](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026) | As of 2026-01-25 |
-| Vera Rubin product updates | [NVIDIA Newsroom](https://nvidianews.nvidia.com/news/vera-rubin-full-production-agentic-ai-factory) | 2026-05/06 |
+| Q3 fiscal 2027 statements | [Form 10-Q](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm) and [results release](https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm) | 2026-12-09 and 2026-11-17 |
+| Q1 and Q2 fiscal 2027 | Releases for [Q1](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2027) and [Q2](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2027) | 2026-05-20 and 2026-08-26 |
+| Fiscal 2025 and 2026 | [Results release](https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026) | 2026-02-25 |
+| Fiscal 2023 and 2024 | [Results release](https://www.sec.gov/Archives/edgar/data/1045810/000104581024000028/q4fy24pr.htm) | 2024-02-21 |
+| Fiscal 2022 | [Results release](https://www.sec.gov/Archives/edgar/data/1045810/000104581022000008/q4fy22pr.htm) | 2022-02-16 |
+| Customers, commitments, guarantees, controls | 10-Q summaries: [IKM](https://ikmholdings.com/articles/nvidia-q3-fiscal-2027-10q-deep-dive/), [StockTitan](https://www.stocktitan.net/articles/nvidia-files-delayed-10-q-december-2026) | December 2026 |
+| Guidance | [Call transcript](https://www.fool.com/earnings/call-transcripts/2026/11/18/nvidia-nvda-q3-2027-earnings-call-transcript/) | 2026-11-17 |
+| Price history | [StockAnalysis](https://stockanalysis.com/stocks/nvda/history/) | To 2026-12-29, plus the 2026-12-31 close |
 
-### Data Quality Notes
+**Limits of this data.** Some long filings could be read only in part, so an item marked "not obtained" may still be disclosed. Another site gave $135.79 as the year-end close. Two sources agree on $134.85, so that is used.
 
-1. NVIDIA's fiscal year is not the calendar year. FY2027 Q1 ended 2026-04-26, and FY2026 ended 2026-01-25.
-2. Current valuation multiples are recalculated using the IBKR real-time quote and may differ from aggregation-site closing-price snapshots from 2026-07-15/16.
-3. The IBKR snapshot showed dividend yield of 0.14%, inconsistent with the new annual dividend of $1.00/share after 2026-05-18. I treat this as a stale field and use the company announcement, which implies about 0.50% at the current price.
-4. Morningstar's dynamic page showed anomalous parsed values. This report uses only the dated 2026-05-21 fair value of $280 with explicit analyst text.
-5. Analyst target-price coverage differs by platform. This report keeps those differences visible.
+### B. Key assumptions and checker result
 
-### Source Check (2027-01-01)
+- DCF: five explicit years from fiscal 2028, then a five-year fade starting at 6% growth (8% in the bull case). Base revenue for growth rates is $423.7B: nine months of $293.7B plus the $130B guide.
+- Shares: 24.0B on the cover of the 10-Q plus 0.08B of dilution. All stock compensation is deducted from cash flow, so no further dilution is added.
+- Operating profit for fiscal 2023 is the GAAP figure of $4.2B, after a $1.35B charge for an abandoned acquisition.
+- `check_research_output.py --delivery`: **no blocking issues (P0=0, P1=0, P2=0)**. The M-Score and accrual warnings are answered in Section 5.
 
-| Figure | Result |
-|---|---|
-| Customer share of revenue: 21%, 17%, 16% | Three articles that cite the 10-Q give the same figures ([example 1](https://www.navnoorbawaresearch.com/p/nvidias-credit-book-outgrew-its-cash), [example 2](https://www.mexc.com/en-GB/learn/article/nvidia-customer-concentration-explained-hyperscalers-ai-clouds-and-the-risk-behind-data-center-growth/1)). The passage in the 10-Q itself could not be opened |
-| CEO ownership: 870.6M shares, 3.58% | Matches [a summary citing the proxy](https://fourweekmba.com/ai-nvidia-ceo-holds-3-58-of-shares-with-no-super-voting-class/); the proxy table itself could not be opened |
-| CEO pay: $36.3M total; 96% of target pay tied to performance | Total matches [Bloomberg](https://bloomberg.com/news/articles/2026-05-12/nvidia-ceo-pay-package-shrinks-27-on-smaller-stock-awards). The 96% matches only [an AI-generated summary](https://www.panabee.com/news/nvidia-ceo-salary); the readable part of the proxy says "over 90%" for recent years |
-| CEO's children: employed, not reporting to him | Matches [press coverage of the proxy](https://www.gadgetreview.com/2-5-million-for-jensen-huangs-kids-the-nvidia-filings-that-are-lighting-up-wall-street) |
-| Morningstar: $280, raised from $260, 4 stars, wide moat, very high uncertainty | Confirmed on Morningstar's own page; that page shows no date |
-| Price and 52-week range | The price equals the [2026-07-16 close of $207.40](https://www.teslastock.in/2026/07/nvidia-stock-analysis-july-2026-crash.html) less 2.82%. That source shows the same high and a low of $164.07. The quote time is before the US market opened, so the move is now labelled pre-market |
-| MarketBeat ratings and targets; StockAnalysis average; FY2027 and FY2028 consensus | **Not confirmed.** These pages are overwritten daily and no July 2026 copy was found |
+### C. Disclaimer
 
-### Key Valuation Assumptions and Checker Summary
-
-- **Inputs to `scripts/dcf.py`:** price $201.55; 24.22B shares; net cash $41.9B; WACC 9.5%; terminal growth 3%; FY2027 revenue $392.8B; no share-count change.
-- **Base:** growth 35%, 27%, 20%, 15%, 12%, 10%, 8%, 7%, 6%; FCF margin rises evenly from 42% to 44%.
-- **Bull:** growth 40%, 32%, 25%, 20%, then as Base; margin rises evenly from 42% to 46%.
-- **Bear:** growth 15%, -15%, 0%, 8%, 8%, 7%, 6%, 5%, 4%; margin 42%, 40%, then 34%.
-- **Correction:** an earlier version of this sample stated the reverse-DCF growth rates as five-year figures of 27-35%. The required revenue falls in year six, so the rates are 22-28% over six years. The upside/downside ratio now uses probability-weighted averages, 0.7 instead of 1.0. The values and the conclusion are unchanged.
-- **EPV and EVA:** NOPAT $134.7B; net assets $195.5B; invested capital $115B; growth 5%; ROIIC 62%; 15-year fade.
-- **Checker, `--report` with the assumptions file:** no issues.
-- **Checker, `--financials`:** one P1 (M-Score) and two P2 (accruals). They are disclosed in Section 5 and limit the action.
-
-> Disclaimer: not investment advice. The author is not a licensed investment adviser. Valuation models depend on assumptions, and actual outcomes may differ materially. Please make independent decisions based on your own financial position, tax situation, time horizon, and risk tolerance.
+This report was generated by AI following the equity-research skill workflow. It is a sample for research reference only and **does not constitute investment advice**. The author is not a licensed investment adviser. Words such as "wait and see" are outputs of a fixed rule, not advice for any specific person. Data may contain errors; check critical figures against the original filings.

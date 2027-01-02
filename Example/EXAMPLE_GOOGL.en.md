@@ -1,357 +1,408 @@
-# Alphabet Inc. (GOOGL / NASDAQ) Equity Research Report
+# Alphabet (GOOGL / NASDAQ) Equity Research Report
 
-**Report date: 2026-07-24 | Data cutoff: 2026-07-23 US market close | Reporting currency: USD (amounts in $B unless otherwise stated; per-share figures in $)**
-Research mode: full deep-dive research, including the Q2 2026 earnings event
-Industry appendix: internet-platform, saas (primary: internet and platforms; secondary: SaaS, for the Cloud segment)
+**Report date: 2027-01-02 | Data cutoff: 2027-01-02 | Price: 2026-12-31 US close, Class A | Reporting currency: USD (amounts in $B unless otherwise stated; per-share figures in $)**
 
-> **Revision note (2027-01-01):** This sample was updated to the skill's current report rules. The price and the data cutoff are unchanged, and nothing disclosed after the cutoff is used. The scenarios and Monte Carlo were re-run from documented inputs because the original input file was lost, which moves the range from [230, 320] to [220, 315]; the label and action are the same. Also changed: the Network revenue and PP&E figures, taken from the company 8-K, Cloud contract and efficiency KPIs, the decision triad, the forecast register, the corrected EPV / net assets trend, and the preferred-stock item.
+Research mode: full deep-dive research. It replaces the sample dated 2026-07-29.
 
----
+Industry appendix: internet-platform, saas
 
-> **Intrinsic value view: Fairly valued, just above the top of the range** | **1-3 month market trading direction: Neutral to down, with high volatility** | **Action: Wait and see; existing holders can hold, new capital should wait for better odds**
-> (Label mapped by the pre-registered calibration rule: fair value range [220, 315] vs. current price 317.69 | Earnings credibility **A-** | Overall confidence **Medium**)
-> **One-sentence thesis:** Q2 2026 revenue growth of +24% and Cloud growth of +82% are unquestionably strong, but reverse DCF shows that the current price already embeds "16-23% revenue CAGR over the next six years plus full recovery of steady-state FCF margin." Only my bull case reaches that value, at $313 per share, roughly equal to the current price. Probability-weighted expected return is -31%, and the upside/downside asymmetry ratio is about 0, so the payoff structure does not support a new position at the current price. At the same time, the reality of the growth makes an "overvalued" label too harsh.
-> **Why the three differ:** The value view rests on normalized free cash flow. Over the next 1-3 months the market is most likely to trade capex returns first, because Q2 free cash flow was -$5.9B, capex guidance rose again, and management expects third-party capacity to put modest pressure on Q3 margins.
-> **Upside invalidation:** Cloud growth above 65% for two consecutive quarters with segment margin at or above 35%. **Downside invalidation:** Cloud growth below 50%, or an FY2027 capex guide above 40% of revenue.
-> **Biggest risk to this conclusion:** If returns on AI capex materialize faster than the base-rate framework allows, for example Cloud sustains 60%+ growth for 2-3 years, this neutral conclusion will be invalidated and the opportunity cost could be material.
+> **⚠ The conclusion depends on the discount rate.** On cash flow alone, the shares are overvalued at 10.1% and fairly valued at 8.5%. The more cautious action is used and confidence is lowered.
+
+Credibility: B | Investment action: wait and see | Intrinsic value view: fairly valued | 1–3 month market trading direction: cannot be determined
+<!-- decision: B|wait|unavailable -->
+
+> **Intrinsic value view: Fairly valued, at the top of the range** | **1–3 month market trading direction: Cannot be determined** | **Investment action: Wait and see**
+> (Label from the pre-registered calibration rule | Earnings credibility **B** | Overall confidence **Medium-low**)
+> **One-sentence thesis:** The price holds up if you value the parts on today's profits, and does not if you wait for the cash.
+> **Fair value range $198–$281** (price $281.25, implied −30% to 0%).
+> **Upside invalidation:** Cloud growth above 100% for two more quarters, segment margin at or above 35%, and a 2027 capital spending guide of $300B or less. **Downside invalidation:** Cloud growth below 60% in any quarter, or a 2027 capital spending guide above $350B.
+> **Biggest risk to this conclusion:** Cloud keeps doubling. My bull case is worth $321.
 
 ## 1. Executive Summary
+
+**Key takeaways:** Cloud revenue has doubled in a year and Search still grows. Building the data centers now uses more cash than the whole business brings in.
 
 ### 1.1 Tearsheet
 
 | Item | Value | Source / time |
 |---|---|---|
-| Current price (Class A) | $317.69, -7.13% on the day after earnings | FMP real-time quote, 2026-07-23 close |
-| Market cap / enterprise value | $3.845T / about $3.76T, with net cash of $130B | FMP + stockanalysis.com, 2026-07-23 |
-| 52-week range | $187.82-$408.61, current price 22% below the high | FMP, 2026-07-23 |
-| TTM revenue / growth | $445.9B / +20.0% | stockanalysis.com (Fiscal.ai), through 2026-06-30 |
-| TTM operating margin | 33.1%, Q2 2026 standalone 34% | Same as above + company Q2 2026 8-K |
-| TTM FCF / FCF margin | $53.3B / 12.0%, pressured by capex; FY2024 was 20.8% | stockanalysis.com, 2026-07-23 |
-| P/E (reported TTM / normalized) | 16.0x, distorted by one-off investment gains / about 30.6x normalized | Calculation: 317.69 / 19.91 and / 10.37 |
-| Moat | **Wide** qualitatively, but EPV / net assets declined from 3.4x in FY2024 to 2.3x | Sections 3 and 6 |
-| Earnings credibility | **A-**, with two P2 items explained by unrealized investment gains | check_research_output.py, 2026-07-24 |
-| Top catalyst | Q3 2026 earnings, around late October: capex guidance and Cloud growth | Company reporting cadence |
-| Top upside invalidation | Cloud growth above 65% for two consecutive quarters | Monitoring checklist in Section 9 |
-| Top downside invalidation | Cloud growth below 50%, or FY2027 capex guide above 40% of revenue | Monitoring checklist in Section 9 |
+| Price | $281.25 | [StockAnalysis](https://stockanalysis.com/stocks/googl/) and [CoinGlass](https://www.coinglass.com/stocks/GOOGL), 2026-12-31 close |
+| Market value / enterprise value | $3,479B / $3,459B | Calculated: 12.368B diluted shares; net cash of $19.3B, before equity stakes |
+| 52-week range | $259.00–$408.61; price is 31% below the high | StockAnalysis, 2026-12-31 |
+| Trailing revenue | $471.1B, +22% | Calculated from company releases, through 2026-09-30 |
+| P/E, trailing | 14.7x reported; 27.0x without investment gains | StockAnalysis; the second figure uses operating profit taxed at 18% |
+| P/E on expected 2027 earnings | 18.3x | Calculated on [consensus](https://247wallst.com/investing/2026/12/08/prediction-this-growth-stock-could-have-more-upside-than-investors-expect/) of $15.41, 2026-12-08 |
+| Free cash flow yield | 0.6%; −0.3% after stock compensation | Calculated on trailing free cash flow of $19.7B |
+| Moat | Wide; EPV / net assets 2.3x, down from 3.2x in 2024 | Sections 3 and 6 |
+| Earnings credibility | B | Section 5 |
+| Top catalyst | Q4 2026 results and the 2027 capital spending guide, expected in early February 2027 | Date not confirmed |
+| Top upside invalidation | Cloud growth above 100% for two more quarters, at a 35% margin | Section 9.4 |
+| Top downside invalidation | 2027 capital spending guide above $350B | Section 9.4 |
 
-### 1.2 Expectations Gap Table
+### 1.2 Expectations gap
 
-| Key driver | Market-implied expectation (reverse DCF / consensus) | My expectation | Base-rate percentile | Variant-view basis | Validation signal and timing |
+| Key driver | Market-implied | My view | Base-rate percentile | Basis for disagreement | Validation signal and date |
 |---|---|---|---|---|---|
-| Revenue CAGR (6 years from TTM) | 16-23%, depending on the steady-state margin assumption solved through reverse DCF | Base case about 10%: growth slows from 15% to 7% over five years, then fades to 3% | Market-implied level is roughly 90th+ percentile: sustaining growth near 20% for six years on a $450B+ revenue base is almost unprecedented. My assumption is around the 75th-80th percentile | Scale penalty: each order-of-magnitude increase in revenue base roughly halves the historical probability of sustaining the same growth rate (base-rates.md Section 1). Cloud +82% and the AI cycle are real structural forces | Cloud quarterly growth path; whether advertising (Search + YouTube) can hold double-digit growth each quarter |
-| Steady-state FCF margin | >=24%, and capex arms race must normalize on schedule | 22%, with bear at 18% and bull at 26% | FY2021-FY2024 actual range was 20.8%-26.0%; my assumption sits inside the historical range, while market-implied margins sit near the upper end | FY2026 capex guidance of $195-$205B, about 42% of revenue, is unprecedented. The timing of normalization is largely a matter of belief; red-queen competition may make high capex semi-permanent | Capex / revenue quarterly path; management's first FY2027 capex guide, likely January 2027 |
-| Reinvestment return (ROIIC) | Not directly priced, but implied far above WACC | 21.5%, measured from FY2022 to TTM: delta NOPAT $58B / delta invested capital $270B | More than twice WACC of 9%, but **well below stock ROIC of 28.7%**, meaning each incremental dollar dilutes existing returns | This is the quantitative core of the AI capex debate: incremental dollars still earn excess returns, but marginal efficiency is falling | Cloud operating-margin ramp, 35.5% this quarter |
-| PVGO, share of price paid for growth | **65%** of the current price is growth option value | - | >50% triggers mandatory scrutiny under valuation-methods Section 4 | No-growth value is only $110 per share; the market is paying $208 per share for growth that has not yet happened | - |
-| **Net expectations-gap direction** | **Negative**: my expectations are below market-implied expectations, though sell-side analysts and Morningstar are more optimistic, as discussed in Section 7 | | | | |
+| Revenue growth | 15–17% a year for 11 years | 12% a year for ten years in the base case, 15% in the bull case | Not obtained: no comparable sample distribution | 2021–2025 growth was 11.8% a year; revenue is already about $500B | Cloud growth, by 2027-02-26 |
+| Free cash flow after stock compensation / revenue | 18–23% in steady state | 18% base, 23% bull, not before 2036 | Not obtained | The record is 20% in 2021, before this build-out; the trailing figure is −2% | 2027 capital spending guide, by 2027-02-26 |
+| Return on new capital | Not priced directly | 22% measured since 2023 | Not obtained | Above the 10.1% cost of capital, but below the 32% earned on all capital | Annual report |
+| Growth share of price (PVGO) | 64% of the price | 49% of my probability-weighted value | Not applicable | With no growth, trailing operating earnings support $101 a share | Not applicable |
+| **Net gap direction** | **Bearish** | Cash flow value is 30% below the price at a 10.1% discount rate and 3% below it at 8.5% | Not applicable | The sum of the parts shows no gap at all | Q4 results, by 2027-02-26 |
 
-**Market trading variable:** capex returns come first, then Cloud growth. The downside invalidation above would confirm the market's concern; the upside invalidation would turn the trade toward re-rating.
+**What the market is most likely to trade first:** the 2027 capital spending guide, then Cloud growth. Either invalidation signal above would change this view.
 
-### 1.3 Core Bull and Bear Cases
+### 1.3 Core arguments
 
-**Bull case, evidence is strong:**
-1. Alphabet has delivered 12 consecutive quarters of double-digit growth, with Q2 2026 accelerating to +24%. Cloud revenue reached $24.8B, up 82%, and Cloud operating margin reached 35.5%. Scaling revenue and margin at the same time is rare. AI infrastructure demand is actual revenue, not only a narrative.
-2. The core advertising engine, Search +17% and YouTube +13%, has accelerated despite the generative AI disruption narrative. So far, AI Overviews and Gemini look more like monetization enhancers than substitutes. The "search is dying" thesis has not shown up in the numbers.
-3. The balance sheet has large buffers: $130B net cash plus $131B of long-term investments. On a $3.8T market cap, that is about $21 per share of non-operating assets. My view: the market is not giving full fair-value credit to the investment portfolio.
+**For the shares:**
 
-**Bear case, also evidence-supported:**
-1. FY2026 capex guidance of $195-$205B, with the midpoint raised by $15B, has pushed TTM FCF margin down from 20.8% to 12.0%. Reverse DCF shows the market is betting on both temporary high capex and timely realization of returns.
-2. Incremental ROIIC of 21.5% is below stock ROIC of 28.7%; EPV / net assets declined from 3.4x in FY2024 to 2.3x. The trend of franchise intensity being diluted by capital intensity has continued for two years.
-3. TTM buybacks fell sharply from $45.7B to $17.4B, with none in the first half of 2026, while net debt issuance reached $70B. The AI arms race has started to crowd out shareholder returns. The capital-allocation frame has shifted from "cash cow" to "heavy-asset expansion," and valuation should reflect that.
+1. Cloud revenue rose 103% in Q3 2026 to $30.7B, and its margin rose to 36.2% from 23.7%.
+2. Cloud's contracted backlog is $560.8B, about 4.6 times its current yearly run rate.
+3. Search still grew 12%, so AI answers have not yet hurt it in the reported figures.
 
----
+**Against the shares:**
+
+1. Q3 free cash flow was −$9.1B. Capital spending was 40% of revenue.
+2. Alphabet is selling shares instead of buying them back: $42.8B of common stock in nine months of 2026.
+3. Depreciation will follow. Spending now runs at 5.6 times depreciation, so today's profit does not yet carry its full cost.
+
+### 1.4 What changed since the July sample
+
+| Item | July 2026 sample | Now | What it means |
+|---|---|---|---|
+| Price | $317.69 | $281.25 | Down 11% |
+| Fair value range | $220–$315 | $198–$281 | Lower mainly because of the next row |
+| Discount rate | 9.0% | 10.1%, built from sourced inputs | Treasury yields are now 5.21% |
+| July forecast: Q3 Cloud growth | 60–85% | 102.6% | Missed; I was far too low |
+| July forecast: Q3 Cloud margin | 31–36% | 36.2% | Missed; slightly too low |
+| July forecast: Q3 Search growth | 11–17% | 12.0% | Inside the range |
+| July upside signal: two straight quarters of Cloud growth above 65% with margin at or above 35% | 82% and 35.6% in Q2 | 103% and 36.2% in Q3 | Met if Q2 counts. Yet the shares fell, because spending rose too |
 
 ## 2. Business Overview
 
-**Key takeaways:** Alphabet is a three-layer company: a mature advertising cash cow, about 72% of revenue; a hyper-growth cloud business, about 21%; and an option portfolio made up of Other Bets and investments. The key change in Q2 2026 is that Cloud has moved from challenger to AI-infrastructure winner, and the revenue mix is being rebuilt in real time.
+**Key takeaways:** Advertising still earns most of the profit. Cloud brings most of the growth, and needs most of the new capital.
 
-Alphabet's business model includes advertising, through search intent monetization, YouTube attention monetization, and network partners; cloud computing, through GCP infrastructure, AI platform, and Workspace subscriptions; subscriptions and devices, including YouTube Premium/TV, Google One, and Pixel; and frontier businesses such as Waymo. Revenue is recognized mainly from ads served immediately and cloud usage/subscriptions over time.
+Q3 2026 revenue was 127.577 billion USD ([q3](https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/2026q3-alphabet-earnings-release.pdf)), compared with 402.836 billion USD ([fy25](https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm)) in all of 2025.
 
-**Q2 2026 revenue mix** (sources: company 8-K and earnings coverage, 2026-07-22):
-
-| Segment | Q2 2026 revenue | YoY | Share | Notes |
+| Business line, Q3 2026 | Revenue | Share | YoY | Notes |
 |---|---:|---:|---:|---|
-| Google Search & other | $63.3B | +17% | 52.8% | AI Overviews are improving monetization |
-| YouTube ads | $11.1B | +13% | 9.3% | Shorts monetization ramp |
-| Subscriptions / platforms / devices | $12.9B | +15% | 10.8% | YouTube TV, Google One |
-| Network ads | $7.3B | -1% | 6.1% | $7.303B vs. $7.354B a year earlier |
-| **Google Services total** | **$94.5B** | **+15%** | **78.9%** | |
-| **Google Cloud** | **$24.8B** | **+82%** | **20.7%** | Segment operating income $8.81B, margin 35.5%, about 3x YoY |
-| Other Bets and other | about $0.5B | - | 0.4% | Other Bets $0.38B; the rest is mainly hedging results |
-| **Consolidated** | **$119.8B** | **+24%** | 100% | Operating margin 34%, +2pp |
+| Search and other | 63.4 | 49.7% | +12% | Paid clicks +8%, cost per click +4% |
+| YouTube advertising | 11.2 | 8.8% | +9% | Subscriptions are in another line |
+| Network | 7.5 | 5.8% | +1% | Impressions −14%, price per impression +14% |
+| Subscriptions, platforms, devices | 14.3 | 11.2% | +11% | YouTube TV, Google One, Play, Pixel |
+| Google Cloud | 30.7 | 24.1% | +103% | 36.2% operating margin |
+| Other Bets and hedging | 0.6 | 0.4% | Not meaningful | Waymo and others |
+| **Total** | **127.6** | **100%** | **+25%** | Quarter ended 2026-09-30 |
 
-Customer and value-chain position: advertisers are diversified, with no material single-customer risk. Cloud customers include AI labs and enterprises. My view: AI labs may represent a new hidden concentration inside Cloud backlog, but a breakdown of Cloud backlog by customer was **not obtained**. Key upstream dependencies include proprietary TPU, which reduces NVIDIA dependence and is unusual among peers, plus TSMC capacity.
+Sources: [Q3 results](https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/2026q3-alphabet-earnings-release.pdf), [Form 10-Q](https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/GOOG-10-Q-Q3-2026.pdf), and [PPC Land](https://ppc.land/google-ad-clicks-gain-8-in-q3-slower-than-11-over-nine-months/) for clicks and impressions.
 
-**Platform and Cloud KPIs** (the SaaS appendix applies to the Cloud segment only):
-
-| KPI | Latest value | Source and definition |
-|---|---:|---|
-| Advertising volume and price: paid clicks, cost per click | Not obtained | The sections of the 10-Q that were readable did not include them |
-| Traffic acquisition cost (TAC) | $16.18B in Q2 2026, vs. $14.71B a year earlier | [Company 8-K](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000066/googexhibit991q22026.htm), 2026-07-22. About 19.8% of advertising revenue, calculated |
-| Cloud contracted revenue (RPO / backlog) | $514B, up more than $50B from the prior quarter; just over 50% expected to be recognized within 24 months | [Q2 2026 earnings call](https://s206.q4cdn.com/479360582/files/doc_events/2026/Jul/22/2026_Q2_Earnings_Transcript.pdf), 2026-07-22. Includes TPU system sale agreements, so it is not a pure subscription backlog |
-| Cloud net revenue retention (NRR) | Not disclosed | Nearest disclosure: existing customers are exceeding their commitments by more than 50% (same call). This is not NRR and is not converted into one |
-| Cloud Rule of 40 | 117.5 = 82% growth + 35.5% segment operating margin | Calculated from the 8-K. Uses segment operating margin because segment FCF is not disclosed, so it overstates the FCF-based version while capex is high |
-| Cloud CAC payback / magic number | Not disclosed | Segment sales and marketing expense is not reported. New-customer acquisition velocity more than doubled YoY (same call), with no amount given |
-| SBC / revenue, whole company | 6.3% TTM; 6.6% in Q2 2026 ($7.96B / $119.8B) | Section 4 and the 8-K. Cloud-only SBC is not disclosed |
-| Maintenance / growth capex split | Not obtained | The company discloses asset type only: about 60% servers, about 40% data centers and networking, on Q2 capex of $44.9B (same call) |
-
-My view: the backlog confirms that demand is contracted, but part of it is hardware. It should not be given a subscription multiple, and the missing NRR means the durability of Cloud growth cannot be verified the way it would be for a pure SaaS company.
-
----
+My view: what this company's current valuation depends on most is not whether Search keeps growing, but whether the data centers being built now will earn 20% or more on their cost after depreciation.
 
 ## 3. Business and Competitive Analysis
 
-**Key takeaways:** The search moat, built on intent data, distribution, and advertiser network effects, has so far withstood direct pressure from generative AI. Cloud, helped by TPU and full-stack AI infrastructure, has moved from third-place provider to fastest-growing hyperscale platform. The real long-term threat is not simply "search replacement," but answer-style interfaces compressing commercial-query volume while the AI arms race capitalizes competitive advantage.
-
-Industry and cycle: global digital advertising is roughly a $700B+ market growing at mid-single-digit to low-double-digit rates. Cloud infrastructure is roughly a $400B+ market and is reaccelerating because of AI. Alphabet spans both markets and is currently in the steep phase of the AI infrastructure investment cycle. This is an industry-wide cycle, not Alphabet-specific; Microsoft, Meta, and Amazon are also spending aggressively.
-
-**Moat scorecard:**
+**Key takeaways:** The Search moat is intact in the figures. Cloud has become a second strong business, with a few very large AI customers behind it.
 
 | Moat source | Present? | Strength | Basis |
 |---|---|---|---|
-| Intangible assets: data, algorithms, brand | Yes | Strong | 20+ years of intent data, DeepMind/Gemini frontier AI, and the "Google = search" brand |
-| Switching costs | Yes | Medium to strong | Advertiser tools and attribution systems; Cloud workload switching costs rise as AI contracts become longer-term |
-| Network effects | Yes | Strong | Advertiser-user two-sided market; YouTube creator ecosystem; Android/Chrome distribution |
-| Cost advantage | Yes | Strong | Proprietary TPU plus global data-center scale: lower unit compute cost than GPU-dependent peers. Cloud margin of 35.5% is evidence |
-| Scale economies | Yes | Strong | TTM R&D of $69B can be spread over $446B of revenue |
-| **Overall view** | | **Wide** | **But note the quantitative trend is negative:** EPV / net assets declined from 3.4x in FY2024 to 2.3x. The moat's "width" has not disappeared, but moat output per unit of capital is being diluted |
+| Intangible assets | Yes | Strong | Search data, Gemini models, its own TPU chips |
+| Switching costs | Yes | Medium | High in Cloud and Workspace, low in Search |
+| Network effects | Yes | Strong | Advertisers and users on Search, YouTube, Android and Play |
+| Cost advantage | Yes | Medium | Own chips reduce reliance on NVIDIA |
+| Scale | Yes | Strong | Few companies can fund $200B a year |
+| **Overall** | **Yes** | **Wide** | EPV is 2.3x net assets. The ratio is falling as capital grows faster than profit |
 
-Growth drivers over 3-5 years: Cloud and AI infrastructure, the single largest driver; AI-enhanced search monetization, where cost per query competes with monetization uplift; YouTube, including TV screens, Shorts, and subscriptions; and Waymo, an option not included in the model.
+### 3.1 Advertising platform
 
-Main risks and invalidation points: (1) AI-native entry points such as ChatGPT divert commercial queries. Current data does not show this, but it is a slow-moving variable. (2) Structural remedies in US search distribution and ad-tech antitrust cases. Latest procedural details as of this report date were **not obtained** and are kept as a pending verification item. (3) A prolonged capex arms race erodes FCF. (4) TPU and supply-chain geopolitical risk.
+| Metric | Latest value | Change | Source and definition |
+|---|---:|---|---|
+| Google Services segment operating margin | 40.7% | 38.5% a year earlier | Q3 results |
+| Traffic acquisition cost (TAC) | $16.4B, 20.0% of advertising revenue | $14.9B, 20.1% | Q3 results; ratio calculated |
+| Paid clicks / cost per click | +8% / +4% | +11% / +4% over nine months | PPC Land, citing the 10-Q |
+| Stock compensation / revenue, trailing | 6.5% | Deducted in every scenario | Calculated from releases |
+| Search share of queries, including AI assistants | Not obtained | Not obtained | No source with one clear denominator was read |
 
----
+Click growth slowed in Q3. That is the line to watch for damage from AI assistants.
+
+### 3.2 Cloud
+
+| Metric | Latest value | Change | Source and definition |
+|---|---:|---|---|
+| Revenue, last four quarters | 17.7, 20.0, 24.8, 30.7 | Growing 24% in the latest quarter | Company releases |
+| Backlog (RPO) | $560.8B | $514B in Q2 | 10-Q; just over 55% is due within 24 months |
+| Rule of 40 | 139 | 103% growth plus 36.2% operating margin | Calculated. Operating margin is used, because Cloud cash flow is not disclosed |
+| Net revenue retention (NRR) | Not disclosed | Not disclosed | Replaced by backlog and run-rate growth |
+| Customer concentration in backlog | Not obtained | Not obtained | Main blind spot, see below |
+
+**One customer is also an investment.** Anthropic has [committed at least $121.3B](https://247wallst.com/investing/2026/11/19/anthropic-the-ai-company-google-backed-with-33-billion-just-priced-its-ipo-heres-what-alphabet-shareholders-own/) to Google Cloud through July 2033, and Alphabet owns about 13% of Anthropic. If AI funding dries up, Cloud orders and the value of the stake fall together.
+
+**Capacity is being rented.** Alphabet began using outside computing capacity at the end of Q3, and [told investors](https://s206.q4cdn.com/479360582/files/doc_events/2026/Oct/28/2026_Q3_Earnings_Transcript.pdf) this weighs on near-term Cloud margins.
+
+### 3.3 Antitrust
+
+| Case | Status | Effect in this report |
+|---|---|---|
+| US search | Final judgment in late 2025; both sides appealed | Base case assumes no structural change |
+| US advertising technology | [Court ordered changes in conduct, not a sale](https://natlawreview.com/article/court-declines-order-adx-divestiture-google-ad-tech-case); Google plans to appeal | Network is 6% of revenue |
+| European Union | $13.8B of fines accrued; several appeals | Not deducted: about $1.1 a share |
 
 ## 4. Management, Governance, and Capital Allocation
 
-**Key takeaways:** Governance is a standard discount item because of the dual-class voting structure and founder voting control. Capital allocation has historically been strong, but the TTM period shows a clear inflection: buybacks have given way to capex and the Wiz acquisition, and Alphabet has used large-scale debt issuance for the first time. The valuation framework must absorb this new fact.
-
-Governance: Alphabet has a dual/triple-class share structure. Class B shares carry 10 votes, and founders Page and Brin together control a majority of voting power; Class C GOOG has no votes. Minority shareholders have little practical control over major capital decisions such as capex scale. My view: the "price" of this structural risk is rising as AI spending becomes more controversial. Management: Sundar Pichai has been CEO since 2015, with a stable execution record and strong DeepMind/AI integration.
-
-**Capital allocation scorecard** (last five years + TTM):
+**Key takeaways:** Alphabet has moved from returning cash to raising it. That is a large bet, made openly and early.
 
 | Dimension | Record | Score | Basis |
 |---|---|---|---|
-| Buybacks | FY2021-FY2025 average about $56B; **TTM fell sharply to $17.4B** | Excellent -> Medium | Historically bought below estimated intrinsic value. Now buybacks have been displaced by capex, and buyback pace slowed while stock traded below consensus target value |
-| M&A | TTM acquisition cash outflow $34.9B, mainly Wiz; goodwill rose from $33.4B to $57.8B | Watch | Wiz is the largest acquisition in Alphabet history. Strategic logic in cloud security is reasonable, but ROIC needs 3-5 years of evidence |
-| Reinvestment | ROIIC about 21.5%, measured FY2022 to TTM | Medium-high | Still far above 9% WACC, but below stock ROIC of 28.7%; marginal returns are declining |
-| Dividends | Started in 2024; TTM $10.3B, or $0.85/share, yield about 0.3% | Medium | Symbolic; coverage is not a concern |
-| Dilution | SBC $28.1B, 6.3% of revenue; net share count down 0.6% per year | Medium-high | Buybacks more than cover dilution, though TTM coverage has fallen |
-| Debt | **TTM net debt issuance $70B**, long-term debt from $10.9B to $98.2B | Watch | Net cash remains $130B and leverage is not a problem, but "debt-funded capex + buybacks" is a model shift |
-| **Overall** | | **Medium-high, downgraded from Excellent** | Downgrade reason: capital is shifting from shareholder returns to heavy-asset expansion, with returns only verifiable later |
+| Buybacks | None in 2026, after $45.7B in 2025 | Neutral | Stopped to fund building |
+| Share issues | [A programme of about $90B](https://www.clearygottlieb.com/news-and-insights/news-listing/alphabet-in-80-billion-equity-offerings-jun-2026), announced in June 2026 | Not rated on price | $42.8B of common stock in nine months. The reported share count also includes shares for staff, so the sale price cannot be worked out |
+| M&A | Wiz, most of $34.3B of trailing acquisitions | Not rated | Too early to measure |
+| Reinvestment | 22% return on new capital since 2023 | Medium-high | Above the cost of capital, below the past average |
+| Dividends | $0.22 a quarter | Neutral | Small |
+| **Overall** | **Strong operator, rising stakes** | **Medium-high** | Voting control and related-party details not obtained |
 
-Governance red-flag check: unusual related-party transactions, qualified audit opinions, CFO turnover, and regulatory inquiries were **not found**, based on public disclosures over the TTM period. EY's audit record has no qualified opinion. The $18.0B preferred-stock line is a mandatory convertible issue made in Q2 2026, with net proceeds of $19.1B ([8-K](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000066/googexhibit991q22026.htm)) and a 6.25% dividend ([10-Q](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000071/goog-20260630.htm); its filing date relative to this report's cutoff was not confirmed). It ranks ahead of common stock and will convert into common shares. It is not deducted from the $130B net cash figure or added to the share count here; the effect is about 0.5% of market cap and does not change the conclusion.
+**Security incident.** On 2026-12-29 Alphabet filed a notice calling the theft of Gemini 4 source code [material](https://the-decoder.com/alphabet-calls-the-gemini-code-theft-material-but-wont-say-whether-model-weights-were-stolen-too/). It gave no cost estimate and did not say whether model weights were taken. No loss is in the valuation.
 
----
+**Not read:** the latest statement on financial controls, the full audit opinion and the proxy statement's ownership table. The governance check is therefore partial.
 
 ## 5. Financial Analysis and Earnings Quality
 
-**Key takeaways:** The income statement is at its strongest point in five years, with gross margin and operating margin both at five-year highs. The cash-flow statement is at its tightest point, with FCF margin at a five-year low. The gap between these two statements is the whole debate. The earnings-quality review is clean overall, A-, and the TTM net income figure is heavily inflated by unrealized investment gains, so valuation must normalize it.
+**Key takeaways:** Operating profit is sound. Reported net income is not a useful guide this year, because investment gains inflate it.
 
-### 5.1 Five-year financial trend (amounts in $B; source: stockanalysis.com/Fiscal.ai, data cutoff 2026-07-23)
-
-| Metric | FY2021 | FY2022 | FY2023 | FY2024 | FY2025 | TTM (Jun 2026) |
+| Metric ($B) | 2021 | 2022 | 2023 | 2024 | 2025 | Trailing |
 |---|---:|---:|---:|---:|---:|---:|
-| Revenue | 257.6 | 282.8 | 307.4 | 350.0 | 402.8 | 445.9 |
-| Revenue growth | +41.2% | +9.8% | +8.7% | +13.9% | +15.1% | +20.0% |
-| Gross margin | 56.9% | 55.4% | 56.6% | 58.2% | 59.7% | **60.9%** |
-| Operating margin | 30.6% | 26.5% | 27.4% | 32.1% | 32.0% | **33.1%** |
-| Net income | 76.0 | 60.0 | 73.8 | 100.1 | 132.2 | 244.2* |
-| Operating cash flow | 91.7 | 91.5 | 101.7 | 125.3 | 164.7 | 185.7 |
-| Capex | 24.6 | 31.5 | 32.3 | 52.5 | 91.4 | **132.4** |
-| Free cash flow | 67.0 | 60.0 | 69.5 | 72.8 | 73.3 | **53.3** |
-| FCF margin | 26.0% | 21.2% | 22.6% | 20.8% | 18.2% | **12.0%** |
-| ROE, reported | 30.2% | 23.4% | 26.0% | 30.8% | 31.8% | 38.1%* |
+| Revenue | 257.6 | 282.8 | 307.4 | 350.0 | 402.8 | 471.1 |
+| Revenue growth | +41% | +10% | +9% | +14% | +15% | +22% |
+| Gross margin | 56.9% | 55.4% | 56.6% | 58.2% | 59.7% | 60.9% |
+| Operating margin | 30.6% | 26.5% | 27.4% | 32.1% | 32.0% | 33.3% |
+| Net income | 76.0 | 60.0 | 73.8 | 100.1 | 132.2 | 235.7 |
+| Operating cash flow | 91.7 | 91.5 | 101.7 | 125.3 | 164.7 | 179.6 |
+| Capital spending | 24.6 | 31.5 | 32.3 | 52.5 | 91.4 | 159.8 |
+| Free cash flow | 67.0 | 60.0 | 69.5 | 72.8 | 73.3 | 19.7 |
+| Free cash flow after stock compensation / revenue | 20.0% | 14.4% | 15.3% | 14.3% | 12.0% | −2.3% |
 
-\* TTM net income includes roughly $150B of non-operating / unrealized investment gains, with TTM non-operating income of $151.6B and a corresponding cash-flow adjustment of -$107.3B. These are **excluded from valuation**. Normalized NOPAT = operating income $147.6B x (1 - 18.4% tax rate) = about **$121B**.
+Sources: company releases and [StockAnalysis](https://stockanalysis.com/stocks/googl/financials/). Trailing means the four quarters to 2026-09-30.
 
-Balance sheet health: cash and short-term investments $242.5B; long-term investments $131.5B; total debt $112.8B; net cash $129.7B, or $10.59/share. Net debt / EBITDA is negative, and interest coverage is not a concern. The key change is that net PP&E rose 30% in six months, from $246.6B at the end of 2025 to $321.2B at June 2026 (company 8-K). The data aggregator's broader series, which appears to include lease assets, went from $184.6B to $338.9B over two years. Both show the asset structure shifting from light to heavy.
+In 2025, net income was 132.17 billion USD ([fy25](https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm)), operating cash flow 164.713 billion USD ([fy25](https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm)) and free cash flow 73.266 billion USD ([fy25](https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm)). In Q3 2026, operating income was 40.576 billion USD ([q3](https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/2026q3-alphabet-earnings-release.pdf)) and free cash flow -9.065 billion USD ([q3](https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/2026q3-alphabet-earnings-release.pdf)).
 
-### 5.2 Earnings quality (forensic review, check_research_output.py run on 2026-07-24)
+**What a steady Alphabet earns.** If only enough were spent to replace what wears out, using depreciation of $28.5B as a stand-in, trailing free cash flow would be about $151B. Roughly $131B of spending is for growth. The split is mine; the company does not disclose it.
 
-| Check | Result | Assessment | Evidence |
+| Quality check | Result | Verdict | Evidence |
 |---|---|---|---|
-| Beneish M-Score | **-2.01**, threshold -1.78, not breached | Pass | DSRI 0.99 / GMI 0.98 / AQI 1.21 / SGI 1.11 / TATA 0.063 |
-| Total accrual ratio | 6.3%, P2 elevated | **Explainable** | Entirely due to unrealized investment gains, non-cash and non-operating. Excluding them, accruals are negative, meaning cash earnings exceed operating earnings |
-| Cash conversion | TTM 76%, P2 below 80% and declining | **Explainable** | Same cause: denominator, net income, inflated by investment gains. CFO / operating net income is about 154%, actually strong |
-| DSO / deferred divergence | Receivables +10.0% vs revenue +10.7% in the latest two periods, no divergence | Pass | Deferred revenue grew in line, +8.8% |
-| Expense capitalization | Capex 2.9x D&A, with sufficient disclosure as data-center investment, not hidden expense | Pass, monitor | Future depreciation catch-up may pressure margins. TTM D&A $25.2B is only 19% of capex |
-| Governance / audit signals | No qualified audit opinion, no restatement, no inquiry found | Pass | Public disclosure review |
-| **Earnings credibility grade** | **A-** | | Deductions only for investment-gain noise and depreciation catch-up risk; no manipulation signal |
+| Accruals / average assets | −6.2% in 2025 | Good | Cash flow exceeded profit |
+| Cash conversion | 125% in 2025; 76% trailing | Explained | Trailing profit includes $127B of equity gains in nine months, which bring no cash |
+| Beneish M-Score, 2025 | −2.63, limit −1.78 | Clean | Calculated from annual statements |
+| Receivables vs. revenue, Q3 | +27% vs. +25% | Normal | About 53 days, 51 a year earlier |
+| Capital spending / depreciation | 4.3x in 2025; 5.6x trailing | Watch | Future depreciation will lower margins |
+| Governance and audit | No flag found, partly checked | Incomplete | Section 4 |
+| **Credibility grade** | **B** | Normal sizing | Two minor points: investment gains and delayed depreciation |
 
-My view: Alphabet's accounting issue is not "truthfulness" but readability. Under ASU 2016-01, equity investments are marked through earnings, causing net income to be mechanically amplified in bull markets. Any "cheap at 16x P/E" argument based on reported earnings is wrong. Normalized P/E is about 30.6x.
+**Commitments.** The 10-Q lists $802.1B of purchase commitments. On the call, management gave a maximum of $924B, plus $152B of leases and other items. The definitions differ, so both are shown.
 
----
+**Peers.** The dates differ, so this is context and not a valuation method.
+
+| Company | Forward P/E | Trailing P/E | Operating margin | Date |
+|---|---:|---:|---:|---|
+| **Alphabet** | 18.3x on 2027 | 27.0x normalized | 33.3% | 2026-12-31 |
+| [Microsoft](https://stockanalysis.com/stocks/msft/statistics/) | 22.0x | 23.9x | 47.1% | 2026-12-31 |
+| [Meta](https://stockanalysis.com/stocks/meta/statistics/) | 22.7x | 25.1x | 37.8% | 2026-12-24 |
+| [Amazon](https://stockanalysis.com/stocks/amzn/statistics/) | 27.7x | 22.2x | 13.1% | 2026-12-24 |
+
+Three peers is fewer than the five to ten the workflow asks for.
 
 ## 6. Valuation
 
-**Key takeaways:** All five methods were run through `scripts/dcf.py`; Appendix B lists the inputs. No mental math. Conservative methods, EPV $120 and EVA $108, differ from the optimistic outside anchor, Morningstar $433, by a factor of four. That spread is itself the key information: almost all value rests on one variable, returns on AI capex. The comprehensive range is **[220, 315]**, and the current price of 317.69 sits just above the top.
+**Key takeaways:** Future cash flows are worth $198. The parts, at today's profits, are worth $281. The difference is the cost of the build-out, which profit has not yet absorbed.
 
-### 6.1 Reverse DCF + PVGO: what the current price assumes
+All calculations were run with `scripts/dcf.py` and `scripts/industry_valuation.py`. The inputs and the rule for the range were written down before the first run and were not changed afterwards.
 
-Solving backward from the current price of $317.69, using WACC 9%, terminal growth 3%, and a five-year build-phase FCF path of [62, 84, 109, 137, 165]:
+DCF: 198.0 USD per share
 
-- The current price implies **steady-state first-year FCF of about $309B per year**, compared with actual TTM FCF of $53B and FY2025 peak FCF of $73B. In other words, steady-state FCF must reach 4-6x current levels.
-- Translation: at 20% FCF margin, required revenue is $1,544B, a 23% CAGR from TTM revenue of $445.9B over the six years to the first steady-state year; at 24%, $1,287B, 19%; at 28%, $1,103B, 16%.
-- **Base-rate comparison:** sustaining 16-23% growth for six years on a $450B revenue base is a 90th+ percentile assumption. Historically, no company of this size has sustained 20%+ growth. Note: this reverse-DCF framing assumes steady state after five years. If a longer 6-10 year high-growth runway is allowed, as in the three-scenario fade structure, the implied growth requirement eases toward the mid-teens. Actual market pricing sits between the two.
-- **Near-term FCF check:** the path's first-year $62B looks high. First-half 2026 FCF was only $4.3B, and guided second-half capex is $114-$124B. Setting the first year to zero lowers the present value by about $4.6/share. The three scenarios also start from the 12% TTM margin; starting them at zero instead lowers the weighted value from $219 to about $207 and does not change the label or action.
-- **PVGO decomposition:** no-growth value = normalized EPS $9.9 / 9% = **$110/share**; **65%** of the current price, or $208/share, is being paid for future growth.
-- Summary sentence: **The market is not pricing "the world's largest advertising company." It is pricing an AI-era compute-and-interface duopoly.**
+Sum of the parts: 281.1 USD per share
 
-### 6.2 Probability-weighted three-scenario DCF
+### 6.1 Discount rate
 
-| Scenario | Probability | Key assumptions: five-year revenue path / terminal FCF margin / fade period | Per-share value | Implied upside/downside | Current evidence strength |
-|---|---:|---|---:|---:|---|
-| Bear | 25% | Growth 10% to 5%, AI query diversion plus mediocre capex returns; FCF margin only returns to 18%; five-year fade | **$146** | -54% | Medium: Q2 FCF was negative and capex guidance rose, but revenue shows no weakness |
-| Base | 50% | Growth 15% to 7%, high Cloud growth plus steady advertising; FCF margin returns to 22%, roughly FY2023 level; six-year fade | **$209** | -34% | Medium |
-| Bull | 25% | Growth 20% to 11%, AI supercycle realized; FCF margin 26%, roughly FY2021 peak; six-year fade | **$313** | -2% | Medium-high: Cloud +82%, backlog $514B |
-| **Weighted** | | | **$219.2** | **-31%** | |
+| Component | Value | Source |
+|---|---:|---|
+| Risk-free rate | 5.21% | [10-year Treasury, 2026-12-31](https://www.advisorperspectives.com/dshort/updates/2026/12/31/treasury-yields-snapshot-december-31-2026) |
+| Beta | 1.11 | [Damodaran](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/Betas.html), January 2026: 75% advertising at 1.01 and 25% software at 1.25 |
+| Equity risk premium | 4.62% | [Damodaran, 2026-12-01](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/home.htm) |
+| Cost of equity | 10.3% | Calculated |
+| **Discount rate used** | **10.1%** | Debt is about 4% of capital |
 
-Why Bull stays at 25% despite medium-high evidence: the evidence covers demand, not free cash flow, and the Bull case needs FCF margin to return to 26%. Even at 40% Bull / 40% Base / 20% Bear the weighted value is about $238, so the action does not change.
+The comparison rate is 8.5%, from the handbook range for large US companies. It is 1.6 points lower, so both results are shown: **$198 at 10.1% and $272 at 8.5%**. On cash flow alone the label moves from overvalued to fairly valued. **The conclusion depends on the discount rate.**
 
-Scenario discipline: Bear is not a disaster case; it still assumes 5-10% growth and an 18% FCF margin, roughly a 30th percentile historical event. Bull starts with 20% growth, a 90th percentile assumption supported by actual Q2 growth of +24%. All three scenarios use a 17.2x exit P/FCF, below current mature-peer levels. Terminal-value sanity checks pass, with TV share of 59-62%, below 80%.
+### 6.2 What the price assumes
 
-Sensitivity, Base case per share; **no cell exceeds the current price of 317.69**. Even WACC 8% and g 3.5% gives only $274:
+- The price needs about $515B a year of free cash flow after stock compensation in year 11. The trailing figure is −$10.7B, and the best year so far was about $52B, in 2021.
+- At a 20% cash margin that takes $2.6T of revenue, or 16% growth a year for 11 years. At 23% it takes $2.2T, or 15%.
+- With no growth, trailing operating earnings of $10.41 support $101 a share. So 64% of the price pays for growth.
+- Turned around, the price equals my weighted cash flows at a discount rate of 8.3%.
 
-| WACC \ g | 2.5% | 3.0% | 3.5% |
+### 6.3 Scenario DCF
+
+| Item | Bear: weak returns | Base: build-out pays | Bull: a second Search |
 |---|---:|---:|---:|
-| 8.0% | 234.8 | 252.4 | 273.9 |
-| 9.0% | 197.2 | 208.9 | 222.8 |
-| 10.0% | 169.8 | 178.0 | 187.5 |
+| Probability (my judgment) | 25% | 50% | 25% |
+| Evidence today | Medium | Medium | Medium-high |
+| Revenue growth, 2027 | 16% | 24% | 29% |
+| Revenue growth a year, 2026–2036 | 7.2% | 12.0% | 15.0% |
+| Revenue in 2036 | $1.00T | $1.56T | $2.02T |
+| Free cash flow after stock compensation / revenue, 2027 | −16% | −15% | −13% |
+| Same, first positive year | 2030 | 2030 | 2029 |
+| Same, 2036 | 13% | 18% | 23% |
+| Terminal share of value | 63% | 57% | 54% |
+| **Value per share at 10.1%** | **$90** | **$191** | **$321** |
+| Value per share at 8.5% | $122 | $262 | $441 |
 
-**Monte Carlo** (n=4,000; growth N(11%, 5%) truncated, FCF margin triangular [12%, 17%, 23%], WACC U[8.5%, 9.5%]): P10 $124 / P25 $150 / **P50 $182** / P75 $224 / P90 $271, mean $192. **P(intrinsic value < current price) = 96%**. The Monte Carlo uses a single average-margin approximation and therefore runs slightly below the three-scenario path, which includes margin ramp. Read together, the distribution center is $180-$220.
+The weighted value is **$198**. Each fade lasts five years, terminal growth is 3.0%, and the implied exit multiple is 14.5 times free cash flow.
 
-### 6.3 EPV / three-factor valuation
+The bull case has medium-high evidence: backlog, growth and margin. It stays at 25% because that evidence covers demand, not the return on spending, and the case needs 15% growth for ten years from a base of $500B.
 
-- Normalized NOPAT $121B / WACC 9% = EV $1,344B; plus net cash $130B = equity value $1,474B; **EPV = $120/share**.
-- **Moat financial validation:** EPV / adjusted net assets = 2.30x, a wide-moat range. But the multi-year trend is **FY2023 3.13x -> FY2024 3.41x -> FY2025 3.02x -> TTM 2.30x**. Earlier versions of this sample showed 2.84x -> 3.21x -> 2.87x -> 2.10x, which left out net cash and so disagreed with the 2.30x single-period figure; each year now includes its own net cash ($81.1B, $65.2B, $59.8B, $129.7B). Part of the TTM drop is also not operational: unrealized investment gains raised net assets without raising NOPAT. Franchise value per unit of capital has compressed for two consecutive years. This is directionally consistent with the qualitative wide-moat conclusion in Section 3, but the strength is fading: the moat has not narrowed, yet each dollar of profit is being allocated into lower-return assets.
-- Franchise growth value, with g 5% and ROIIC 21.5%, is **$200/share**. Entry ladder: asset floor $52 | EPV $120 | growth-adjusted value $200 | **current price $318 > growth-adjusted value**. Under the Greenwald framework, the current price pays $118/share for something beyond growth: the AI option.
+**The value depends on the probabilities.** At 20% bear, 40% base and 40% bull it is $222 at 10.1%. At 40% bear, 40% base and 20% bull it is $176.
 
-### 6.4 EVA / residual income
+**Base case per share; no cell reaches the price:**
 
-Invested capital $422B, NOPAT $121B, stock ROIC **28.7%**, excess spread +19.7pp. Assuming 8% NOPAT growth and a 15-year linear fade of the spread, residual-income value = $422B + PV(EVA) $766B + net cash = **$108/share**.
+| Discount rate \ terminal growth | 2.5% | 3.0% | 3.5% |
+|---|---:|---:|---:|
+| 9.1% | $219 | $231 | $245 |
+| 10.1% | $182 | $191 | $200 |
+| 11.1% | $155 | $161 | $168 |
 
-**Self-consistency check:** endogenous growth ceiling = reinvestment rate 55% x ROIIC 21.5% = **11.8%**. My Base scenario's first two years at 15% growth already exceed that internal ceiling, which is consistent with the reality of $70B TTM net debt issuance. Growth is using external capital. The EVA method's 15-year fade to zero excess spread is strict for a company like Alphabet, so I use it as a **lower-bound anchor**, not a midpoint.
+### 6.4 Sum of the parts
 
-### 6.5 Relative valuation
+| Part | After-tax profit | Multiple | Value | Per share | Basis |
+|---|---:|---:|---:|---:|---|
+| Google Services | $130.7B trailing | 17–21x | $2,483B | $201 | Below the 22–23x of expected earnings paid for Meta and Microsoft |
+| Google Cloud | $36.5B, Q3 times four | 24–32x | $1,022B | $83 | Above peers, for growth of 103% |
+| Central costs | −$20.3B trailing | 15x | −$304B | −$25 | Shared AI research and head office |
+| Net cash, and stakes in Anthropic and SpaceX | Not applicable | 25% haircut on stakes | $275B | $22 | Section 6.5 |
+| Waymo and Other Bets | Loss of $9.6B | None | $0 | $0 | No reliable input |
+| **Total** | Not applicable | Not applicable | **$3,476B** | **$281** | $248 to $314 at the two ends |
 
-Normalized EPS is about $10.4, based on NOPAT $121B plus recurring net interest of about $6B, divided by 12.245B shares. Justified P/E = (1 - g / ROIIC) / (r - g): with g 5% and ROIIC 21.5%, **19.2x**; with optimistic g 6% and ROIIC 25%, **25.3x**. That implies **$199-$263/share**. Current normalized P/E of 30.6x is 21% above the top of the justified range; the premium is the market price for the AI option. Alphabet's own historical forward P/E median, roughly 18-25x, is also below the current level.
+The match with the share price is a coincidence; the multiples were set before the run. This method also flatters Alphabet: it capitalizes profit that does not yet carry the depreciation on $160B a year of spending.
 
-### 6.6 Valuation summary and football field
+### 6.5 Equity stakes
 
-| Method | Range per share | Implied upside/downside | Weight / confidence | Key disagreement |
+| Stake | Shares | Price | Value | After 25% haircut |
+|---|---:|---:|---:|---:|
+| [Anthropic](https://stockanalysis.com/stocks/ant/) | 1,775.0M | $144.70, 2026-12-31 | $256.8B | $192.6B |
+| [SpaceX](https://www.fool.com/investing/2026/12/24/how-much-alphabet-stake-spacex-anthropic-worth-now-significant-part-of-market-cap/) | 555.0M | $152.34, late December 2026 | $84.6B | $63.4B |
+
+Share counts come from [a press calculation](https://www.fool.com/investing/2026/12/24/how-much-alphabet-stake-spacex-anthropic-worth-now-significant-part-of-market-cap/) **[Unconfirmed]**. The stakes add $20.7 a share to both methods. At full price it would be $27.6. With no credit at all, the cash flow value falls to $177. Other private stakes are left out because their value is not disclosed separately.
+
+### 6.6 Valuation summary
+
+| Method | Value per share | vs. price | Weight | Key assumption |
 |---|---:|---:|---|---|
-| Reverse DCF + PVGO | Current price = bull case | For invalidation | Framing | Implied CAGR is 90th+ percentile |
-| Three-scenario DCF | 146-313, weighted 219 | -31% weighted | **High, main anchor** | Steady-state FCF margin 18-26% |
-| Monte Carlo | P25-P75: 150-224 | -53% to -29% | Medium | Distribution center aligns with three-scenario DCF |
-| EPV / three-factor | 120-200 | -62% to -37% | Medium, lower anchor | Excludes AI option |
-| EVA / residual income | about 108 | -66% | Medium-low, most conservative | 15-year spread fade is strict |
-| Relative valuation | 199-263 | -37% to -17% | Medium-high | Market pays 21% AI premium |
-| Morningstar FV | 433, set 2026-04-30 after Q1 | +36% | Reference | See Section 7 |
-| **Comprehensive range** | **[220, 315]** | **-31% to -1%** | | Low end overlaps weighted DCF and relative valuation; high end is bull DCF / historical multiple upper range |
+| Reverse DCF and PVGO | Tests the price | Not applicable | Framework | 15–17% growth for 11 years |
+| Scenario DCF at 10.1% | $90–$321, weighted $198 | −30% | High | Cash margin in 2036 |
+| Scenario DCF at 8.5% | $122–$441, weighted $272 | −3% | Cross-check | Discount rate |
+| Sum of the parts | $248–$314, point $281 | 0% | Medium | Multiples on today's profit |
+| EPV, no growth | $125 | −55% | Floor only | Trailing operating profit |
+| Morningstar fair value | $450 | +60% | Reference only | [Note after 2026-10-28](https://www.morningstar.com/stocks/alphabet-shares-are-down-10-since-earnings-is-stock-buy) |
+| **Fair value range** | **$198–$281** | **−30% to 0%** | **Conclusion** | Lowest to highest of the three central values |
 
 ```text
-Per share $   100   150   200   250   300   350   400   450
-EVA             |108
-EPV ladder      ######## 120----200
-Monte Carlo P25-75      ######## 150-----224
-Relative valuation             ###### 199----263
-Three-scenario DCF       ################ 146--(219)--313
-Sell-side / Morningstar anchor                   ######## 350--433--475
-Comprehensive range [220 ------------ 315]      Current 317.69 v
+Per share $             100       200       300       400
+EPV                       | 125
+Sum of parts                           ▓▓▓▓▓▓▓ 248—314 (center 281)
+DCF 10.1%              ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ 90—321 (center 198)
+DCF 8.5%                  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ 122—441 (center 272)
+Morningstar                                                | 450
+Fair range                        [───────] 198—281
+Price                                     ▼ 281.25
 ```
 
-**Calibration:** [220, 315] vs. 317.69 gives 0.85L = 187 <= P <= 1.15H = 362, so the label is **Fairly valued**, with the price just above the top of the range. Method disagreement is not a calculation error. Conservative methods, EPV and EVA, do not price the AI option; DCF methods partially price it; sell-side and Morningstar price it more fully and extrapolate. The disagreement is a belief about one unknown variable, returns on capex, and it cannot be settled today. It must be settled through the monitoring list over the next 4-8 quarters.
-
----
+**Calibration:** the fair zone runs from 0.85 × $198 = $168 to 1.15 × $281 = $323, so the label is **fairly valued**, at the top of the range.
 
 ## 7. Analyst View Summary
 
-**Key takeaways:** Sell-side and independent research are materially more optimistic than this report, with consensus target price implying +33%. The disagreement centers on steady-state free cash flow. This is the most important falsifiable difference in the report.
+**Key takeaways:** Analysts value 2027 profit. This report values cash. That one choice explains most of the gap.
 
-| Item | Value | Source / time |
-|---|---:|---|
-| Consensus target / median | $423.44 / $420 | FMP price-target-consensus, 2026-07-24; not re-confirmed |
-| Target range | $350-$475 | Same source; not re-confirmed and not the full range. [MarketBeat](https://www.marketbeat.com/stocks/NASDAQ/GOOGL/forecast/) lists a $490 target from 2026-05-15 |
-| Morningstar fair value | $433, wide moat; raised from $340 after Q1 results | [Morningstar](https://www.morningstar.com.au/stocks/alphabet-returns-ai-investments-accelerating), 2026-04-30. Any update after Q2 results was not obtained |
-| Quant reference | FMP composite B+, ROE/ROA 5, P/B 1 | FMP ratings-snapshot, 2026-07-24 |
-| Rating distribution: buy / hold / sell | **Not obtained** due to data-source permissions; target distribution used as proxy | - |
+| Item | Consensus | This report | Source / time |
+|---|---|---|---|
+| Ratings: buy / hold / sell | 54 / 7 / 0 | Wait and see | [StockAnalysis](https://stockanalysis.com/stocks/googl/forecast/), 2026-12-24 |
+| Price target | $393 average, $300–$500 | $198–$281 | Same |
+| 2026 revenue | $499.6B | $499.6B | Same |
+| 2027 revenue | $636.4B | $620B base, $644B bull | [24/7 Wall St.](https://247wallst.com/investing/2026/12/08/prediction-this-growth-stock-could-have-more-upside-than-investors-expect/), 2026-12-08 |
+| 2027 capital spending | About $300B | $280B to $330B | [Fortune](https://fortune.com/2026/10/28/alphabet-google-stock-drops-cloud-revenue-doubles-free-cash-flow-negative/), 2026-10-28 |
 
-**Consensus vs. my view:** Every target in the FMP range, $350-$475, sits above the top of my comprehensive range. The difference is that sell-side models generally assume (a) capex peaks in FY2027-FY2028 and FCF margin returns to 25%+, (b) Cloud compounds at 50%+ for more than three years, and (c) some models give full or premium credit to the $260B investment portfolio. My Base scenario assumes only 22% steady-state FCF margin and growth fading from 15% to 7%. **If they are right, upside is +33%. If I am right, the current price implies negative return.** This is a sincere disagreement with evidence on both sides: Q2 growth of +24% and Cloud +82% support them; base rates and declining ROIIC support me. That is why the action is wait and see, not short.
+Some articles call $300B company guidance. It is not: management said only that 2027 spending will increase significantly.
 
----
+**Where I differ:** I agree with the consensus on near-term revenue. I do not think a multiple of 2027 earnings is enough when spending is more than five times depreciation.
 
 ## 8. Recent News and Catalysts
 
-**Key takeaways:** The July 22 earnings release is the dominant recent event: record revenue and record capex appeared together, and the next-day -7.13% stock reaction completed the first round of repricing. Over the next 6-12 months, the key question is whether the return evidence chain can keep up with the spending curve.
+**Key takeaways:** One number in early February, the 2027 capital spending guide, matters more than the quarter's results.
 
-Recent events:
-- **2026-07-22:** Q2 2026 earnings: revenue $119.8B, +24%, above consensus of about $117B; Cloud +82%; operating margin 34%; **FY2026 capex guidance raised to $195-$205B**, midpoint +$15B. Management also expects a significant increase in 2027 capex, with no amount given ([call](https://s206.q4cdn.com/479360582/files/doc_events/2026/Jul/22/2026_Q2_Earnings_Transcript.pdf)). Shares closed at $317.69 the next day, down 7.13%.
-- **TTM period:** Wiz acquisition closed, with $34.9B of acquisition cash outflow booked and goodwill up $24B; net debt issuance $70B; buybacks slowed to $17.4B TTM, with none in the first half of 2026.
-- Antitrust, search distribution and ad-tech remedies phase: latest procedural details as of the report date were **not obtained**, so this remains a tail risk in the Bear scenario.
+- **2026-10-28:** Q3 revenue rose 25% and Cloud doubled. Free cash flow turned negative. The shares [fell 12.6% the next day](https://finance.yahoo.com/markets/stocks/articles/alphabet-just-had-worst-day-001015980.html) to $283.82.
+- **November 2026:** Anthropic listed. Alphabet bought $10B of shares at the offer price ([report](https://247wallst.com/investing/2026/11/19/anthropic-the-ai-company-google-backed-with-33-billion-just-priced-its-ipo-heres-what-alphabet-shareholders-own/)).
+- **2026-12-29:** the notice on stolen Gemini 4 code, described in Section 4.
 
-**Catalyst calendar:**
+**Direction over the next 1–3 months: cannot be determined.** Dated consensus snapshots from one provider were not obtained, so the path calculation was not run.
 
-| Timing | Event | Bull / bear | Impact logic | Status |
+| Date | Event | Bull / bear | Logic | Status |
 |---|---|---|---|---|
-| Late Oct 2026 | Q3 2026 earnings | Two-way | Cloud growth above 60%+ is bullish; capex execution and initial FY2027 language | Approximate reporting cadence |
-| Jan 2027 | Q4 2026 earnings + first FY2027 capex guide | **Key two-way catalyst** | Management has already signalled an increase, so the amount is the news: at or below 40% of revenue is neutral, above it raises Bear probability; flat/down would raise Bull probability | Approximate reporting cadence |
-| Ongoing | AI Overviews / Gemini monetization data | Bullish | Evidence on search monetization | Management disclosure cadence |
-| Ongoing | Antitrust remedy rulings | Bearish tail risk | Extreme scenario: distribution agreements / Chrome structural remedies | Process uncertain |
-| 2027 | Waymo commercial milestones / investment portfolio events | Bullish option | Free options not in valuation | Unconfirmed |
+| Early February 2027 | Q4 2026 results and 2027 spending guide | Two-way | Cash flow for 2027 and 2028 depends on it | Date not confirmed |
+| February 2027 | Annual report | Two-way | Commitments, controls and any cost of the code theft | Date not confirmed |
+| During 2027 | Appeals in the US search and advertising cases | Two-way | Could ease or tighten the remedies | No dates obtained |
 
 ### 8.1 Forecast register
 
-These forecasts were recorded in the 2027-01-01 revision, using only information available at the 2026-07-23 cutoff and the thresholds already in Section 9.4. They are an illustration of the format, not a track record: outcomes after the cutoff were not looked up and are not scored here. Ranges are my view.
+Recorded on 2027-01-02, before any of these results. Ranges are my view.
 
-| Forecast | Baseline / data cutoff | Range or direction | Validation date | Leading indicators and thresholds | Upside / downside invalidation | Status |
+| Forecast | Baseline | Range | Validation date | Leading indicators | Upside / downside invalidation | Status |
 |---|---|---|---|---|---|---|
-| Cloud revenue growth, Q3 2026 | +82%, Q2 2026 | +60% to +85% YoY | Q3 earnings, about 2026-10-31 | Backlog growth; compute supply | Up: above 65% for two quarters. Down: below 50% | Open at cutoff |
-| Cloud operating margin, Q3 2026 | 35.5%, Q2 2026 | 31% to 36% | Q3 earnings, about 2026-10-31 | Use of third-party capacity; depreciation | Up: above 36%. Down: below 25% | Open at cutoff |
-| Search & other growth, Q3 2026 | +17%, Q2 2026 | +11% to +17% YoY | Q3 earnings, about 2026-10-31 | AI Overviews monetization | Up: above 17%. Down: below 8% | Open at cutoff |
-| FY2026 free cash flow | TTM $53.3B; first half $4.3B | -$20B to +$10B | Q4 earnings, about 2027-01-31 | Second-half capex against $114-$124B implied by guidance | Up: above $10B. Down: below -$20B | Open at cutoff |
-| FY2027 capex guide | FY2026 guide $195-$205B | Higher than FY2026 | Q4 earnings, about 2027-01-31 | Management wording on supply limits | Up: flat or down. Down: above 40% of expected revenue | Open at cutoff |
-
----
+| Q4 2026 Cloud revenue growth | 103% in Q3 | 95% to 118% | 2027-02-26 | New capacity | Above 125% / below 85% | Open |
+| Q4 2026 Cloud operating margin | 36.2% in Q3 | 30% to 35% | 2027-02-26 | Cost of rented capacity | Above 37% / below 28% | Open |
+| Q4 2026 Search and other growth | 12% in Q3 | 8% to 12% | 2027-02-26 | Paid clicks | Above 14% / below 6% | Open |
+| 2026 capital spending | $132.0B in nine months | $195B to $205B | 2027-02-26 | Supplier deliveries | Below $190B / above $210B | Open |
+| 2027 capital spending guide, midpoint | About $200B for 2026 | $280B to $330B | 2027-02-26 | Backlog | Below $250B / above $350B | Open |
 
 ## 9. Investment Conclusion, Counter-Case, and Position Sizing
 
 ### 9.1 Conclusion
 
-**Intrinsic value view: Fairly valued, just above the top of the range. 1-3 month market trading direction: Neutral to down. Action: Wait and see, and review if the price falls below $265 or either invalidation is triggered; existing holders can hold.** The label is mapped from valuation-methods.md Section 9 and is consistent with Section 1. Uncertainty is medium-high: business predictability is high, but the capital cycle is not predictable, so the action matrix points to wait and see.
+**Intrinsic value view: Fairly valued** | **1–3 month market trading direction: Cannot be determined** | **Investment action: Wait and see**
 
-**Core self-check:** If this were cash today, would I buy? **I would not buy a full position at $318.** I would hold an existing position because business quality and net cash provide downside protection, and because I may be underestimating AI returns. But for new capital, with probability-weighted expected return of -31% and bull-case upside roughly equal to the current price, buying today means betting that my bull case is someone else's base case. I would prefer to accumulate below $265, near the midpoint of the comprehensive range and above the Monte Carlo P75. That entry level is my judgment, not a precise signal.
+The label comes from the calibration rule. Holders can hold. New buyers have no margin of safety at the top of the range.
 
-### 9.2 Counter-case / premortem: three ways this "wait and see" call could be wrong in one year
+**If this were cash today, would I buy it? No.** I would look again below about $198, the cash flow value, or after the 2027 spending guide.
 
-| Failure scenario | Mechanism | Current evidence strength | Monitoring signal | Invalidation timing |
+### 9.2 Counter-case: how this call fails within a year
+
+| Failure scenario | Mechanism | Evidence today | Monitoring signal | Date of disproof |
 |---|---|---|---|---|
-| **Missing the upside:** Cloud sustains 70%+ growth for two years, FY2027 capex peaks, FCF margin V-shapes, and the stock moves toward $450 | My mechanical use of base rates underestimates a seller's market under compute-supply constraints. When demand is queueing, growth may not follow history | **Medium-high**: Q2 Cloud +82% and margin rising to 35.5%. This is not growth bought by losses; it attacks the core thesis directly | Cloud quarterly growth + Cloud margin + backlog | Jan 2027, FY2027 guidance |
-| Investment portfolio revaluation: $260B investment portfolio, including AI unicorn holdings, is marked up, adding $10-$20 per share to SOTP | This report only includes $130B net cash and gives no upside value to the $131B long-term investment portfolio | Medium: TTM non-operating income of $151.6B is already happening | 10-Q investment footnotes and portfolio-company financing rounds | Each quarter |
-| Advertising is re-rated as an AI beneficiary: Search +17% persists and the market assigns cloud-like multiples to the advertising business | Narrative shift requires only four quarters of double-digit growth, not a structural change | Medium | Search / YouTube quarterly growth | Each quarter |
+| **Cash is the wrong yardstick** | Cloud keeps doubling at a 35% margin, and the build-out earns well above its cost. This attacks the thesis directly | **Medium-high:** growth has risen every quarter for a year, and backlog is $560.8B | Cloud growth above 100% for two more quarters | 2027-04-30 |
+| The build-out disappoints | AI customers cut orders; depreciation arrives without the revenue | Medium: $560.8B of backlog, but its customers are not disclosed | Backlog falls, or Cloud margin drops below 28% | 2027-07-31 |
+| Search weakens | AI assistants take commercial queries | Medium-low: click growth slowed to 8% from 11% over nine months | Paid clicks below 3% | 2027-07-31 |
+
+The first risk is medium-high, so it is written into the verdict box, and the sum of the parts is used as the top of the range. Without that method the label would be overvalued at 10.1%.
 
 ### 9.3 Position sizing
 
-Probability-weighted expected return **EV = -31%**. No scenario is above the price, and the probability-weighted average downside is -31% (Bear: -54%), so the **asymmetry ratio is 0**, far below the 1.5 threshold for initiating a position. Monte Carlo **P(model value < current price) = 96%**, which depends on the chosen distributions and is not the probability of a trading loss. Kelly-lite = 0. This payoff structure supports **zero new-position size**. Existing holders are different: if cost basis is far below the current price, the value of holding depends on tax, alternatives, and opportunity cost, so the same matrix does not apply.
+The probability-weighted value is **30% below the price** at 10.1% and 3% below it at 8.5%. The upside/downside ratio is 0.3, and the Kelly-lite size is **0**. These odds support **no new position**. This is the gap between value and price, not a forecast of the share price, and no probability of loss is given.
 
 ### 9.4 Monitoring checklist
 
-| Indicator | Current level | Threshold / signal | Meaning |
+If Cloud growth, capital spending, paid clicks or any other core metric below crosses its threshold, I will change my long-term assumptions.
+
+| Indicator | Now | Threshold | Meaning |
 |---|---:|---|---|
-| Google Cloud revenue growth | +82% in Q2 2026 | **<50% -> raise Bear probability; >65% for two consecutive quarters -> raise Bull probability** | Most direct read on AI demand reality |
-| Capex / revenue | TTM 29.7%; FY2026 guide about 42% | FY2027 guide >40% -> structurally lower FCF assumptions | Whether the arms race becomes permanent |
-| Cloud operating margin | 35.5% in Q2 2026 | <25% -> evidence of worsening incremental returns | Segment proxy for ROIIC |
-| Search & other growth | +17% in Q2 2026 | <8% -> AI diversion becomes data, not only narrative | Health of the core cash cow |
-| EPV / net asset ratio | 2.3x TTM | Third consecutive annual decline -> downgrade quantitative moat view | Trend in franchise intensity |
+| Cloud growth and margin | 103%, 36.2% | Above 100% for two more quarters, margin at 35% or more, and a 2027 spending guide of $300B or less | Upside invalidation |
+| Cloud growth | 103% | Below 60% in any quarter | Downside invalidation |
+| 2027 capital spending guide | Not given | Above $350B | Downside invalidation |
+| Paid clicks | +8% | Below +3% for two quarters | Downside: Search volume is weakening |
+| Diluted shares | 12.37B | Up more than 3% in a year | Downside: more funding from shareholders |
 
-### 9.5 Confidence scorecard
+### 9.5 Confidence
 
-| Dimension | Score | Explanation |
+| Dimension | Score | Notes |
 |---|---|---|
-| Data completeness | Medium-high | Three financial statements available; Tier 4 aggregation cross-checked with 8-K. Rating distribution and some antitrust details not obtained |
-| Valuation convergence | **Low** | Methods differ by 4x, from $108 to $433. This is intrinsic to the case, not a data flaw |
-| Expectations-gap clarity | High | The disagreement is clear, falsifiable, and has a defined validation point: FY2027 capex guidance |
-| Earnings credibility | A- | Forensic review passes; noise items are explainable |
-| **Overall confidence** | **Medium** | The "wait and see" conclusion is robust, but confidence in the exact buy level is limited because the lower end of the range is sensitive to capex assumptions |
+| Data completeness | Medium | Statements come from company filings. Controls, voting power and backlog customers not obtained |
+| Valuation convergence | Low | $198 against $281, and the discount rate alone moves cash flow value by 37% |
+| Clarity of the expectations gap | High | The spending guide is a clear test within two months |
+| Earnings credibility | B | Operating figures are clean |
+| **Overall confidence** | **Medium-low** | Lowered because the two methods disagree |
+
+**Independent-view test.** My largest disagreement: current profit overstates what owners can take out. Why it exists: spending is recorded as an asset first and a cost later. Earliest sign I am wrong: a 2027 guide of $300B or less together with Cloud growth above 100%, by the end of February 2027.
 
 ---
 
@@ -361,34 +412,24 @@ Probability-weighted expected return **EV = -31%**. No scenario is above the pri
 
 | Data item | Source | Time |
 |---|---|---|
-| Real-time quote, 52-week range, market cap | FMP quote (GOOGL) | 2026-07-23 close |
-| Five-year financials, TTM, dividends / buybacks | [stockanalysis.com (Fiscal.ai)](https://stockanalysis.com/stocks/googl/financials/): [income statement](https://stockanalysis.com/stocks/googl/financials/) / [balance sheet](https://stockanalysis.com/stocks/googl/financials/balance-sheet/) / [cash flow](https://stockanalysis.com/stocks/googl/financials/cash-flow-statement/) | Updated 2026-07-23 |
-| Q2 2026 segment data and guidance | [Company 8-K (SEC)](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000066/googexhibit991q22026.htm), [CNBC](https://www.cnbc.com/2026/07/22/google-earnings-q2-goog-live-updates.html), [Investing.com summary](https://www.investing.com/news/company-news/alphabet-q2-2026-slides-24-revenue-growth-cloud-surges-despite-capex-93CH-4807148), [Yahoo Finance](https://finance.yahoo.com/technology/article/google-q2-earnings-top-expectations-cloud-revenue-grows-82-but-stock-falls-on-capex-growth-202407124.html), [9to5Google](https://9to5google.com/2026/07/22/alphabet-q2-2026-earnings/), [Variety](https://variety.com/2026/digital/news/youtube-q2-2026-ad-sales-alphabet-google-earnings-results-1236818132/), [MLQ](https://mlq.ai/news/alphabet-beats-q2-revenue-estimates-but-stock-drops-5-on-205b-capex-outlook/), [TradingKey](https://www.tradingkey.com/analysis/stocks/us-stocks/262048041-google-earnings-report-q2-2026-goog-googl-services-cloud-search-capital-expenditures-tradingkey) | 2026-07-22/23 |
-| Cloud backlog, commitment overrun, capex by asset type, 2027 capex comment | [Q2 2026 earnings call transcript](https://s206.q4cdn.com/479360582/files/doc_events/2026/Jul/22/2026_Q2_Earnings_Transcript.pdf) | 2026-07-22 |
-| Preferred-stock terms, total equity ($640.5B) | [Q2 2026 10-Q](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000071/goog-20260630.htm) | Period ended 2026-06-30; filing date not confirmed |
-| Net cash, equity, and tax rate by year, for the EPV trend | stockanalysis.com [balance sheet](https://stockanalysis.com/stocks/googl/financials/balance-sheet/) and [income statement](https://stockanalysis.com/stocks/googl/financials/income-statement/); FY2025 and June 2026 cash agree with the 8-K | Re-read 2026-12 |
-| Target price consensus and quantitative rating | FMP price-target-consensus / ratings-snapshot | 2026-07-24 |
-| Morningstar fair value $433 | [Morningstar Australia](https://www.morningstar.com.au/stocks/alphabet-returns-ai-investments-accelerating) and [Morningstar Canada](https://global.morningstar.com/en-ca/stocks/alphabet-earnings-ai-propels-business-across-segments-cloud-is-brightest) | 2026-04-30 |
-| Q1 2026 10-Q original filing | [SEC EDGAR](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000048/goog-20260331.htm) | 2026-04 |
+| Q3 2026 statements and segments | [Results release](https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/2026q3-alphabet-earnings-release.pdf) and [Form 10-Q](https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/GOOG-10-Q-Q3-2026.pdf) | October 2026 |
+| Q4 2025 to Q2 2026 | Releases for [Q4](https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm), [Q1](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000043/googexhibit991q12026.htm) and [Q2](https://www.sec.gov/Archives/edgar/data/0001652044/000165204426000066/googexhibit991q22026.htm) | February to July 2026 |
+| Annual history | StockAnalysis: [income](https://stockanalysis.com/stocks/googl/financials/), [balance sheet](https://stockanalysis.com/stocks/googl/financials/balance-sheet/), [cash flow](https://stockanalysis.com/stocks/googl/financials/cash-flow-statement/) | Read 2027-01-02 |
+| Guidance | [Call transcript](https://s206.q4cdn.com/479360582/files/doc_events/2026/Oct/28/2026_Q3_Earnings_Transcript.pdf) | 2026-10-28 |
+| Share sales | [Cleary Gottlieb](https://www.clearygottlieb.com/news-and-insights/news-listing/alphabet-in-80-billion-equity-offerings-jun-2026) | June 2026 |
+| Equity stakes | [Motley Fool](https://www.fool.com/investing/2026/12/24/how-much-alphabet-stake-spacex-anthropic-worth-now-significant-part-of-market-cap/), [StockAnalysis](https://stockanalysis.com/stocks/ant/), [24/7 Wall St.](https://247wallst.com/investing/2026/11/19/anthropic-the-ai-company-google-backed-with-33-billion-just-priced-its-ipo-heres-what-alphabet-shareholders-own/) | November and December 2026 |
 
-Data downgrade note: FMP financial-statement and news endpoints were unavailable at the subscription tier used, so financial data was downgraded to Tier 4 aggregation from stockanalysis.com/Fiscal.ai, with key items cross-checked against the company 8-K. Analyst rating-count distribution was **not obtained**.
+**Limits of this data.** Some long filings could be read only in part, so an item marked "not obtained" may still be disclosed. The SpaceX price is a live quote saved on a news page, so its exact time is not known.
 
-**Source check (2027-01-01):**
+### B. Key assumptions and checker result
 
-- **Corrected:** the $433 Morningstar value dates from 2026-04-30, after Q1 results. Earlier versions of this sample dated the increase 2026-07-21.
-- **Confirmed:** the $317.69 close and the 7.13% fall, in [a market report of 2026-07-23](https://www.fool.com/coverage/stock-market-today/2026/07/23/stock-market-today-july-23-alphabet-slides-7-after-announcing-2026-capex-of-roughly-usd200-billion/).
-- **Not confirmed:** the FMP target consensus, target range, and quant rating, and the 52-week low. No July 2026 copy was found. Another average from that week was close: $417.70 from 63 analysts ([TradingKey](https://www.tradingkey.com/analysis/stocks/us-stocks/262052134-why-alphabet-googl-still-falling-after-record-q2-beat-july-24-2026-tradingkey)).
-
-### B. Valuation assumptions and checker summary
-
-- All valuation figures were re-run for this revision with `scripts/dcf.py`. PVGO, EPV, franchise growth value, and EVA match the original report. The EPV / net assets trend was computed with the corrected equity-value formula (pull request 2 in this repository), using NOPAT of $72.6B, $93.9B, $107.4B, and $121B over reported equity of $283.4B, $325.1B, $415.3B, and $640.5B, at 9%.
-- Scenario inputs: TTM revenue $445.9B; growth and FCF margin move in a straight line over five years, with margin starting at the TTM 12%; WACC 9%, terminal growth 3%, 12.245B shares held flat, net cash $129.7B. Bear: growth 10% to 5%, margin to 18%, five-year fade. Base: 15% to 7%, 22%, six years. Bull: 20% to 11%, 26%, six years. Each fade starts from the last year's growth rate.
-- Correction: an earlier version of this sample stated the reverse-DCF growth rates as five-year figures of 20-28%. The required revenue falls in year six, so the rates are 16-23% over six years. The required cash flow, the values, and the conclusion are unchanged.
-- Monte Carlo inputs: the same base revenue, shares, and net cash; five years plus a six-year fade; distributions as stated in Section 6.2.
-- Why these values differ from earlier versions: the original assumptions file was not kept, and the published end points do not reproduce its results exactly. Earlier versions showed $151 / $221 / $314, weighted $226.5, and a Monte Carlo median of $194. The straight-line paths, starting margin, and flat share count are choices made for this revision.
-- `check_research_output.py --report` result for this revision: **no issues**.
-- Original run with the financials file, 2026-07-24: **P0=0, P1=0, P2=2, P3=1**. The two P2 items, accrual ratio 6.3% and cash conversion 76%, are both explained by TTM unrealized investment gains and are disclosed in Section 5.2 rather than smoothed away. M-Score -2.01 does not breach the threshold.
+- DCF: ten explicit years, 2027 to 2036, then a five-year fade. Base revenue is $499.6B, the consensus for 2026.
+- Growth, bear: 16, 11, 8, 7, 6, 6, 5, 5, 4.5, 4%. Base: 24, 18, 15, 13, 11, 10, 9, 8, 7, 6.5%. Bull: 29, 24, 20, 17, 14, 12, 11, 10, 8, 7%.
+- Cash margin, bear: −16, −10, −3, 2, 5, 7.5, 9.5, 11, 12, 13%. Base: −15, −9, −1, 5, 9, 12, 14.5, 16, 17, 18%. Bull: −13, −5, 4, 10, 14, 17, 19, 21, 22, 23%.
+- Net cash of $19.3B: cash and debt securities of $174.7B, less debt of $126.1B, preferred stock of $19.3B and $10.0B paid for Anthropic shares in November.
+- Not deducted: accrued fines of $13.8B, about $1.1 a share, and future share sales under the remaining $27.6B programme.
+- `check_research_output.py --delivery`: **no blocking issues (P0=0, P1=0, P2=0)**.
 
 ### C. Disclaimer
 
-This report was generated by AI following the equity-research skill workflow. It is for research reference only and **does not constitute investment advice**. The author is not a licensed investment adviser. All "buy / wait and see / avoid" language is a calibrated mapping inside a research framework and is not suitability advice for any specific investor. Investment decisions and consequences remain the user's responsibility. Data may contain errors or omissions; critical decisions should be checked against original SEC filings.
+This report was generated by AI following the equity-research skill workflow. It is a sample for research reference only and **does not constitute investment advice**. The author is not a licensed investment adviser. Words such as "wait and see" are outputs of a fixed rule, not advice for any specific person. Data may contain errors; check critical figures against the original filings.
