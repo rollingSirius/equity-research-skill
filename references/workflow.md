@@ -47,7 +47,7 @@
 
 ### Step 4 · 估值（多方法交叉验证）
 - **至少两种适用且输入有独立依据的方法，加市场隐含预期反推**。按行业路由选择；普通企业可用 DCF+合理倍数，银行用股权剩余收益+P/TBV，药企用 rNPV+SOTP，REIT 用 NAV+DDM/P-AFFO。EPV/EVA/PVGO 可作补充，不靠增加同源方法数量制造置信度。
-- **估值计算由 `scripts/dcf.py` 或 `scripts/industry_valuation.py` 执行，输入输出写入 packet.valuations**。DCF 显式区分 FCFF/WACC 与 FCFE/权益成本；稀释含衰减期，反向 DCF 的股数口径及终值约定见 research-contract。**股价币种与报表币种分开声明**，不同则给汇率由脚本换算；折现率与现金流同币种，按 `cost-of-capital.md` 第 2 节做对照，结论随折现率改变时须写明。关键假设只有存在有来源的分布时才标分位，否则给区间和限制。
+- **估值计算由 `scripts/dcf.py --language zh` 或 `scripts/industry_valuation.py` 执行，输入输出写入 packet.valuations**。DCF 显式区分 FCFF/WACC 与 FCFE/权益成本；稀释含衰减期，反向 DCF 的股数口径及终值约定见 research-contract。**股价币种与报表币种分开声明**，不同则给汇率由脚本换算；折现率与现金流同币种，按 `cost-of-capital.md` 第 2 节做对照，结论随折现率改变时须写明。关键假设只有存在有来源的分布时才标分位，否则给区间和限制。
 - 情景概率必须受**当前证据强度**约束：若牛/熊情景已有财报、经营 KPI 或市场反应的中强证据支持，不能只作为尾部情景；必须提高概率，或在估值章显式说明为什么不提高。
 - 结论标签按 `valuation-methods.md` 第 9 节标定规则映射；仓位思维（EV/不对称比/Kelly-lite）随动作给出量级。
 - 读取 `references/market-path.md`，执行 `market_path.py`，计算事件反应、相对收益与历史一致预期修正。数据不足输出无法判断，不补造快照或概率；路径判断与内在价值并列写入 decision。

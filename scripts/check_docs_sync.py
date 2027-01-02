@@ -102,6 +102,7 @@ def compare(chinese, english, english_may_show_chinese=False):
         return [f'{len(left)} Chinese lines but {len(right)} English lines; they part near line {n}']
     problems, commands = [], False
     for n, (a, b) in enumerate(zip(left, right), 1):
+        a, b = (re.sub(r' --language (?:zh|en)\b', '', line) for line in (a, b))  # each version asks for its own
         if a.lstrip().startswith('```') != b.lstrip().startswith('```'):
             problems.append(f'line {n}: code block starts or ends in one version only'); continue
         if a.lstrip().startswith('```'):
@@ -109,7 +110,7 @@ def compare(chinese, english, english_may_show_chinese=False):
             continue
         if (not a.strip()) != (not b.strip()):
             problems.append(f'line {n}: text in one version only'); continue
-        if commands and not a.lstrip().startswith('#') and a != b and not CJK.search(a) and not b.endswith(' en --delivery'):
+        if commands and not a.lstrip().startswith('#') and a != b and not CJK.search(a):
             problems.append(f'line {n}: commands differ')
         if CJK.search(b) and not english_may_show_chinese:
             problems.append(f'line {n}: Chinese text left in the English version')

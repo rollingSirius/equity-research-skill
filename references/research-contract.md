@@ -83,7 +83,7 @@ DCF 必须显式写 `cash_flow_type: FCFF|FCFE`。FCFF 用 `wacc`、减净债；
 `annual_dilution` 采用保守的“期末股数统一分母”近似，覆盖显性期和衰减期，衰减结束后股数固定；负值（净回购）按当前股数计算，因为 FCF 未扣除回购现金，再缩减股数会重复计算价值；它不是逐期融资发行定价模型。报告需说明该约定，并避免既把 SBC 全额计为现金成本又重复扣全部股数稀释。反向 DCF 当前仅支持 FCFF，始终按当前股数、不含稀释计算；情景含稀释时脚本会提示，报告须披露两者口径不同。隐含稳态首年为 t=N+1，CAGR 同样采用 N+1 年。
 
 ```bash
-python scripts/dcf.py --config assumptions.json --json
+python scripts/dcf.py --config assumptions.json --language zh --json
 python scripts/industry_valuation.py --config industry-model.json
 ```
 

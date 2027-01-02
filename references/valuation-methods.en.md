@@ -39,7 +39,7 @@ Key assumptions (must be listed; attach a percentile only with a sample): revenu
 2. Terminal value > 80% of total value → shows the explicit period is too short or the market is buying a distant story; say so.
 3. **By default, let incremental returns converge to the cost of capital**: in perpetuity, ROIIC on new investment → WACC (growth adds no more value, so the perpetuity value ≈ an EPV-style zero-growth value). Keeping excess returns in the terminal value must be justified explicitly with the moat's duration (CAP); historically very few companies had excess returns for >15–20 years (section 4 of `base-rates.en.md`).
 
-Execution: assumptions JSON → `scripts/dcf.py --config`. A WACC×g 3×3 sensitivity is mandatory; for growth stocks add revenue growth × steady-state margin.
+Execution: assumptions JSON → `scripts/dcf.py --language en --config`. A WACC×g 3×3 sensitivity is mandatory; for growth stocks add revenue growth × steady-state margin.
 
 ---
 

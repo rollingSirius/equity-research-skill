@@ -199,8 +199,8 @@ git clone https://github.com/rollingSirius/equity-research-skill.git .claude/ski
 想在跑完整研究之前，先确认脚本在你的环境能跑通：
 
 ```bash
-python3 scripts/dcf.py --demo
-python3 scripts/check_research_output.py --demo
+python3 scripts/dcf.py --demo --language zh
+python3 scripts/check_research_output.py --demo --language zh
 ```
 
 首次使用值得先知道的几件事：
@@ -308,7 +308,7 @@ equity-research-skill/
 
 ## 语言
 
-每份指南都有中文版和英文版。技能只加载与报告语言对应的一套，所以中文报告全程使用不带 `.en.md` 的文件。
+每份指南都有中文版和英文版。技能只加载与报告语言对应的一套，所以中文报告全程使用不带 `.en.md` 的文件。脚本默认输出中文信息，加 `--language en` 输出英文。
 
 中文是主版本：两版不一致时以中文为准，直到英文版改正。修改指南时请同时改两版，再运行 `python3 scripts/check_docs_sync.py --update`。只改一种语言，或两版的数字、阈值、字段名、链接不同，GitHub 上的检查都会报错。
 

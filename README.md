@@ -199,8 +199,8 @@ Research NVDA for me
 To confirm the scripts run in your environment before spending a full research pass:
 
 ```bash
-python3 scripts/dcf.py --demo
-python3 scripts/check_research_output.py --demo
+python3 scripts/dcf.py --demo --language en
+python3 scripts/check_research_output.py --demo --language en
 ```
 
 What to expect on a first run:
@@ -308,7 +308,7 @@ equity-research-skill/
 
 ## Languages
 
-Every guide exists in Chinese and English. The skill loads only the set that matches the report language, so English reports follow the `.en.md` guides from start to finish.
+Every guide exists in Chinese and English. The skill loads only the set that matches the report language, so English reports follow the `.en.md` guides from start to finish. The scripts print English messages with `--language en` and Chinese ones by default.
 
 Chinese is the master: if the two versions ever disagree, the Chinese one applies until the English one is corrected. To change a guide, change both versions, then run `python3 scripts/check_docs_sync.py --update`. A check on GitHub fails when only one language was changed, or when numbers, thresholds, field names or links differ between them.
 

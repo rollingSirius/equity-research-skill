@@ -83,7 +83,7 @@ A DCF must state `cash_flow_type: FCFF|FCFE` explicitly. FCFF uses `wacc` and su
 `annual_dilution` uses the conservative approximation of "period-end share count as a single denominator", covering the explicit and fade periods, with a fixed share count after the fade ends; a negative value (net buyback) is calculated on the current share count, because FCF has not deducted the buyback cash and shrinking the share count as well would count the value twice; it is not a pricing model for period-by-period issuance. The report must explain this convention, and avoid both charging all SBC as a cash cost and deducting all share dilution again. Reverse DCF currently supports only FCFF and always uses the current share count without dilution; when scenarios include dilution the script gives a notice, and the report must disclose that the two use different bases. The first implied steady-state year is t=N+1, and the CAGR also uses N+1 years.
 
 ```bash
-python scripts/dcf.py --config assumptions.json --json
+python scripts/dcf.py --config assumptions.json --language en --json
 python scripts/industry_valuation.py --config industry-model.json
 ```
 

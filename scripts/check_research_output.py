@@ -5,6 +5,7 @@
     python scripts/check_research_output.py --report report.md --assumptions valuation.json
     python scripts/check_research_output.py --financials financials.csv
     python scripts/check_research_output.py --demo
+    python scripts/check_research_output.py --demo --language en    # English example and messages
 
 输入都是可选的；脚本会检查已提供文件中可复算的内容。仅使用 Python 标准库。
 """
@@ -21,7 +22,7 @@ from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 from financial_periods import period_key, previous, validate_periods, gaps
 from report_contract import tables, populated, report_problems, validate_packet, clause_labels, verdict_labels
-from research_common import read_json, timestamp, iso_date, source_url, reporting_price
+from research_common import read_json, timestamp, iso_date, source_url, reporting_price, say, show_label, using_language, argv_language
 from dcf import validate_config
 from industry_valuation import calculate as industry_calculate
 
@@ -217,7 +218,8 @@ def detect_report_language(text: str) -> Optional[str]:
 def check_language_consistency(text: str, language: str, path: str, issues: List[Issue]) -> None:
     resolved = detect_report_language(text) if language == "auto" else language
     if not resolved:
-        add(issues, "P2", "REPORT_LANGUAGE_UNDETERMINED", "无法从标题判定报告语言；请使用 --language zh 或 --language en。", file=path)
+        add(issues, "P2", "REPORT_LANGUAGE_UNDETERMINED", say("无法从标题判定报告语言；请使用 --language zh 或 --language en。",
+                                                              "Cannot tell the report language from its title; use --language zh or --language en."), file=path)
         return
     conflicting = ZH_TEMPLATE_MARKERS if resolved == "en" else EN_TEMPLATE_MARKERS
     found = [marker for marker in conflicting if marker.lower() in text.lower()]
@@ -226,7 +228,7 @@ def check_language_consistency(text: str, language: str, path: str, issues: List
             issues,
             "P1",
             "REPORT_LANGUAGE_MIXED",
-            "报告含与目标语言不一致的模板标记。",
+            say("报告含与目标语言不一致的模板标记。", "The report contains template markers from the other language."),
             detail=f"language={resolved}; conflicting_markers={', '.join(found)}",
             file=path,
         )
@@ -250,15 +252,17 @@ def check_industry_requirements(
             issues,
             "P2",
             "REPORT_NO_INDUSTRY_DECLARATION",
-            "报告未声明主/次行业附录，无法执行行业特定 KPI 检查。",
-            detail="在报告中写“行业附录: saas”或运行检查器时传入 --industry saas。",
+            say("报告未声明主/次行业附录，无法执行行业特定 KPI 检查。",
+                "The report declares no primary/secondary industry appendix, so industry-specific KPI checks cannot run."),
+            detail=say("在报告中写“行业附录: saas”或运行检查器时传入 --industry saas。",
+                       "Write “Industry appendix: saas” in the report, or run the checker with --industry saas."),
             file=path,
         )
         return
     for slug in dict.fromkeys(slugs):
         rule = rules.get(slug)
         if not rule:
-            add(issues, "P1", "REPORT_UNKNOWN_INDUSTRY", f"未知行业规则：{slug}。", file=path)
+            add(issues, "P1", "REPORT_UNKNOWN_INDUSTRY", say(f"未知行业规则：{slug}。", f"Unknown industry rule: {slug}."), file=path)
             continue
         for group in rule.get("required_groups", []):
             terms = group.get('terms', [])
@@ -268,7 +272,8 @@ def check_industry_requirements(
                     issues,
                     "P2",
                     "REPORT_INDUSTRY_KPI_NOT_OBTAINED",
-                    f"{rule['name_zh']}必备 KPI 组已列出但未取得数值，也未写原因：{group['label']}。",
+                    say(f"{rule['name_zh']}必备 KPI 组已列出但未取得数值，也未写原因：{group['label']}。",
+                        f"{rule['name_en']}: required KPI group is listed without a value or a reason: {group['label']}."),
                     file=path,
                 )
             elif status == "absent":
@@ -276,7 +281,8 @@ def check_industry_requirements(
                     issues,
                     "P1",
                     "REPORT_INDUSTRY_KPI_MISSING",
-                    f"{rule['name_zh']}报告的表格缺少必备 KPI 组：{group['label']}。",
+                    say(f"{rule['name_zh']}报告的表格缺少必备 KPI 组：{group['label']}。",
+                        f"{rule['name_en']}: the report's tables lack a required KPI group: {group['label']}."),
                     detail=f"accepted_terms={', '.join(group.get('terms', []))}",
                     file=path,
                 )
@@ -338,23 +344,25 @@ def check_report(
     is_dcf = not assumptions or assumptions.get('method', 'dcf') == 'dcf'
 
     if not has_any(text, SOURCE_MARKERS):
-        add(issues, "P1", "REPORT_NO_SOURCE_SECTION", "报告未发现来源清单或来源说明。", file=path)
+        add(issues, "P1", "REPORT_NO_SOURCE_SECTION", say("报告未发现来源清单或来源说明。", "The report has no source list or source note."), file=path)
     if not re.search(r"20\d{2}[-年/.]\d{1,2}", text):
-        add(issues, "P2", "REPORT_NO_TIMESTAMP", "报告未发现明确日期或时间戳。", file=path)
+        add(issues, "P2", "REPORT_NO_TIMESTAMP", say("报告未发现明确日期或时间戳。", "The report has no clear date or timestamp."), file=path)
     if not has_any(text, MISSING_DATA_MARKERS):
-        add(issues, "P3", "REPORT_NO_MISSING_DATA_MARKER", "报告未出现缺失数据标记（如“未获取到”或“Not obtained”）；若确无缺失数据可忽略。", file=path)
+        add(issues, "P3", "REPORT_NO_MISSING_DATA_MARKER", say("报告未出现缺失数据标记（如“未获取到”或“Not obtained”）；若确无缺失数据可忽略。",
+                                                               "The report has no missing-data marker (such as “Not obtained”); ignore this if nothing is missing."), file=path)
     if not has_any(text, JUDGMENT_MARKERS):
-        add(issues, "P2", "REPORT_NO_JUDGMENT_MARKER", "报告未显式标注判断（如“我的判断”或“My view”），事实与判断可能混在一起。", file=path)
+        add(issues, "P2", "REPORT_NO_JUDGMENT_MARKER", say("报告未显式标注判断（如“我的判断”或“My view”），事实与判断可能混在一起。",
+                                                           "The report does not mark judgments explicitly (such as “My view”), so facts and judgments may be mixed."), file=path)
     if "dcf.py" not in lower and 'industry_valuation.py' not in lower:
-        add(issues, "P2", "REPORT_NO_DCF_SCRIPT_EVIDENCE", "报告未说明 DCF/EPV 由脚本执行。", file=path)
+        add(issues, "P2", "REPORT_NO_DCF_SCRIPT_EVIDENCE", say("报告未说明 DCF/EPV 由脚本执行。", "The report does not say that a script ran the DCF/EPV."), file=path)
     if is_dcf and "反向 dcf" not in lower and "反向DCF" not in text and "reverse dcf" not in lower and not has_any(text, ['市场隐含', 'market-implied']):
-        add(issues, "P2", "REPORT_NO_REVERSE_DCF", "报告未发现反向 DCF 框架。", file=path)
+        add(issues, "P2", "REPORT_NO_REVERSE_DCF", say("报告未发现反向 DCF 框架。", "The report has no reverse DCF framework."), file=path)
     if is_dcf and "情景" not in text and "scenario" not in lower:
-        add(issues, "P2", "REPORT_NO_SCENARIO_VALUATION", "报告未发现情景估值或概率加权讨论。", file=path)
+        add(issues, "P2", "REPORT_NO_SCENARIO_VALUATION", say("报告未发现情景估值或概率加权讨论。", "The report has no scenario valuation or probability weighting."), file=path)
     if not has_any(text, ["预测登记", "预测与验证", "forecast register", "forecast tracking"]):
-        add(issues, "P2", "REPORT_NO_FORECAST_REGISTER", "报告未发现带验证期限的预测登记。", file=path)
+        add(issues, "P2", "REPORT_NO_FORECAST_REGISTER", say("报告未发现带验证期限的预测登记。", "The report has no forecast register with validation dates."), file=path)
     if not has_any(text, ["验证日期", "验证时点", "validation date", "review date"]):
-        add(issues, "P2", "REPORT_NO_FORECAST_REVIEW_DATE", "报告预测未发现明确验证日期。", file=path)
+        add(issues, "P2", "REPORT_NO_FORECAST_REVIEW_DATE", say("报告预测未发现明确验证日期。", "The report's forecasts have no clear validation date."), file=path)
 
     has_decision_triad = (
         has_any(text, ["内在价值判断", "intrinsic value view", "intrinsic value judgment"])
@@ -366,7 +374,8 @@ def check_report(
             issues,
             "P2",
             "REPORT_NO_DECISION_TRIAD",
-            "报告未发现决策三分法：内在价值判断 / 未来 1–3 个月市场交易方向 / 投资动作。",
+            say("报告未发现决策三分法：内在价值判断 / 未来 1–3 个月市场交易方向 / 投资动作。",
+                "The report lacks the three-part decision: intrinsic value view / 1–3 month market trading direction / investment action."),
             file=path,
         )
 
@@ -377,7 +386,8 @@ def check_report(
             issues,
             "P2",
             "REPORT_DISCONFIRMATION_DIRECTION_AMBIGUOUS",
-            "报告出现“证伪信号”，但未同时区分上行证伪与下行证伪。",
+            say("报告出现“证伪信号”，但未同时区分上行证伪与下行证伪。",
+                "The report mentions an “invalidation signal” without separating upside invalidation from downside invalidation."),
             file=path,
         )
     waits = has_any(text, ["观望", "wait and see", "hold off", "watch"]) or re.search(r"investment action[*_]*\s*:\s*[*_]*wait\b", lower)
@@ -386,7 +396,8 @@ def check_report(
             issues,
             "P2",
             "REPORT_WAIT_NO_UPSIDE_DISCONFIRMATION",
-            "报告含“观望”动作，但未发现上行证伪/踏空条件。",
+            say("报告含“观望”动作，但未发现上行证伪/踏空条件。",
+                "The report says “wait”, but gives no upside invalidation (the condition under which waiting is wrong)."),
             file=path,
         )
 
@@ -395,7 +406,8 @@ def check_report(
             issues,
             "P3",
             "REPORT_MARKET_PATH_UNEXPLAINED",
-            "报告写了未来 1–3 个月市场交易方向，但未解释市场最可能先交易的变量。",
+            say("报告写了未来 1–3 个月市场交易方向，但未解释市场最可能先交易的变量。",
+                "The report gives a 1–3 month market trading direction without explaining which variable the market is most likely to trade first."),
             file=path,
         )
 
@@ -404,7 +416,8 @@ def check_report(
             issues,
             "P2",
             "REPORT_AI_CAPEX_NOT_SPLIT",
-            "报告讨论 AI/cloud/data center capex，但未拆分维护性 capex 与成长性 capex 或说明无法获取拆分。",
+            say("报告讨论 AI/cloud/data center capex，但未拆分维护性 capex 与成长性 capex 或说明无法获取拆分。",
+                "The report discusses AI/cloud/data center capex without splitting maintenance capex from growth capex or saying the split is unavailable."),
             file=path,
         )
 
@@ -427,7 +440,8 @@ def check_report(
                     issues,
                     "P1",
                     "REPORT_VALUATION_LABEL_MISMATCH",
-                    f"报告结论的估值标签与规则不符；每一处内在价值判断都应为：{expected}。",
+                    say(f"报告结论的估值标签与规则不符；每一处内在价值判断都应为：{expected}。",
+                        f"The report's valuation label does not match the rule; every intrinsic value view must be: {show_label(expected)}."),
                     f"price={price:g} {assumptions.get('currency', '')}, range=[{lo}, {hi}], report_labels={verdicts or 'none'}",
                     path,
                 )
@@ -454,25 +468,27 @@ def check_assumptions(path: str, issues: List[Issue]) -> Dict:
 
     for key, value in [("price", price), ("shares", shares), ("wacc", wacc), ("terminal_g", g)]:
         if value is None:
-            add(issues, "P2", "ASSUMPTION_MISSING_CORE_FIELD", f"估值假设缺少核心字段 `{key}`。", file=path)
+            add(issues, "P2", "ASSUMPTION_MISSING_CORE_FIELD", say(f"估值假设缺少核心字段 `{key}`。", f"The valuation assumptions lack core field `{key}`."), file=path)
 
     if wacc is not None and g is not None:
         if wacc <= g:
-            add(issues, "P0", "DCF_WACC_NOT_ABOVE_G", "WACC 必须大于永续增长率 g。", f"wacc={wacc}, terminal_g={g}", path)
+            add(issues, "P0", "DCF_WACC_NOT_ABOVE_G", say("WACC 必须大于永续增长率 g。", "WACC must be greater than terminal growth g."), f"wacc={wacc}, terminal_g={g}", path)
         if not 0.03 <= wacc <= 0.20:
-            add(issues, "P2", "DCF_WACC_UNUSUAL", "WACC 超出常见区间，请确认口径。", f"wacc={pct(wacc)}", path)
+            add(issues, "P2", "DCF_WACC_UNUSUAL", say("WACC 超出常见区间，请确认口径。", "WACC is outside the usual range; confirm its basis."), f"wacc={pct(wacc)}", path)
         if not -0.02 <= g <= 0.05:
-            add(issues, "P2", "DCF_TERMINAL_G_UNUSUAL", "永续增长率 g 超出常见区间，请确认长期名义增长锚。", f"g={pct(g)}", path)
+            add(issues, "P2", "DCF_TERMINAL_G_UNUSUAL", say("永续增长率 g 超出常见区间，请确认长期名义增长锚。",
+                                                            "Terminal growth g is outside the usual range; confirm the long-term nominal growth anchor."), f"g={pct(g)}", path)
 
     if shares is not None and shares <= 0:
-        add(issues, "P0", "SHARES_NON_POSITIVE", "股本必须为正数。", f"shares={shares}", path)
+        add(issues, "P0", "SHARES_NON_POSITIVE", say("股本必须为正数。", "Share count must be positive."), f"shares={shares}", path)
     if lo is not None and hi is not None:
         if lo > hi:
-            add(issues, "P0", "VALUATION_RANGE_INVERTED", "综合估值区间下限高于上限。", f"range_low={lo}, range_high={hi}", path)
+            add(issues, "P0", "VALUATION_RANGE_INVERTED", say("综合估值区间下限高于上限。", "The low end of the combined valuation range is above the high end."), f"range_low={lo}, range_high={hi}", path)
 
     scenarios = cfg.get("scenarios") or []
     if not scenarios:
-        add(issues, "P1", "DCF_NO_SCENARIOS", "估值假设未包含 scenarios，无法检查三情景概率加权 DCF。", file=path)
+        add(issues, "P1", "DCF_NO_SCENARIOS", say("估值假设未包含 scenarios，无法检查三情景概率加权 DCF。",
+                                                  "The valuation assumptions have no scenarios, so the three-scenario probability-weighted DCF cannot be checked."), file=path)
     else:
         prob_sum = 0.0
         seen = set()
@@ -480,18 +496,19 @@ def check_assumptions(path: str, issues: List[Issue]) -> Dict:
             name = str(sc.get("name") or f"scenario_{idx}")
             name_key = norm_key(name)
             if name in seen:
-                add(issues, "P2", "DCF_DUPLICATE_SCENARIO", "情景名称重复。", name, path)
+                add(issues, "P2", "DCF_DUPLICATE_SCENARIO", say("情景名称重复。", "Duplicate scenario name."), name, path)
             seen.add(name)
             prob = parse_number(sc.get("prob"))
             if prob is None:
-                add(issues, "P1", "DCF_SCENARIO_MISSING_PROB", "情景缺少概率。", name, path)
+                add(issues, "P1", "DCF_SCENARIO_MISSING_PROB", say("情景缺少概率。", "The scenario has no probability."), name, path)
             else:
                 prob_sum += prob
                 if prob < 0 or prob > 1:
-                    add(issues, "P0", "DCF_SCENARIO_PROB_OUT_OF_RANGE", "情景概率必须在 0 到 1 之间。", f"{name}: prob={prob}", path)
+                    add(issues, "P0", "DCF_SCENARIO_PROB_OUT_OF_RANGE", say("情景概率必须在 0 到 1 之间。", "Scenario probability must be between 0 and 1."), f"{name}: prob={prob}", path)
             evidence = str(sc.get("evidence_strength") or sc.get("evidence") or "").strip().lower()
             if not evidence:
-                add(issues, "P3", "DCF_SCENARIO_NO_EVIDENCE_STRENGTH", "情景未标注当前证据强度（弱/中/中强/强）。", name, path)
+                add(issues, "P3", "DCF_SCENARIO_NO_EVIDENCE_STRENGTH", say("情景未标注当前证据强度（弱/中/中强/强）。",
+                                                                           "The scenario does not state current evidence strength (weak/medium/medium-high/high)."), name, path)
             elif prob is not None and ("bull" in name_key or "bear" in name_key or "牛" in name or "熊" in name):
                 strong_evidence = evidence in {"中强", "强", "medium-high", "high", "strong"}
                 if strong_evidence and prob < 0.25:
@@ -499,7 +516,8 @@ def check_assumptions(path: str, issues: List[Issue]) -> Dict:
                         issues,
                         "P2",
                         "DCF_STRONG_EVIDENCE_LOW_PROBABILITY",
-                        "非基准情景已有中强/强证据，但概率仍低于 25%；需提高概率或解释为什么仍是尾部情景。",
+                        say("非基准情景已有中强/强证据，但概率仍低于 25%；需提高概率或解释为什么仍是尾部情景。",
+                            "A non-base scenario already has medium-high/high evidence, but its probability is below 25%; raise it or explain why it is still a tail scenario."),
                         f"{name}: prob={prob}, evidence_strength={evidence}",
                         path,
                     )
@@ -507,14 +525,14 @@ def check_assumptions(path: str, issues: List[Issue]) -> Dict:
                 revenue = sc.get("revenue")
                 margin = sc.get("fcf_margin")
                 if not isinstance(revenue, list) or not isinstance(margin, list):
-                    add(issues, "P1", "DCF_SCENARIO_NO_FCF_OR_DRIVERS", "情景必须提供 fcf，或 revenue + fcf_margin。", name, path)
+                    add(issues, "P1", "DCF_SCENARIO_NO_FCF_OR_DRIVERS", say("情景必须提供 fcf，或 revenue + fcf_margin。", "A scenario must give fcf, or revenue + fcf_margin."), name, path)
                 elif len(revenue) != len(margin):
-                    add(issues, "P0", "DCF_DRIVER_LENGTH_MISMATCH", "revenue 与 fcf_margin 长度不一致。", f"{name}: revenue={len(revenue)}, fcf_margin={len(margin)}", path)
+                    add(issues, "P0", "DCF_DRIVER_LENGTH_MISMATCH", say("revenue 与 fcf_margin 长度不一致。", "revenue and fcf_margin differ in length."), f"{name}: revenue={len(revenue)}, fcf_margin={len(margin)}", path)
             dilution = parse_number(sc.get("annual_dilution", 0))
             if dilution is not None and (dilution < -0.20 or dilution > 0.20):
-                add(issues, "P2", "DCF_DILUTION_UNUSUAL", "年化股本变化超出常见区间，请确认。", f"{name}: annual_dilution={pct(dilution)}", path)
+                add(issues, "P2", "DCF_DILUTION_UNUSUAL", say("年化股本变化超出常见区间，请确认。", "Annual share count change is outside the usual range; please confirm."), f"{name}: annual_dilution={pct(dilution)}", path)
         if abs(prob_sum - 1.0) > 0.005:
-            add(issues, "P1", "DCF_PROBABILITY_SUM_NOT_ONE", "情景概率之和不等于 1。", f"prob_sum={prob_sum:.4f}", path)
+            add(issues, "P1", "DCF_PROBABILITY_SUM_NOT_ONE", say("情景概率之和不等于 1。", "Scenario probabilities do not sum to 1."), f"prob_sum={prob_sum:.4f}", path)
 
     epv = cfg.get("epv")
     if epv:
@@ -522,16 +540,18 @@ def check_assumptions(path: str, issues: List[Issue]) -> Dict:
         coc = parse_number(epv.get("coc"))
         epv_shares = parse_number(epv.get("shares"))
         if e is None or coc is None or epv_shares is None:
-            add(issues, "P1", "EPV_MISSING_CORE_FIELD", "EPV 块缺少 normalized_earnings / coc / shares。", file=path)
+            add(issues, "P1", "EPV_MISSING_CORE_FIELD", say("EPV 块缺少 normalized_earnings / coc / shares。",
+                                                            "The EPV block lacks normalized_earnings / coc / shares."), file=path)
         if coc is not None and coc <= 0:
-            add(issues, "P0", "EPV_COC_NON_POSITIVE", "EPV 资本成本必须为正。", f"coc={coc}", path)
+            add(issues, "P0", "EPV_COC_NON_POSITIVE", say("EPV 资本成本必须为正。", "The EPV cost of capital must be positive."), f"coc={coc}", path)
         growth = epv.get("growth") or {}
         gg = parse_number(growth.get("g"))
         roiic = parse_number(growth.get("roiic"))
         if gg is not None and coc is not None and gg >= coc:
-            add(issues, "P1", "EPV_G_NOT_BELOW_COC", "franchise 成长公式要求 g < 资本成本；否则需说明使用兜底简化式。", f"g={gg}, coc={coc}", path)
+            add(issues, "P1", "EPV_G_NOT_BELOW_COC", say("franchise 成长公式要求 g < 资本成本；否则需说明使用兜底简化式。",
+                                                         "The franchise growth formula requires g < cost of capital; otherwise state that the simplified fallback is used."), f"g={gg}, coc={coc}", path)
         if roiic is not None and coc is not None and roiic < coc:
-            add(issues, "P2", "EPV_ROIIC_BELOW_COC", "ROIIC 低于资本成本，增长可能毁灭价值。", f"roiic={pct(roiic)}, coc={pct(coc)}", path)
+            add(issues, "P2", "EPV_ROIIC_BELOW_COC", say("ROIIC 低于资本成本，增长可能毁灭价值。", "ROIIC is below the cost of capital, so growth may destroy value."), f"roiic={pct(roiic)}, coc={pct(coc)}", path)
 
     return cfg
 
@@ -561,7 +581,7 @@ def check_ratio(
             issues,
             "P1",
             code,
-            f"{row_label} 的{name}与原始数值不一致。",
+            say(f"{row_label} 的{name}与原始数值不一致。", f"{row_label}: {name} does not match the raw figures."),
             f"expected={pct(expected)}, provided={pct(provided)}, numerator={num}, denominator={den}",
             path,
         )
@@ -601,7 +621,7 @@ def check_growth(
                 issues,
                 "P1",
                 code,
-                f"{label} 的{name}与序列计算不一致。",
+                say(f"{label} 的{name}与序列计算不一致。", f"{label}: {name} does not match the value calculated from the series."),
                 f"expected={pct(expected)}, provided={pct(provided)}, current={cur}, prior={prev}",
                 path,
             )
@@ -639,10 +659,11 @@ def check_forensics(rows, aliases, path, issues) -> None:
         if ni_v is not None and cfo_v is not None and ta_v not in (None, 0):
             accr = (ni_v - cfo_v) / ta_v
             if accr > 0.10:
-                add(issues, "P1", "FORENSIC_HIGH_ACCRUALS", f"{label} 总应计比率 {accr:.1%} > 10%，盈利质量红旗。",
+                add(issues, "P1", "FORENSIC_HIGH_ACCRUALS", say(f"{label} 总应计比率 {accr:.1%} > 10%，盈利质量红旗。",
+                                                                f"{label}: total accruals ratio {accr:.1%} > 10%, an earnings-quality red flag."),
                     f"net_income={ni_v}, cfo={cfo_v}, total_assets={ta_v}", path)
             elif accr > 0.05:
-                add(issues, "P2", "FORENSIC_ELEVATED_ACCRUALS", f"{label} 总应计比率 {accr:.1%} 偏高（5–10%）。", "", path)
+                add(issues, "P2", "FORENSIC_ELEVATED_ACCRUALS", say(f"{label} 总应计比率 {accr:.1%} 偏高（5–10%）。", f"{label}: total accruals ratio {accr:.1%} is high (5–10%)."), "", path)
         if ni_v not in (None, 0) and cfo_v is not None and ni_v > 0:
             conv_series.append((label, cfo_v / ni_v))
     if len(conv_series) >= 3:
@@ -650,7 +671,8 @@ def check_forensics(rows, aliases, path, issues) -> None:
         declining = all(conv_series[i][1] >= conv_series[i + 1][1] for i in range(len(conv_series) - 3, len(conv_series) - 1))
         if last < 0.8 and declining:
             add(issues, "P2", "FORENSIC_CASH_CONVERSION_DECLINING",
-                f"现金转化率降至 {last:.0%}（<80% 且连续下滑），利润与现金背离。",
+                say(f"现金转化率降至 {last:.0%}（<80% 且连续下滑），利润与现金背离。",
+                    f"Cash conversion fell to {last:.0%} (<80% and still declining); profit and cash are diverging."),
                 ", ".join(f"{l}={v:.0%}" for l, v in conv_series[-3:]), path)
 
     # -- DSO / 递延收入 与收入增速背离（末两行） --
@@ -660,12 +682,14 @@ def check_forensics(rows, aliases, path, issues) -> None:
             rec_g = growth_rate(row_num(rows[-1], rec), row_num(rows[-2], rec))
             if r_g is not None and rec_g is not None and rec_g - r_g > 0.15:
                 add(issues, "P2", "FORENSIC_DSO_DIVERGENCE",
-                    f"应收增速 {rec_g:.0%} 超收入增速 {r_g:.0%} 逾 15pp，警惕塞货/放宽信用/提前确认。", "", path)
+                    say(f"应收增速 {rec_g:.0%} 超收入增速 {r_g:.0%} 逾 15pp，警惕塞货/放宽信用/提前确认。",
+                        f"Receivables growth {rec_g:.0%} exceeds revenue growth {r_g:.0%} by more than 15pp; watch for channel stuffing, looser credit or early recognition."), "", path)
         if dfr:
             d_g = growth_rate(row_num(rows[-1], dfr), row_num(rows[-2], dfr))
             if r_g is not None and d_g is not None and r_g > 0 and d_g < 0:
                 add(issues, "P2", "FORENSIC_DEFERRED_DIVERGENCE",
-                    f"收入增长 {r_g:.0%} 而递延收入下降 {d_g:.0%}，订阅型公司此为透支未来信号。", "", path)
+                    say(f"收入增长 {r_g:.0%} 而递延收入下降 {d_g:.0%}，订阅型公司此为透支未来信号。",
+                        f"Revenue grew {r_g:.0%} while deferred revenue changed {d_g:.0%}; for a subscription company this signals that future revenue is being drawn down."), "", path)
 
     # -- Beneish M-Score（末两行，需全列） --
     needed = [rev, rec, gp, ppe, ca, dep, sga, tl, ta, ni, cfo]
@@ -694,17 +718,19 @@ def check_forensics(rows, aliases, path, issues) -> None:
                       f"DEPI={depi:.2f} SGAI={sgai:.2f} TATA={tata:.3f} LVGI={lvgi:.2f}")
             if m > -1.78:
                 add(issues, "P1", "FORENSIC_MSCORE_FLAG",
-                    f"Beneish M-Score = {m:.2f} > -1.78，落入盈余操纵可疑区，逐项手工核查。", detail, path)
+                    say(f"Beneish M-Score = {m:.2f} > -1.78，落入盈余操纵可疑区，逐项手工核查。",
+                        f"Beneish M-Score = {m:.2f} > -1.78, in the range that suggests possible earnings manipulation; check each item by hand."), detail, path)
             else:
-                add(issues, "P3", "FORENSIC_MSCORE_INFO", f"Beneish M-Score = {m:.2f}（阈值 -1.78，未越限）。", detail, path)
+                add(issues, "P3", "FORENSIC_MSCORE_INFO", say(f"Beneish M-Score = {m:.2f}（阈值 -1.78，未越限）。", f"Beneish M-Score = {m:.2f} (limit -1.78, not exceeded)."), detail, path)
         except (ValueError, ZeroDivisionError):
-            add(issues, "P2", "FORENSIC_MSCORE_SKIPPED", "M-Score not_checked：所需列存在但含缺失/零值，不能计算。", "", path)
+            add(issues, "P2", "FORENSIC_MSCORE_SKIPPED", say("M-Score not_checked：所需列存在但含缺失/零值，不能计算。",
+                                                             "M-Score not_checked: the required columns exist but hold missing or zero values, so it cannot be calculated."), "", path)
 
 
 def check_financials(path: str, issues: List[Issue], industry: Optional[str] = None) -> None:
     rows, aliases = load_csv(path)
     if not rows:
-        add(issues, "P1", "FINANCIALS_EMPTY", "财务 CSV 没有数据行。", file=path)
+        add(issues, "P1", "FINANCIALS_EMPTY", say("财务 CSV 没有数据行。", "The financial CSV has no data rows."), file=path)
         return
 
     period = pick(aliases, ["period", "fiscal_period", "date", "财期", "期间"])
@@ -731,7 +757,7 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
     qoq_revenue = pick(aliases, ["revenue_qoq", "qoq_revenue", "营收环比"])
 
     if not period:
-        add(issues, "P1", "FINANCIALS_NO_PERIOD_COLUMN", "财务 CSV 未发现期间列。", file=path)
+        add(issues, "P1", "FINANCIALS_NO_PERIOD_COLUMN", say("财务 CSV 未发现期间列。", "The financial CSV has no period column."), file=path)
         return
     try:
         keys = validate_periods(rows, period)
@@ -745,7 +771,8 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
         if len(values) > 1:
             add(issues, 'P1', 'FINANCIAL_BASIS_MIXED', f'{field}: {sorted(values)}; normalize before checking', file=path)
     if not revenue:
-        add(issues, "P1", "FINANCIALS_NO_REVENUE_COLUMN", "财务 CSV 未发现收入列，很多比率无法复核。", file=path)
+        add(issues, "P1", "FINANCIALS_NO_REVENUE_COLUMN", say("财务 CSV 未发现收入列，很多比率无法复核。",
+                                                              "The financial CSV has no revenue column, so many ratios cannot be checked."), file=path)
 
     for idx, row in enumerate(rows):
         label = row.get(period, f"row {idx + 2}") if period else f"row {idx + 2}"
@@ -754,10 +781,10 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
         for col in numeric_cols:
             if col and row.get(col, '').strip() and parse_number(row[col]) is None and row[col].strip().lower() not in {'n/a', '-', '未获取到', 'not obtained'}:
                 add(issues, 'P1', 'FINANCIAL_NUMBER_INVALID', f'{label}: {col}={row[col]}', file=path)
-        check_ratio(issues, path, label, row, gross_profit, revenue, gross_margin, "GROSS_MARGIN_MISMATCH", "毛利率")
-        check_ratio(issues, path, label, row, operating_income, revenue, operating_margin, "OPERATING_MARGIN_MISMATCH", "经营利润率")
-        check_ratio(issues, path, label, row, net_income, revenue, net_margin, "NET_MARGIN_MISMATCH", "净利率")
-        check_ratio(issues, path, label, row, fcf, revenue, fcf_margin, "FCF_MARGIN_MISMATCH", "自由现金流率")
+        check_ratio(issues, path, label, row, gross_profit, revenue, gross_margin, "GROSS_MARGIN_MISMATCH", say("毛利率", "gross margin"))
+        check_ratio(issues, path, label, row, operating_income, revenue, operating_margin, "OPERATING_MARGIN_MISMATCH", say("经营利润率", "operating margin"))
+        check_ratio(issues, path, label, row, net_income, revenue, net_margin, "NET_MARGIN_MISMATCH", say("净利率", "net margin"))
+        check_ratio(issues, path, label, row, fcf, revenue, fcf_margin, "FCF_MARGIN_MISMATCH", say("自由现金流率", "FCF margin"))
 
         cfo_v = row_num(row, cfo)
         capex_v = row_num(row, capex)
@@ -768,10 +795,12 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
             if other_v:
                 expected -= abs(other_v)
                 if not (fcf_definition and (row.get(fcf_definition) or "").strip()):
-                    add(issues, "P2", "FCF_DEFINITION_MISSING", f"{label} 的 FCF 含其他扣减项，但未在 fcf_definition 写明公司定义。", f"fcf_other_deductions={other_v}", path)
+                    add(issues, "P2", "FCF_DEFINITION_MISSING", say(f"{label} 的 FCF 含其他扣减项，但未在 fcf_definition 写明公司定义。",
+                                                                    f"{label}: FCF includes other deductions, but fcf_definition does not give the company's definition."), f"fcf_other_deductions={other_v}", path)
             if not close_enough(expected, fcf_v):
-                hint = "" if other_v else "；若公司定义另有扣减（如内容付款、租赁付款），填写 fcf_other_deductions 与 fcf_definition 后须能勾稽"
-                add(issues, "P1", "FCF_RECONCILIATION_MISMATCH", f"{label} 的 FCF 与 CFO/Capex 不一致{hint}。", f"expected={expected}, provided={fcf_v}, cfo={cfo_v}, capex={capex_v}, other={other_v or 0}", path)
+                hint = "" if other_v else say("；若公司定义另有扣减（如内容付款、租赁付款），填写 fcf_other_deductions 与 fcf_definition 后须能勾稽",
+                                              "; if the company's definition has other deductions (such as content or lease payments), fill in fcf_other_deductions and fcf_definition so that it reconciles")
+                add(issues, "P1", "FCF_RECONCILIATION_MISMATCH", say(f"{label} 的 FCF 与 CFO/Capex 不一致{hint}。", f"{label}: FCF does not match CFO/Capex{hint}."), f"expected={expected}, provided={fcf_v}, cfo={cfo_v}, capex={capex_v}, other={other_v or 0}", path)
 
         net_income_v = row_num(row, net_income)
         shares_v = row_num(row, shares)
@@ -779,7 +808,8 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
         if net_income_v is not None and shares_v not in (None, 0) and eps_v is not None:
             expected = net_income_v / shares_v
             if not close_enough(expected, eps_v, rel_tol=0.025, abs_tol=0.03):
-                add(issues, "P2", "EPS_RECONCILIATION_MISMATCH", f"{label} 的 EPS 与净利润/股本不一致，请确认单位。", f"expected={expected}, provided={eps_v}, net_income={net_income_v}, shares={shares_v}", path)
+                add(issues, "P2", "EPS_RECONCILIATION_MISMATCH", say(f"{label} 的 EPS 与净利润/股本不一致，请确认单位。",
+                                                                     f"{label}: EPS does not match net income/share count; please confirm the units."), f"expected={expected}, provided={eps_v}, net_income={net_income_v}, shares={shares_v}", path)
 
         if cash_begin and cash_end and cfo and cfi and cff:
             cb = row_num(row, cash_begin)
@@ -790,10 +820,10 @@ def check_financials(path: str, issues: List[Issue], industry: Optional[str] = N
             if None not in (cb, ce, cfo_v, cfi_v, cff_v):
                 expected = cb + cfo_v + cfi_v + cff_v
                 if not close_enough(expected, ce):
-                    add(issues, "P1", "CASH_FLOW_ROLL_FORWARD_MISMATCH", f"{label} 的现金流量表勾稽不一致。", f"expected_ending_cash={expected}, provided={ce}", path)
+                    add(issues, "P1", "CASH_FLOW_ROLL_FORWARD_MISMATCH", say(f"{label} 的现金流量表勾稽不一致。", f"{label}: the cash flow statement does not reconcile."), f"expected_ending_cash={expected}, provided={ce}", path)
 
-    check_growth(issues, path, rows, period, revenue, yoy_revenue, 4, "REVENUE_YOY_MISMATCH", "营收同比")
-    check_growth(issues, path, rows, period, revenue, qoq_revenue, 1, "REVENUE_QOQ_MISMATCH", "营收环比")
+    check_growth(issues, path, rows, period, revenue, yoy_revenue, 4, "REVENUE_YOY_MISMATCH", say("营收同比", "revenue YoY"))
+    check_growth(issues, path, rows, period, revenue, qoq_revenue, 1, "REVENUE_QOQ_MISMATCH", say("营收环比", "revenue QoQ"))
 
     annual = [row for row, key in zip(rows, keys) if key[0] == 'FY']
     if industry in {'banks', 'insurance'}:
@@ -824,18 +854,31 @@ def print_report(issues: List[Issue], as_json: bool = False) -> None:
         print(json.dumps([issue.__dict__ for issue in ordered], ensure_ascii=False, indent=2))
         return
     if not ordered:
-        print("财务/估值一致性检查通过：未发现可复算异常。")
+        print(say("财务/估值一致性检查通过：未发现可复算异常。",
+                  "Financial/valuation consistency check passed: no recomputable problems found."))
         return
     counts = {}
     for issue in ordered:
         counts[issue.severity] = counts.get(issue.severity, 0) + 1
     summary = " ".join(f"{sev}={counts.get(sev, 0)}" for sev in ["P0", "P1", "P2", "P3"])
-    print(f"财务/估值一致性检查发现 {len(ordered)} 项：{summary}\n")
+    print(say(f"财务/估值一致性检查发现 {len(ordered)} 项：{summary}\n",
+              f"Financial/valuation consistency check, problems found: {len(ordered)} ({summary})\n"))
     for issue in ordered:
         print(issue.line())
 
 
 def run(args) -> int:
+    language = args.language
+    if language == 'auto' and args.report:
+        try:
+            language = detect_report_language(load_text(args.report))
+        except (OSError, UnicodeError):
+            language = None
+    with using_language(language):
+        return run_checks(args)
+
+
+def run_checks(args) -> int:
     issues: List[Issue] = []
     packet_path = getattr(args, 'packet', None)
     packet = None
@@ -865,7 +908,8 @@ def run(args) -> int:
             column = pick(aliases, ["currency", "币种"])
             found = {row[column].strip() for row in rows if column and (row.get(column) or "").strip()}
             if found - {assumptions["currency"]}:
-                add(issues, "P1", "VALUATION_FINANCIALS_CURRENCY_MISMATCH", "估值配置的报表币种与财务 CSV 不一致。",
+                add(issues, "P1", "VALUATION_FINANCIALS_CURRENCY_MISMATCH", say("估值配置的报表币种与财务 CSV 不一致。",
+                                                                                "The statement currency in the valuation config differs from the financial CSV."),
                     f"valuation={assumptions['currency']}, financials={sorted(found)}", args.financials)
     delivery = getattr(args, 'delivery', False)
     if delivery and not all([packet_path, args.report, args.financials]):
@@ -929,7 +973,8 @@ def run(args) -> int:
         except (ValueError, KeyError, TypeError, OSError) as exc:
             add(issues, 'P1', 'PACKET_INVALID', str(exc), file=packet_path)
     if not any([args.report, args.assumptions, args.financials, packet_path]):
-        add(issues, "P1", "NO_INPUT", "请至少提供 --report、--assumptions 或 --financials 之一。")
+        add(issues, "P1", "NO_INPUT", say("请至少提供 --report、--assumptions 或 --financials 之一。",
+                                          "Provide at least one of --report, --assumptions or --financials."))
     print_report(issues, args.json)
     fail_levels = {"P0", "P1"} if not args.strict and not delivery else {"P0", "P1", "P2"}
     return 1 if any(issue.severity in fail_levels for issue in issues) else 0
@@ -941,7 +986,7 @@ def write_demo_files(tmp: str) -> Tuple[str, str, str]:
     financials = os.path.join(tmp, "demo_financials.csv")
     with open(report, "w", encoding="utf-8") as f:
         f.write(
-            "# Demo（DEMO）个股投资研究报告\n\n"
+            say("# Demo（DEMO）个股投资研究报告\n\n"
             "截至 2026-07-21，来源 [SEC](https://www.sec.gov/)。我的判断：公司合理。本例为合成测试数据。\n\n"
             "行业附录: saas。\n\n"
             "| NRR | RPO | Rule of 40 |\n|---:|---:|---:|\n| 110% | 100 | 35% |\n\n"
@@ -949,8 +994,18 @@ def write_demo_files(tmp: str) -> Tuple[str, str, str]:
             "> 市场最可能先交易收入增速和 FCF 修复；上行证伪：增长显著加速；下行证伪：FCF 继续恶化。\n\n"
             "估值由 scripts/dcf.py 运行，包含反向 DCF、情景 DCF、EPV / 盈利能力价值。\n\n"
             "预测登记：收入增长 10%–15%，验证日期 2026-10-31。\n\n"
-            "数据来源与时间戳：Demo 2026-07-21。未获取到：无。\n"
-            + '\n'.join(f'\n## {i}. 测试章节\n合成报告结构测试，不作为投资研究样例。\n' for i in range(1, 10))
+            "数据来源与时间戳：Demo 2026-07-21。未获取到：无。\n",
+                ("# Demo (DEMO) Equity Research Report\n\n"
+            "As of 2026-07-21, source [SEC](https://www.sec.gov/). My view: the company is fairly valued. This is synthetic test data.\n\n"
+            "Industry appendix: saas.\n\n"
+            "| NRR | RPO | Rule of 40 |\n|---:|---:|---:|\n| 110% | 100 | 35% |\n\n"
+            "> Intrinsic value view: Fairly valued | 1–3 month market trading direction: Neutral | Investment action: Wait and see.\n"
+            "> The market is most likely to trade revenue growth and FCF recovery first; upside invalidation: growth speeds up clearly; downside invalidation: FCF keeps getting worse.\n\n"
+            "Valuation run by scripts/dcf.py, including reverse DCF, scenario DCF and EPV / earnings power value.\n\n"
+            "Forecast register: revenue growth 10%–15%, validation date 2026-10-31.\n\n"
+            "Sources and timestamps: Demo 2026-07-21. Not obtained: none.\n"))
+            + '\n'.join(say(f'\n## {i}. 测试章节\n合成报告结构测试，不作为投资研究样例。\n',
+                            f'\n## {i}. Test chapter\nA synthetic test of report structure, not a research sample.\n') for i in range(1, 10))
         )
     with open(assumptions, "w", encoding="utf-8") as f:
         json.dump(
@@ -992,18 +1047,26 @@ def write_demo_files(tmp: str) -> Tuple[str, str, str]:
 
 
 def main() -> None:
+    with using_language(argv_language(sys.argv[1:])):
+        run_command()
+
+
+def run_command() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--report", help="Markdown 报告路径")
-    ap.add_argument("--assumptions", help="估值假设 JSON 路径，建议使用 dcf.py 的 config")
-    ap.add_argument("--financials", help="历史/预测财务 CSV 路径")
+    ap.add_argument("--report", help=say("Markdown 报告路径", "path to the Markdown report"))
+    ap.add_argument("--assumptions", help=say("估值假设 JSON 路径，建议使用 dcf.py 的 config",
+                                              "path to the valuation assumptions JSON; the dcf.py config is recommended"))
+    ap.add_argument("--financials", help=say("历史/预测财务 CSV 路径", "path to the CSV of historical/forecast financials"))
     ap.add_argument('--packet', help='Structured research packet JSON')
     ap.add_argument('--delivery', action='store_true', help='Require packet/report/financials and fail on incomplete P2 checks')
-    ap.add_argument("--industry", action="append", help="行业规则 slug，可重复或逗号分隔；传 auto 读取报告中的行业附录声明")
-    ap.add_argument("--language", choices=["auto", "zh", "en"], default="auto", help="报告语言；auto 从标准标题判定")
-    ap.add_argument("--list-industries", action="store_true", help="列出可用行业 slug 后退出")
-    ap.add_argument("--json", action="store_true", help="以 JSON 输出检查结果")
-    ap.add_argument("--strict", action="store_true", help="P2 也返回非零退出码")
-    ap.add_argument("--demo", action="store_true", help="运行内置示例")
+    ap.add_argument("--industry", action="append", help=say("行业规则 slug，可重复或逗号分隔；传 auto 读取报告中的行业附录声明",
+                                                            "industry rule slug, repeatable or comma separated; auto reads the appendix named in the report"))
+    ap.add_argument("--language", choices=["auto", "zh", "en"], default="auto", help=say("报告语言；auto 从标准标题判定",
+                                                                                         "report language, also used for these messages; auto reads it from the standard title"))
+    ap.add_argument("--list-industries", action="store_true", help=say("列出可用行业 slug 后退出", "list the industry slugs and exit"))
+    ap.add_argument("--json", action="store_true", help=say("以 JSON 输出检查结果", "print results as JSON"))
+    ap.add_argument("--strict", action="store_true", help=say("P2 也返回非零退出码", "also return a nonzero exit code for P2"))
+    ap.add_argument("--demo", action="store_true", help=say("运行内置示例", "run the built-in example"))
     args = ap.parse_args()
     if args.list_industries:
         for slug, rule in load_industry_rules().items():

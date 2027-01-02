@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from research_common import number, positive, required_text, timestamp, iso_date, source_url, read_json, reporting_fx, currency_code
+from research_common import number, positive, required_text, timestamp, iso_date, source_url, read_json, reporting_fx, currency_code, say, show_label, set_language
 from industry_valuation import allowed_methods, calculate, compare_listings
 
 
@@ -115,7 +115,7 @@ def report_problems(text):
     chapters = re.findall(r'^##\s+(?:([一二三四五六七八九])[、.\s]|([1-9])[.、\s])', text, re.M)
     numbers = [int(b) if b else '一二三四五六七八九'.index(a)+1 for a, b in chapters]
     if numbers != list(range(1, 10)):
-        problems.append(('REPORT_CHAPTERS', 'Require nine numbered chapters in order (1..9 or 一..九)'))
+        problems.append(('REPORT_CHAPTERS', say('Require nine numbered chapters in order (1..9 or 一..九)', 'Require nine numbered chapters in order (1..9)')))
     if not re.search(r'https?://[^\s)>]+', text):
         problems.append(('REPORT_SOURCE_URL_MISSING', 'No traceable source URL'))
     for header, rows in tables(text):
@@ -348,7 +348,7 @@ def validate_packet(packet, root, report=None):
         if listing_results and listing_display(packet) not in text:
             raise ValueError('listing comparison not bound to report')
         if any(v != [expected_label] for v in verdict_labels(text, qualified=bool(packet.get('listings')))):
-            raise ValueError(f'a stated intrinsic value verdict differs from the calibrated label {expected_label}')
+            raise ValueError(f'a stated intrinsic value verdict differs from the calibrated label {show_label(expected_label)}')
         visible_actions = re.findall(r'(?:投资动作|investment action)[*_]*\s*[:：]\s*([^\n|｜。]+)', text, re.I)
         if not visible_actions or any(stated_action(a) != d['action'] for a in visible_actions):
             raise ValueError('visible report action differs from packet; use bound decision')
@@ -430,6 +430,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         p = read_json(args.packet)
+        set_language(p.get('manifest', {}).get('language') if isinstance(p, dict) else None)
         if args.template:
             if not args.output: raise ValueError('--output required')
             output = Path(args.output)

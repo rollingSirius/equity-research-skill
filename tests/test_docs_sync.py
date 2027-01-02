@@ -1,9 +1,11 @@
 """Both languages of the guides must lead to the same report, and the sync check must notice when they stop doing so."""
+import ast
 import contextlib
 import io
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -188,6 +190,60 @@ class EnglishReportTests(unittest.TestCase):
                               ('My view: ', 'REPORT_NO_JUDGMENT_MARKER')):
             self.assertIn(removed, ENGLISH_REPORT)
             self.assertIn(code, self.deliver(ENGLISH_REPORT.replace(removed, ''))[1])
+
+
+class ScriptMessageTests(unittest.TestCase):
+    """Nothing a script prints for an English reader may contain Chinese, and both languages must show the same values."""
+    def run_script(self, *args):
+        done = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+        return done.returncode, done.stdout + done.stderr
+
+    def test_every_message_has_an_english_version_with_the_same_values(self):
+        for name in ('dcf', 'check_research_output', 'report_contract'):
+            source = read(f'scripts/{name}.py')
+            for call in ast.walk(ast.parse(source)):
+                if not isinstance(call, ast.Call): continue
+                called = getattr(call.func, 'id', getattr(call.func, 'attr', ''))
+                where = f'{name}.py:{call.lineno}'
+                if called == 'say':
+                    chinese, english = call.args
+                    self.assertIsNone(sync.CJK.search(ast.get_source_segment(source, english)), where)
+                    values = [sorted(re.sub(r'show_label\((.*)\)(?=[:}])', r'\1', ast.unparse(v)) for v in ast.walk(part) if isinstance(v, ast.FormattedValue))
+                              for part in (chinese, english)]
+                    self.assertEqual(*[str(v).replace('name_zh', 'name_en') for v in values], where)
+                elif called in ('print', 'die', 'add', 'ValueError', 'add_argument', 'write', 'line'):
+                    inside = {id(x) for c in ast.walk(call) if isinstance(c, ast.Call)
+                              and getattr(c.func, 'id', '') in ('say', 'pick') for x in ast.walk(c)}
+                    for part in ast.walk(call):
+                        if id(part) not in inside and isinstance(part, ast.Constant) and isinstance(part.value, str):
+                            self.assertIsNone(sync.CJK.search(part.value), where)
+
+    def test_demos_in_both_languages(self):
+        for script in ('scripts/dcf.py', 'scripts/check_research_output.py'):
+            results = {}
+            for language in ('zh', 'en'):
+                code, text = self.run_script(script, '--demo', '--language', language)
+                self.assertEqual(code, 0, text)
+                self.assertEqual(bool(sync.CJK.search(text)), language == 'zh', text)
+                results[language] = re.findall(r'\d+(?:[.,]\d+)*%?', re.sub(r'\[/.*?\]|（.*?）|\(.*?\)', '', text))
+            if script.endswith('dcf.py'): self.assertEqual(results['zh'], results['en'])
+            self.assertEqual(self.run_script(script, '--demo')[1].split('===')[0].split('[')[0],
+                             self.run_script(script, '--demo', '--language', 'zh')[1].split('===')[0].split('[')[0])
+
+    def test_errors_and_help_in_english(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = Path(tmp) / 'c.json'
+            config.write_text('{"cash_flow_type": "FCFF"}')
+            code, text = self.run_script('scripts/dcf.py', '--config', str(config), '--language', 'en')
+            self.assertEqual((code, text), (2, '[config error] top level is missing required field `shares`\n'))
+            report = Path(tmp) / 'r.md'
+            report.write_text('# Acme (ACME) Equity Research Report\n\nIntrinsic value view: overvalued\n')
+            code, text = self.run_script('scripts/check_research_output.py', '--report', str(report))
+            self.assertEqual(code, 1)
+            self.assertIn('The report has no source list', text)  # language read from the English title
+            self.assertIsNone(sync.CJK.search(text), text)
+        for script in ('scripts/dcf.py', 'scripts/check_research_output.py'):
+            self.assertIsNone(sync.CJK.search(self.run_script(script, '--help', '--language', 'en')[1]))
 
 
 if __name__ == '__main__':

@@ -2,9 +2,48 @@
 import re
 import json
 import math
+from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
+
+
+# Messages come in Chinese and English. Chinese is the default; --language en switches them.
+_language = 'zh'
+LABELS_EN = {'显著低估': 'significantly undervalued', '低估': 'undervalued', '合理': 'fairly valued',
+             '高估': 'overvalued', '显著高估': 'significantly overvalued'}
+
+
+def set_language(language):
+    """Choose the message language. Anything other than 'en' means Chinese."""
+    global _language
+    _language = 'en' if language == 'en' else 'zh'
+
+
+@contextmanager
+def using_language(language):
+    before = _language
+    set_language(language)
+    try:
+        yield
+    finally:
+        set_language(before)
+
+
+def argv_language(argv):
+    """The value of --language before the options are parsed, so that --help can use it too."""
+    for i, arg in enumerate(argv):
+        if arg == '--language': return argv[i + 1] if i + 1 < len(argv) else None
+        if arg.startswith('--language='): return arg.split('=', 1)[1]
+
+
+def say(chinese, english):
+    return english if _language == 'en' else chinese
+
+
+def show_label(label):
+    """A valuation label in the message language. Comparisons always use the Chinese one."""
+    return LABELS_EN.get(label, label) if _language == 'en' else label
 
 
 def number(value, field, minimum=None, maximum=None):
