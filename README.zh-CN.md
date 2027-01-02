@@ -24,6 +24,8 @@
 git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/skills/equity-research
 ```
 
+如果 Claude Code 已经打开，安装后请新开一个会话，它才能找到这个技能。
+
 **2. 用自然语言提问。** 不需要特殊语法，也不需要参数：
 
 ```text

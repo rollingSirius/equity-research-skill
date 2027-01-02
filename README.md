@@ -24,6 +24,8 @@ Two pages from the <a href="Example/EXAMPLE_NVDA.en.pdf">NVIDIA sample</a>. Its 
 git clone https://github.com/rollingSirius/equity-research-skill.git ~/.claude/skills/equity-research
 ```
 
+If Claude Code is already open, start a new session after installing so that it finds the skill.
+
 **2. Ask in plain language.** No special syntax, no flags:
 
 ```text
